@@ -6,10 +6,11 @@ export const siteDescription =
 
 export function siteOrigin() {
   const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-  return new URL(
-    process.env.NEXT_PUBLIC_APP_URL ||
-      (productionHost ? `https://${productionHost}` : "http://127.0.0.1:3000"),
-  ).origin;
+  const configured = process.env.NEXT_PUBLIC_APP_URL;
+  const appUrl = configured ? new URL(configured) : null;
+  const local = appUrl && ["localhost", "127.0.0.1", "[::1]"].includes(appUrl.hostname);
+  if (productionHost && (!appUrl || local)) return `https://${productionHost}`;
+  return appUrl?.origin ?? "http://127.0.0.1:3000";
 }
 
 export function publicPageMetadata(
@@ -20,7 +21,8 @@ export function publicPageMetadata(
 ): Metadata {
   const images = [
     {
-      url: new URL("/opengraph-image", siteOrigin()).href,
+      url: new URL("/share-preview.png", siteOrigin()).href,
+      type: "image/png",
       width: 1200,
       height: 630,
       alt: "Whakatipu Reforestation Trust planting history",
