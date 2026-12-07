@@ -22,7 +22,13 @@ import { matchScore, searchKey } from "./text";
 // ---------------------------------------------------------------- split helpers
 
 export function emptySplit(): QuantitySplit {
-  return { total: 0, resolved: 0, needsReview: 0, records: 0, recordsNeedingReview: 0 };
+  return {
+    total: 0,
+    resolved: 0,
+    needsReview: 0,
+    records: 0,
+    recordsNeedingReview: 0,
+  };
 }
 
 export function addToSplit(s: QuantitySplit, r: PlantingRecord): QuantitySplit {
@@ -43,7 +49,10 @@ export function splitOf(records: Iterable<PlantingRecord>): QuantitySplit {
   return s;
 }
 
-export function groupSplits<K>(records: PlantingRecord[], key: (r: PlantingRecord) => K): Map<K, QuantitySplit> {
+export function groupSplits<K>(
+  records: PlantingRecord[],
+  key: (r: PlantingRecord) => K,
+): Map<K, QuantitySplit> {
   const m = new Map<K, QuantitySplit>();
   for (const r of records) {
     const k = key(r);
@@ -55,7 +64,10 @@ export function groupSplits<K>(records: PlantingRecord[], key: (r: PlantingRecor
 }
 
 /** Largest first. Shared by every ranked list in the app. */
-export const byTotalDesc = <T extends { split: { total: number } }>(a: T, b: T) => b.split.total - a.split.total;
+export const byTotalDesc = <T extends { split: { total: number } }>(
+  a: T,
+  b: T,
+) => b.split.total - a.split.total;
 
 // ---------------------------------------------------------------- result types
 
@@ -99,11 +111,21 @@ export interface SiteSpecies {
 
 /** Group records by site, each with its species ranked by recorded plants. */
 export function speciesBySite(records: RecordView[]) {
-  const byPlace = new Map<string, { place: Place; split: QuantitySplit; species: Map<string, SiteSpecies> }>();
+  const byPlace = new Map<
+    string,
+    { place: Place; split: QuantitySplit; species: Map<string, SiteSpecies> }
+  >();
   for (const v of records) {
-    const p = byPlace.get(v.place.slug) ?? { place: v.place, split: emptySplit(), species: new Map() };
+    const p = byPlace.get(v.place.slug) ?? {
+      place: v.place,
+      split: emptySplit(),
+      species: new Map(),
+    };
     addToSplit(p.split, v.record);
-    const s = p.species.get(v.species.slug) ?? { species: v.species, split: emptySplit() };
+    const s = p.species.get(v.species.slug) ?? {
+      species: v.species,
+      split: emptySplit(),
+    };
     addToSplit(s.split, v.record);
     p.species.set(v.species.slug, s);
     byPlace.set(v.place.slug, p);
@@ -111,7 +133,11 @@ export function speciesBySite(records: RecordView[]) {
   return new Map(
     [...byPlace].map(([slug, p]) => [
       slug,
-      { place: p.place, split: p.split, species: [...p.species.values()].sort(byTotalDesc) },
+      {
+        place: p.place,
+        split: p.split,
+        species: [...p.species.values()].sort(byTotalDesc),
+      },
     ]),
   );
 }
@@ -238,7 +264,10 @@ export interface Lookups {
 export function createQueries(repo: WrtRepository) {
   async function ctx() {
     const [seasons, species, places, records] = await Promise.all([
-      repo.listSeasons(), repo.listSpecies(), repo.listPlaces(), repo.listRecords(),
+      repo.listSeasons(),
+      repo.listSpecies(),
+      repo.listPlaces(),
+      repo.listRecords(),
     ]);
     const seasonBySlug = new Map(seasons.map((s) => [s.slug, s]));
     const speciesById = new Map(species.map((s) => [s.id, s]));
@@ -250,13 +279,26 @@ export function createQueries(repo: WrtRepository) {
       place: placeBySlug.get(r.placeSlug)!,
       season: seasonBySlug.get(r.seasonSlug)!,
     });
-    return { seasons, species, places, records, seasonBySlug, speciesById, speciesBySlug, placeBySlug, view };
+    return {
+      seasons,
+      species,
+      places,
+      records,
+      seasonBySlug,
+      speciesById,
+      speciesBySlug,
+      placeBySlug,
+      view,
+    };
   }
   type Ctx = Awaited<ReturnType<typeof ctx>>;
 
   function seasonSeries(c: Ctx, recs: PlantingRecord[]): SeasonPoint[] {
     const m = groupSplits(recs, (r) => r.seasonSlug);
-    return c.seasons.map((season) => ({ season, split: m.get(season.slug) ?? emptySplit() }));
+    return c.seasons.map((season) => ({
+      season,
+      split: m.get(season.slug) ?? emptySplit(),
+    }));
   }
 
   function yearRows(recs: PlantingRecord[]): YearRow[] {
@@ -264,10 +306,15 @@ export function createQueries(repo: WrtRepository) {
     const years = [...new Set(recs.map((r) => r.year))].sort((a, b) => a - b);
     const running = emptySplit();
     return years.map((year) => {
-      const autumn = splitOf(recs.filter((r) => r.year === year && r.seasonName === "Autumn"));
-      const spring = splitOf(recs.filter((r) => r.year === year && r.seasonName === "Spring"));
+      const autumn = splitOf(
+        recs.filter((r) => r.year === year && r.seasonName === "Autumn"),
+      );
+      const spring = splitOf(
+        recs.filter((r) => r.year === year && r.seasonName === "Spring"),
+      );
       const total = splitOf(recs.filter((r) => r.year === year));
-      for (const k of Object.keys(running) as (keyof QuantitySplit)[]) running[k] += total[k];
+      for (const k of Object.keys(running) as (keyof QuantitySplit)[])
+        running[k] += total[k];
       return { year, autumn, spring, total, runningTotal: { ...running } };
     });
   }
@@ -293,12 +340,21 @@ export function createQueries(repo: WrtRepository) {
       .sort(byTotalDesc);
   }
 
-  function rankBy<K>(recs: PlantingRecord[], key: (r: PlantingRecord) => K): Ranked<K>[] {
-    return [...groupSplits(recs, key)].map(([item, split]) => ({ item, split })).sort(byTotalDesc);
+  function rankBy<K>(
+    recs: PlantingRecord[],
+    key: (r: PlantingRecord) => K,
+  ): Ranked<K>[] {
+    return [...groupSplits(recs, key)]
+      .map(([item, split]) => ({ item, split }))
+      .sort(byTotalDesc);
   }
 
   function matchesText(v: RecordView, q: string): boolean {
-    const keys = [...v.species.searchKeys, ...v.place.searchKeys, searchKey(v.record.parcelName)];
+    const keys = [
+      ...v.species.searchKeys,
+      ...v.place.searchKeys,
+      searchKey(v.record.parcelName),
+    ];
     return matchScore(q, keys) > 0;
   }
 
@@ -312,11 +368,15 @@ export function createQueries(repo: WrtRepository) {
         firstSeason,
         lastSeason,
         seasons: seasonSeries(c, c.records),
-        siteCount: c.places.filter((place) => place.deactivatedAt == null).length,
+        siteCount: c.places.filter((place) => place.deactivatedAt == null)
+          .length,
         siteCountWithPlantings: new Set(c.records.map((r) => r.placeSlug)).size,
         parcelCount: c.places.reduce((n, p) => n + p.parcels.length, 0),
-        speciesCount: c.species.filter((species) => species.deactivatedAt === null).length,
-        speciesCountWithPlantings: new Set(c.records.map((r) => r.speciesId)).size,
+        speciesCount: c.species.filter(
+          (species) => species.deactivatedAt === null,
+        ).length,
+        speciesCountWithPlantings: new Set(c.records.map((r) => r.speciesId))
+          .size,
         places: rankPlaces(c, c.records),
         species: rankSpecies(c, c.records),
         byClass: rankBy(c.records, (r) => r.siteClass),
@@ -365,7 +425,10 @@ export function createQueries(repo: WrtRepository) {
           .map((parcel) => ({
             item: parcel,
             split: parcelSplits.get(parcel.id)!,
-            span: spanOf(c, recs.filter((r) => r.parcelId === parcel.id))!,
+            span: spanOf(
+              c,
+              recs.filter((r) => r.parcelId === parcel.id),
+            )!,
           }))
           .sort(byTotalDesc),
         records: recs.map(c.view),
@@ -383,9 +446,18 @@ export function createQueries(repo: WrtRepository) {
       return c.species
         .map((item) => {
           const recs = bySpecies.get(item.id) ?? [];
-          return { item, split: splitOf(recs), span: spanOf(c, recs), placeCount: new Set(recs.map((r) => r.placeSlug)).size };
+          return {
+            item,
+            split: splitOf(recs),
+            span: spanOf(c, recs),
+            placeCount: new Set(recs.map((r) => r.placeSlug)).size,
+          };
         })
-        .sort((a, b) => byTotalDesc(a, b) || a.item.scientificName.localeCompare(b.item.scientificName));
+        .sort(
+          (a, b) =>
+            byTotalDesc(a, b) ||
+            a.item.scientificName.localeCompare(b.item.scientificName),
+        );
     },
 
     async species(slug: string): Promise<SpeciesDetail | null> {
@@ -400,7 +472,9 @@ export function createQueries(repo: WrtRepository) {
         seasons: seasonSeries(c, recs),
         years: yearRows(recs),
         places: rankPlaces(c, recs),
-        contested: species.contestedWith.map((id) => c.speciesById.get(id)).filter((s): s is Species => !!s),
+        contested: species.contestedWith
+          .map((id) => c.speciesById.get(id))
+          .filter((s): s is Species => !!s),
         records: recs.map(c.view),
       };
     },
@@ -414,7 +488,10 @@ export function createQueries(repo: WrtRepository) {
           ...p,
           placeCount: new Set(recs.map((r) => r.placeSlug)).size,
           speciesCount: new Set(recs.map((r) => r.speciesId)).size,
-          reconciliation: recon.find((x) => x.kind === "season" && x.label === p.season.label) ?? null,
+          reconciliation:
+            recon.find(
+              (x) => x.kind === "season" && x.label === p.season.label,
+            ) ?? null,
         };
       });
     },
@@ -433,18 +510,25 @@ export function createQueries(repo: WrtRepository) {
         places: rankPlaces(c, recs),
         species: rankSpecies(c, recs),
         byClass: rankBy(recs, (r) => r.siteClass),
-        reconciliation: recon.find((x) => x.kind === "season" && x.label === season.label) ?? null,
+        reconciliation:
+          recon.find((x) => x.kind === "season" && x.label === season.label) ??
+          null,
         records: recs.map(c.view),
       };
     },
 
     async records(filter: RecordFilter = {}): Promise<RecordQueryResult> {
       const c = await ctx();
-      const species = filter.species ? c.speciesBySlug.get(filter.species) : undefined;
+      const species = filter.species
+        ? c.speciesBySlug.get(filter.species)
+        : undefined;
       const q = filter.q?.trim();
       const rows = c.records
         .filter((r) => !filter.place || r.placeSlug === filter.place)
-        .filter((r) => !filter.parcel || (!!filter.place && r.parcelId === filter.parcel))
+        .filter(
+          (r) =>
+            !filter.parcel || (!!filter.place && r.parcelId === filter.parcel),
+        )
         .filter((r) => !filter.species || r.speciesId === species?.id)
         .filter((r) => !filter.year || r.year === filter.year)
         .filter((r) => !filter.season || r.seasonName === filter.season)
@@ -457,19 +541,30 @@ export function createQueries(repo: WrtRepository) {
       const c = await ctx();
       const q = query.trim();
       // One- and two-letter queries match half the register.
-      if (searchKey(q).length < 3) return { query, places: [], species: [], seasons: [] };
+      if (searchKey(q).length < 3)
+        return { query, places: [], species: [], seasons: [] };
       const placeSplits = groupSplits(c.records, (r) => r.placeSlug);
       const speciesSplits = groupSplits(c.records, (r) => r.speciesId);
       const seasonSplits = groupSplits(c.records, (r) => r.seasonSlug);
-      const rank = <T extends { score: number; split: QuantitySplit }>(a: T, b: T) =>
-        b.score - a.score || b.split.total - a.split.total;
+      const rank = <T extends { score: number; split: QuantitySplit }>(
+        a: T,
+        b: T,
+      ) => b.score - a.score || b.split.total - a.split.total;
       const places = c.places
-        .map((p) => ({ item: p, split: placeSplits.get(p.slug) ?? emptySplit(), score: matchScore(q, p.searchKeys) }))
+        .map((p) => ({
+          item: p,
+          split: placeSplits.get(p.slug) ?? emptySplit(),
+          score: matchScore(q, p.searchKeys),
+        }))
         .filter((x) => x.score > 0)
         .sort(rank)
         .slice(0, limit);
       const species = c.species
-        .map((s) => ({ item: s, split: speciesSplits.get(s.id) ?? emptySplit(), score: matchScore(q, s.searchKeys) }))
+        .map((s) => ({
+          item: s,
+          split: speciesSplits.get(s.id) ?? emptySplit(),
+          score: matchScore(q, s.searchKeys),
+        }))
         .filter((x) => x.score > 0 && x.split.records > 0)
         .sort(rank)
         .slice(0, limit);
@@ -477,8 +572,19 @@ export function createQueries(repo: WrtRepository) {
       const seasons = c.seasons
         .map((season) => {
           const label = searchKey(season.label);
-          const score = label === qk ? 100 : qk === String(season.year) ? 90 : label.startsWith(qk) ? 60 : 0;
-          return { season, split: seasonSplits.get(season.slug) ?? emptySplit(), score };
+          const score =
+            label === qk
+              ? 100
+              : qk === String(season.year)
+                ? 90
+                : label.startsWith(qk)
+                  ? 60
+                  : 0;
+          return {
+            season,
+            split: seasonSplits.get(season.slug) ?? emptySplit(),
+            score,
+          };
         })
         .filter((x) => x.score > 0)
         .sort((a, b) => b.score - a.score || a.season.order - b.season.order)
@@ -489,7 +595,8 @@ export function createQueries(repo: WrtRepository) {
     async dataQuality(): Promise<DataQuality> {
       const c = await ctx();
       const [reconciliation, info] = await Promise.all([
-        repo.listReconciliation(), repo.getSourceInfo(),
+        repo.listReconciliation(),
+        repo.getSourceInfo(),
       ]);
       return {
         split: splitOf(c.records),
@@ -518,9 +625,9 @@ export function createQueries(repo: WrtRepository) {
         seasons: c.seasons,
         years: [...new Set(c.seasons.map((s) => s.year))],
         places: c.places.map((place) => ({
-            ...place,
-            parcels: place.parcels,
-          })),
+          ...place,
+          parcels: place.parcels,
+        })),
         species: c.species
           .filter((s) => usedSpecies.has(s.id))
           .sort((a, b) => a.displayName.localeCompare(b.displayName)),

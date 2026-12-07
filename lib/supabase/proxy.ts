@@ -13,10 +13,13 @@ export async function updateSession(request: NextRequest) {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll(cookies, headers) {
-          for (const { name, value } of cookies) request.cookies.set(name, value);
+          for (const { name, value } of cookies)
+            request.cookies.set(name, value);
           response = NextResponse.next({ request });
-          for (const { name, value, options } of cookies) response.cookies.set(name, value, options);
-          for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
+          for (const { name, value, options } of cookies)
+            response.cookies.set(name, value, options);
+          for (const [name, value] of Object.entries(headers))
+            response.headers.set(name, value);
         },
       },
     },

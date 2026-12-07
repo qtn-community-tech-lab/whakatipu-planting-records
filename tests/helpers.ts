@@ -26,20 +26,32 @@ export const q = createQueries(repo);
 
 /** Aggregate-view fixture inputs for presentation tests; no database involved. */
 export function presentationCells(rows: RecordView[]): HistoryCell[] {
-  return rows.map((row) => ({ area: row.record.parcelId, place: row.place, species: row.species, season: row.season,
-    parcel: row.place.parcels.find((parcel) => parcel.id === row.record.parcelId) ?? null,
-    split: splitOf([row.record]) }));
+  return rows.map((row) => ({
+    area: row.record.parcelId,
+    place: row.place,
+    species: row.species,
+    season: row.season,
+    parcel:
+      row.place.parcels.find((parcel) => parcel.id === row.record.parcelId) ??
+      null,
+    split: splitOf([row.record]),
+  }));
 }
 
 /** A split must always add up. */
 export function expectCoherentSplit(s: QuantitySplit, where = "split") {
   if (s.total !== s.resolved + s.needsReview) {
-    throw new Error(`${where}: total ${s.total} !== resolved ${s.resolved} + needsReview ${s.needsReview}`);
+    throw new Error(
+      `${where}: total ${s.total} !== resolved ${s.resolved} + needsReview ${s.needsReview}`,
+    );
   }
   if (s.records < s.recordsNeedingReview) {
-    throw new Error(`${where}: records ${s.records} < recordsNeedingReview ${s.recordsNeedingReview}`);
+    throw new Error(
+      `${where}: records ${s.records} < recordsNeedingReview ${s.recordsNeedingReview}`,
+    );
   }
   for (const k of Object.keys(s) as (keyof QuantitySplit)[]) {
-    if (!Number.isFinite(s[k]) || s[k] < 0) throw new Error(`${where}: ${k} is ${s[k]}`);
+    if (!Number.isFinite(s[k]) || s[k] < 0)
+      throw new Error(`${where}: ${k} is ${s[k]}`);
   }
 }

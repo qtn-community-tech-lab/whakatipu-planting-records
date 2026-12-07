@@ -1,21 +1,28 @@
-"use client"
+"use client";
 
-import { Suspense, useEffect, type ReactNode } from "react"
-import { Toast as ToastPrimitive } from "@base-ui/react/toast"
-import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, XIcon } from "lucide-react"
-import { usePathname, useSearchParams } from "next/navigation"
-import { cn } from "@/lib/utils"
+import { Suspense, useEffect, type ReactNode } from "react";
+import { Toast as ToastPrimitive } from "@base-ui/react/toast";
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  Loader2Icon,
+  OctagonXIcon,
+  TriangleAlertIcon,
+  XIcon,
+} from "lucide-react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { cn } from "@/lib/utils";
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/components/ui/button";
 
-const toast = ToastPrimitive.createToastManager()
+const toast = ToastPrimitive.createToastManager();
 
 function ToastProvider({ ...props }: ToastPrimitive.Provider.Props) {
-  return <ToastPrimitive.Provider {...props} />
+  return <ToastPrimitive.Provider {...props} />;
 }
 
 function ToastPortal({ ...props }: ToastPrimitive.Portal.Props) {
-  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />
+  return <ToastPrimitive.Portal data-slot="toast-portal" {...props} />;
 }
 
 function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
@@ -24,11 +31,11 @@ function ToastViewport({ className, ...props }: ToastPrimitive.Viewport.Props) {
       data-slot="toast-viewport"
       className={cn(
         "pointer-events-none fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 md:bottom-4 mx-auto w-auto max-w-sm outline-none sm:right-4 sm:left-auto sm:mx-0 sm:w-full",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
@@ -51,11 +58,11 @@ function Toast({ className, ...props }: ToastPrimitive.Root.Props) {
         "data-expanded:data-ending-style:data-[swipe-direction=left]:[transform:translateX(calc(var(--toast-swipe-movement-x)-150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=right]:[transform:translateX(calc(var(--toast-swipe-movement-x)+150%))_translateY(var(--offset-y))]",
         "data-expanded:data-ending-style:data-[swipe-direction=up]:[transform:translateY(calc(var(--toast-swipe-movement-y)-150%))]",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
@@ -64,11 +71,11 @@ function ToastContent({ className, ...props }: ToastPrimitive.Content.Props) {
       data-slot="toast-content"
       className={cn(
         "flex h-full items-center gap-3 overflow-hidden p-4 transition-opacity duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] data-behind:opacity-0 data-expanded:opacity-100",
-        className
+        className,
       )}
       {...props}
     />
-  )
+  );
 }
 
 function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
@@ -78,7 +85,7 @@ function ToastTitle({ className, ...props }: ToastPrimitive.Title.Props) {
       className={cn("text-base font-medium", className)}
       {...props}
     />
-  )
+  );
 }
 
 function ToastDescription({
@@ -91,7 +98,7 @@ function ToastDescription({
       className={cn("text-base text-muted-foreground", className)}
       {...props}
     />
-  )
+  );
 }
 
 function ToastAction({
@@ -106,7 +113,7 @@ function ToastAction({
       className={cn("shrink-0", className)}
       {...props}
     />
-  )
+  );
 }
 
 function ToastClose({
@@ -120,62 +127,40 @@ function ToastClose({
       aria-label="Dismiss notification"
       className={cn(
         "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
-        className
+        className,
       )}
       {...props}
     >
       {children ?? <XIcon aria-hidden="true" className="size-4" />}
     </ToastPrimitive.Close>
-  )
+  );
 }
 
 function ToastIcon({ type }: { type: string | undefined }) {
-  let icon: ReactNode = null
+  let icon: ReactNode = null;
 
   if (type === "success") {
-    icon = (
-      <CircleCheckIcon
-        aria-hidden="true"
-      />
-    )
+    icon = <CircleCheckIcon aria-hidden="true" />;
   }
 
   if (type === "info") {
-    icon = (
-      <InfoIcon
-        aria-hidden="true"
-      />
-    )
+    icon = <InfoIcon aria-hidden="true" />;
   }
 
   if (type === "warning") {
-    icon = (
-      <TriangleAlertIcon
-        aria-hidden="true"
-      />
-    )
+    icon = <TriangleAlertIcon aria-hidden="true" />;
   }
 
   if (type === "error") {
-    icon = (
-      <OctagonXIcon
-        className="text-destructive"
-        aria-hidden="true"
-      />
-    )
+    icon = <OctagonXIcon className="text-destructive" aria-hidden="true" />;
   }
 
   if (type === "loading") {
-    icon = (
-      <Loader2Icon
-        className="animate-spin"
-        aria-hidden="true"
-      />
-    )
+    icon = <Loader2Icon className="animate-spin" aria-hidden="true" />;
   }
 
   if (!icon) {
-    return null
+    return null;
   }
 
   return (
@@ -185,23 +170,26 @@ function ToastIcon({ type }: { type: string | undefined }) {
     >
       {icon}
     </span>
-  )
+  );
 }
 
 function ToastList() {
-  const { toasts, update } = ToastPrimitive.useToastManager<{ destination?: string }>()
-  const pathname = usePathname()
-  const query = useSearchParams().toString()
-  const href = query ? `${pathname}?${query}` : pathname
+  const { toasts, update } = ToastPrimitive.useToastManager<{
+    destination?: string;
+  }>();
+  const pathname = usePathname();
+  const query = useSearchParams().toString();
+  const href = query ? `${pathname}?${query}` : pathname;
 
   useEffect(() => {
     for (const { id, data, timeout, transitionStatus } of toasts) {
-      if (!data?.destination || transitionStatus === "ending") continue
+      if (!data?.destination || transitionStatus === "ending") continue;
       // Give the toast its usual display time once the destination is ready.
-      if (data.destination === href) update(id, { timeout: undefined, data: undefined })
-      else if (timeout === undefined) update(id, { timeout: 30_000 })
+      if (data.destination === href)
+        update(id, { timeout: undefined, data: undefined });
+      else if (timeout === undefined) update(id, { timeout: 30_000 });
     }
-  }, [href, toasts, update])
+  }, [href, toasts, update]);
 
   return toasts.map((toastItem) => (
     <Toast key={toastItem.id} toast={toastItem}>
@@ -215,7 +203,7 @@ function ToastList() {
         <ToastClose />
       </ToastContent>
     </Toast>
-  ))
+  ));
 }
 
 function Toaster({
@@ -228,15 +216,17 @@ function Toaster({
       {children}
       <ToastPortal>
         <ToastViewport>
-          <Suspense fallback={null}><ToastList /></Suspense>
+          <Suspense fallback={null}>
+            <ToastList />
+          </Suspense>
         </ToastViewport>
       </ToastPortal>
     </ToastProvider>
-  )
+  );
 }
 
-const createToastManager = ToastPrimitive.createToastManager
-const useToastManager = ToastPrimitive.useToastManager
+const createToastManager = ToastPrimitive.createToastManager;
+const useToastManager = ToastPrimitive.useToastManager;
 
 export {
   Toaster,
@@ -252,4 +242,4 @@ export {
   createToastManager,
   toast,
   useToastManager,
-}
+};

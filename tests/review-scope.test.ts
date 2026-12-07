@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { q } from "./helpers";
-import { parseRecordParams, recordsHref } from "@/components/wrt/explore/filters";
+import {
+  parseRecordParams,
+  recordsHref,
+} from "@/components/wrt/explore/filters";
 
 describe("complete planting history", () => {
   it("ignores retired review filters in saved URLs and preserves all quantities", async () => {
@@ -8,7 +11,10 @@ describe("complete planting history", () => {
     const all = await q.records();
     expect(all.rows.some((row) => row.record.needsReview)).toBe(true);
     for (const review of ["needs-review", "resolved"]) {
-      const view = parseRecordParams({ review, theme: "order-scheme" }, lookups);
+      const view = parseRecordParams(
+        { review, theme: "order-scheme" },
+        lookups,
+      );
       expect(view.filter).toEqual({});
       expect(recordsHref(view)).toBe("/records");
       const result = await q.records(view.filter);

@@ -8,19 +8,29 @@ import { formatNumber } from "@/lib/wrt/text";
  * from the number of record entries represented by those totals.
  */
 export function recordsHeadline(
-  f: RecordFilter, split: QuantitySplit, lookups: Lookups,
+  f: RecordFilter,
+  split: QuantitySplit,
+  lookups: Lookups,
 ): ReactNode {
   if (split.records === 0) return "No records match these filters";
 
-  const place = f.place ? lookups.places.find((p) => p.slug === f.place) : undefined;
+  const place = f.place
+    ? lookups.places.find((p) => p.slug === f.place)
+    : undefined;
   const parcel = place?.parcels.find((p) => p.id === f.parcel);
-  const species = f.species ? lookups.species.find((s) => s.slug === f.species) : undefined;
+  const species = f.species
+    ? lookups.species.find((s) => s.slug === f.species)
+    : undefined;
   const n = split.total;
   const noun = `recorded plant${n === 1 ? "" : "s"}`;
 
-  const speciesText = species
-    ? species.displayIsScientific ? <i>{species.displayName}</i> : species.displayName
-    : null;
+  const speciesText = species ? (
+    species.displayIsScientific ? (
+      <i>{species.displayName}</i>
+    ) : (
+      species.displayName
+    )
+  ) : null;
 
   let when: string | null = null;
   if (f.season && f.year) when = `${f.season} ${f.year}`;
@@ -31,10 +41,22 @@ export function recordsHeadline(
 
   return (
     <>
-      {formatNumber(n)} {noun}
-      {" "}across {formatNumber(split.records)} {split.records === 1 ? "record" : "records"}
+      {formatNumber(n)} {noun} across {formatNumber(split.records)}{" "}
+      {split.records === 1 ? "record" : "records"}
       {speciesText && <> of {speciesText}</>}
-      {place && <> at {parcel ? <>{parcel.name} ({place.name})</> : place.name}</>}
+      {place && (
+        <>
+          {" "}
+          at{" "}
+          {parcel ? (
+            <>
+              {parcel.name} ({place.name})
+            </>
+          ) : (
+            place.name
+          )}
+        </>
+      )}
       {when && <> in {when}</>}
       {f.q && <> matching “{f.q}”</>}
       {none && lookups.seasons[0] && <> since {lookups.seasons[0].label}</>}

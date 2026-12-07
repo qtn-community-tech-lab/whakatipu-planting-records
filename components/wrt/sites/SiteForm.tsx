@@ -156,8 +156,12 @@ export function SiteForm(props: SiteFormProps) {
       return;
     const areaName = slugify(name);
     const matchesSite =
-      !props.values && index === 0 && areaName === slugify(form.getValues("name"));
-    const slug = matchesSite ? siteSlug : [siteSlug, areaName].filter(Boolean).join("-");
+      !props.values &&
+      index === 0 &&
+      areaName === slugify(form.getValues("name"));
+    const slug = matchesSite
+      ? siteSlug
+      : [siteSlug, areaName].filter(Boolean).join("-");
     form.setValue(`areas.${index}.slug`, areaName ? slug : "", {
       shouldValidate: !!errors.areas?.[index]?.slug,
     });
@@ -201,7 +205,11 @@ export function SiteForm(props: SiteFormProps) {
         ? await props.onSubmit(editSiteSchema.parse(values))
         : await props.onSubmit(createSiteSchema.parse(values), savedSiteSlug);
       if (result.href) {
-        toast.add({ type: "success", title: "Site saved", data: { destination: result.href } });
+        toast.add({
+          type: "success",
+          title: "Site saved",
+          data: { destination: result.href },
+        });
         router.push(result.href);
         return;
       }
@@ -241,7 +249,8 @@ export function SiteForm(props: SiteFormProps) {
         const first = issues[0];
         if (first) {
           const mapField = /^areas\.(\d+)\.(?:pin|boundary)$/.exec(first.path);
-          if (first.path === "areas") requestAnimationFrame(() => addAreaButton.current?.focus());
+          if (first.path === "areas")
+            requestAnimationFrame(() => addAreaButton.current?.focus());
           else if (mapField)
             requestAnimationFrame(() =>
               document
@@ -257,7 +266,8 @@ export function SiteForm(props: SiteFormProps) {
       if (result.error) form.setError("root", { message: result.error });
     } catch (error) {
       unstable_rethrow(error);
-      const message = "The site could not be saved. Your changes are still here. Please try again.";
+      const message =
+        "The site could not be saved. Your changes are still here. Please try again.";
       notifySaveError(message);
       form.setError("root", { message });
     }

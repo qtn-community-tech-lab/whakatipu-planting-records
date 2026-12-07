@@ -102,11 +102,33 @@ export function NavGlyph({ name }: { name: NavIcon }) {
 /** Tree-ring mark: the trust's history read like a cross-section. */
 export function BrandMark({ size = 38 }: { size?: number }) {
   return (
-    <svg className="wrt-mark" viewBox="0 0 40 40" width={size} height={size} aria-hidden="true" focusable="false">
+    <svg
+      className="wrt-mark"
+      viewBox="0 0 40 40"
+      width={size}
+      height={size}
+      aria-hidden="true"
+      focusable="false"
+    >
       <circle className="wrt-mark__disc" cx="20" cy="20" r="19" />
-      <circle className="wrt-mark__ring wrt-mark__ring--3" cx="20" cy="20" r="14.5" />
-      <circle className="wrt-mark__ring wrt-mark__ring--2" cx="20" cy="20" r="10" />
-      <circle className="wrt-mark__ring wrt-mark__ring--1" cx="20" cy="20" r="5.6" />
+      <circle
+        className="wrt-mark__ring wrt-mark__ring--3"
+        cx="20"
+        cy="20"
+        r="14.5"
+      />
+      <circle
+        className="wrt-mark__ring wrt-mark__ring--2"
+        cx="20"
+        cy="20"
+        r="10"
+      />
+      <circle
+        className="wrt-mark__ring wrt-mark__ring--1"
+        cx="20"
+        cy="20"
+        r="5.6"
+      />
       <circle className="wrt-mark__pith" cx="20" cy="20" r="2.2" />
     </svg>
   );

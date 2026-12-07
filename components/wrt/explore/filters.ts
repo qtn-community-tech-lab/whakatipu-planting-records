@@ -36,7 +36,16 @@ export interface RecordsView {
 export type { RawParams } from "@/lib/wrt/params";
 
 /** Param names that the form owns. Empty values for these are redirected away. */
-export const PARAM_KEYS = ["place", "parcel", "species", "year", "season", "q", "page", "sort"] as const;
+export const PARAM_KEYS = [
+  "place",
+  "parcel",
+  "species",
+  "year",
+  "season",
+  "q",
+  "page",
+  "sort",
+] as const;
 export type ParamKey = (typeof PARAM_KEYS)[number];
 
 const SEASONS: SeasonName[] = ["Autumn", "Spring"];
@@ -46,7 +55,10 @@ function first(v: string | string[] | undefined): string | undefined {
 }
 
 /** Validate raw search params against what the data actually holds. */
-export function parseRecordParams(raw: RawParams, lookups: Lookups): RecordsView {
+export function parseRecordParams(
+  raw: RawParams,
+  lookups: Lookups,
+): RecordsView {
   const filter: RecordFilter = {};
   const ignored: { param: string; value: string }[] = [];
   const reject = (param: string, value: string | undefined) => {
@@ -54,20 +66,28 @@ export function parseRecordParams(raw: RawParams, lookups: Lookups): RecordsView
   };
 
   const place = first(raw.place)?.trim();
-  if (place && lookups.places.some((p) => p.slug === place)) filter.place = place;
+  if (place && lookups.places.some((p) => p.slug === place))
+    filter.place = place;
   else reject("site", place);
 
   const parcel = first(raw.parcel)?.trim();
   const selectedPlace = lookups.places.find((p) => p.slug === filter.place);
-  if (parcel && selectedPlace?.parcels.some((p) => p.id === parcel)) filter.parcel = parcel;
+  if (parcel && selectedPlace?.parcels.some((p) => p.id === parcel))
+    filter.parcel = parcel;
   else reject("part of site", parcel);
 
   const species = first(raw.species)?.trim();
-  if (species && lookups.species.some((s) => s.slug === species)) filter.species = species;
+  if (species && lookups.species.some((s) => s.slug === species))
+    filter.species = species;
   else reject("species", species);
 
   const yearRaw = first(raw.year)?.trim();
-  if (yearRaw && /^\d{4}$/.test(yearRaw) && lookups.years.includes(Number(yearRaw))) filter.year = Number(yearRaw);
+  if (
+    yearRaw &&
+    /^\d{4}$/.test(yearRaw) &&
+    lookups.years.includes(Number(yearRaw))
+  )
+    filter.year = Number(yearRaw);
   else reject("year", yearRaw);
 
   const seasonRaw = first(raw.season)?.trim();
@@ -82,7 +102,10 @@ export function parseRecordParams(raw: RawParams, lookups: Lookups): RecordsView
   const sort = SORT_KEYS.find((value) => value === sortRaw) ?? "season";
 
   const pageRaw = first(raw.page)?.trim();
-  const page = pageRaw && /^\d{1,6}$/.test(pageRaw) && Number(pageRaw) >= 1 ? Number(pageRaw) : 1;
+  const page =
+    pageRaw && /^\d{1,6}$/.test(pageRaw) && Number(pageRaw) >= 1
+      ? Number(pageRaw)
+      : 1;
 
   return { filter, sort, page, ignored };
 }
@@ -93,7 +116,10 @@ export function hasFilters(f: RecordFilter): boolean {
 }
 
 /** Query params for a view. Defaults are left out so URLs stay short. */
-function viewParams(view: RecordsView, over: Partial<Record<ParamKey, string | number | undefined>> = {}) {
+function viewParams(
+  view: RecordsView,
+  over: Partial<Record<ParamKey, string | number | undefined>> = {},
+) {
   const f = view.filter;
   const base: Record<string, string | number | undefined> = {
     place: f.place,
@@ -107,13 +133,20 @@ function viewParams(view: RecordsView, over: Partial<Record<ParamKey, string | n
   };
   // Changing/removing the parent site clears its dependent sublocation.
   const result = { ...base, ...over };
-  if ("place" in over && over.place !== f.place && !("parcel" in over)) result.parcel = undefined;
+  if ("place" in over && over.place !== f.place && !("parcel" in over))
+    result.parcel = undefined;
   return result;
 }
 
 /** `/records?…` for a view, with optional overrides. Changing any filter resets the page. */
-export function recordsHref(view: RecordsView, over: Partial<Record<ParamKey, string | number | undefined>> = {}): `/records${"" | `?${string}`}` {
+export function recordsHref(
+  view: RecordsView,
+  over: Partial<Record<ParamKey, string | number | undefined>> = {},
+): `/records${"" | `?${string}`}` {
   const resetsPage = Object.keys(over).some((k) => k !== "page");
-  const params = viewParams(view, resetsPage && !("page" in over) ? { ...over, page: undefined } : over);
+  const params = viewParams(
+    view,
+    resetsPage && !("page" in over) ? { ...over, page: undefined } : over,
+  );
   return hrefs.records(params);
 }

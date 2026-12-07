@@ -36,31 +36,55 @@ describe("web app manifest", () => {
   it("offers shortcuts to pages that exist", () => {
     expect(m.shortcuts?.map((s) => s.url)).toContain("/events/new");
     for (const shortcut of m.shortcuts ?? []) {
-      expect(existsSync(path.join(root, "app", shortcut.url, "page.tsx")), shortcut.url).toBe(true);
+      expect(
+        existsSync(path.join(root, "app", shortcut.url, "page.tsx")),
+        shortcut.url,
+      ).toBe(true);
     }
   });
-
 });
 
 describe("service worker", () => {
   const source = readFileSync(path.join(root, "public", "sw.js"), "utf8");
 
   /** Runs sw.js with a stub `self` and returns its fetch handler and what it precached. */
-  function loadWorker(network: (request: { url: string; mode: string; method: string }) => Promise<string>) {
+  function loadWorker(
+    network: (request: {
+      url: string;
+      mode: string;
+      method: string;
+    }) => Promise<string>,
+  ) {
     const handlers: Record<string, (event: unknown) => void> = {};
     const cached = new Map([["/offline.html", "offline page"]]);
-    const self = { addEventListener: (type: string, fn: (event: unknown) => void) => { handlers[type] = fn; } };
-    const caches = { match: async (key: string | { url: string }) => cached.get(typeof key === "string" ? key : new URL(key.url).pathname) };
+    const self = {
+      addEventListener: (type: string, fn: (event: unknown) => void) => {
+        handlers[type] = fn;
+      },
+    };
+    const caches = {
+      match: async (key: string | { url: string }) =>
+        cached.get(typeof key === "string" ? key : new URL(key.url).pathname),
+    };
     runInNewContext(source, { self, caches, fetch: network, URL, Request });
     const onFetch = handlers.fetch;
     if (!onFetch) throw new Error("sw.js registered no fetch handler");
     return (request: { url: string; mode: string; method: string }) => {
       let response: Promise<unknown> | undefined;
-      onFetch({ request, respondWith: (r: Promise<unknown>) => { response = r; } });
+      onFetch({
+        request,
+        respondWith: (r: Promise<unknown>) => {
+          response = r;
+        },
+      });
       return response;
     };
   }
-  const page = { url: "http://localhost/sites", mode: "navigate", method: "GET" };
+  const page = {
+    url: "http://localhost/sites",
+    mode: "navigate",
+    method: "GET",
+  };
 
   it("loads pages from the network while online", async () => {
     const handle = loadWorker(async () => "live page");
@@ -68,21 +92,36 @@ describe("service worker", () => {
   });
 
   it("shows the offline page when a page can't load", async () => {
-    const handle = loadWorker(async () => { throw new TypeError("Failed to fetch"); });
+    const handle = loadWorker(async () => {
+      throw new TypeError("Failed to fetch");
+    });
     await expect(handle(page)).resolves.toBe("offline page");
   });
 
   it("leaves data requests and server actions to the network", () => {
     const handle = loadWorker(async () => "network");
-    expect(handle({ url: "http://localhost/sites?_rsc=1", mode: "cors", method: "GET" })).toBeUndefined();
-    expect(handle({ url: "http://localhost/species/new", mode: "cors", method: "POST" })).toBeUndefined();
+    expect(
+      handle({
+        url: "http://localhost/sites?_rsc=1",
+        mode: "cors",
+        method: "GET",
+      }),
+    ).toBeUndefined();
+    expect(
+      handle({
+        url: "http://localhost/species/new",
+        mode: "cors",
+        method: "POST",
+      }),
+    ).toBeUndefined();
   });
 
   it("names its cache after the offline files, so changing them updates installed apps", () => {
     const hash = createHash("sha256")
       .update(readFileSync(path.join(root, "public", "offline.html")))
       .update(readFileSync(path.join(root, "public", "icons", "icon-192.png")))
-      .digest("hex").slice(0, 8);
+      .digest("hex")
+      .slice(0, 8);
     expect(source).toContain(`const VERSION = "${hash}";`);
   });
 });

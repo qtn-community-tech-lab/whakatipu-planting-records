@@ -38,13 +38,20 @@ export function DeactivateSpecies({
             onDeactivate={async () => {
               const result = await onDeactivate();
               if (result.href) {
-                toast.add({ type: "success", title: "Species deactivated", data: { destination: result.href } });
+                toast.add({
+                  type: "success",
+                  title: "Species deactivated",
+                  data: { destination: result.href },
+                });
                 router.push(result.href);
               } else {
                 toast.add({
                   type: "error",
                   title: "Unable to deactivate species",
-                  description: result.error ?? result.issues?.[0]?.message ?? "Please try again.",
+                  description:
+                    result.error ??
+                    result.issues?.[0]?.message ??
+                    "Please try again.",
                 });
               }
               return result;
@@ -84,7 +91,8 @@ function DeactivationConfirmation({
             totals will stay the same.
           </p>
           <p>
-            Deactivated species can be found in the Deactivated register. Contact support to reactivate them.
+            Deactivated species can be found in the Deactivated register.
+            Contact support to reactivate them.
           </p>
           <div className="flex flex-wrap gap-2">
             <Button

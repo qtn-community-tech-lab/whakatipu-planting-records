@@ -2,7 +2,12 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import {
-  Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput as ComboboxControl, ComboboxItem, ComboboxList,
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput as ComboboxControl,
+  ComboboxItem,
+  ComboboxList,
 } from "@/components/ui/combobox";
 import { FormField, type FieldProps } from "./form-field";
 
@@ -16,8 +21,22 @@ import { FormField, type FieldProps } from "./form-field";
  * contains the typed text are shown.
  */
 export function ComboboxInput<Item>({
-  label, hint, error, optional, fieldClassName,
-  items, value, onChange, getValue, getLabel, rank, renderItem, placeholder, clearLabel, empty, disabled,
+  label,
+  hint,
+  error,
+  optional,
+  fieldClassName,
+  items,
+  value,
+  onChange,
+  getValue,
+  getLabel,
+  rank,
+  renderItem,
+  placeholder,
+  clearLabel,
+  empty,
+  disabled,
 }: FieldProps & {
   items: readonly Item[];
   /** The chosen item's value, or "" for none. */
@@ -53,7 +72,11 @@ export function ComboboxInput<Item>({
     const since = performance.now();
     const close = (e: Event) => {
       if (performance.now() - since < 400) return;
-      if (e.target instanceof Element && e.target.closest("[data-slot=combobox-content]")) return;
+      if (
+        e.target instanceof Element &&
+        e.target.closest("[data-slot=combobox-content]")
+      )
+        return;
       setOpen(false);
     };
     window.addEventListener("scroll", close, { capture: true, passive: true });
@@ -61,13 +84,21 @@ export function ComboboxInput<Item>({
   }, [open]);
 
   return (
-    <FormField label={label} hint={hint} error={error} optional={optional} fieldClassName={fieldClassName}>
+    <FormField
+      label={label}
+      hint={hint}
+      error={error}
+      optional={optional}
+      fieldClassName={fieldClassName}
+    >
       {(control) => (
         <Combobox
           items={items}
           filteredItems={rank ? rank(items, search) : undefined}
           value={selected ?? null}
-          onValueChange={(next: Item | null) => onChange(next ? getValue(next) : "")}
+          onValueChange={(next: Item | null) =>
+            onChange(next ? getValue(next) : "")
+          }
           itemToStringLabel={getLabel}
           itemToStringValue={getValue}
           isItemEqualToValue={(a: Item, b: Item) => getValue(a) === getValue(b)}
@@ -77,9 +108,15 @@ export function ComboboxInput<Item>({
           open={open}
           onOpenChange={setOpen}
         >
-          <ComboboxControl {...control} placeholder={placeholder} clearLabel={clearLabel} />
+          <ComboboxControl
+            {...control}
+            placeholder={placeholder}
+            clearLabel={clearLabel}
+          />
           <ComboboxContent>
-            <ComboboxEmpty>{empty ? empty(search) : "No matches."}</ComboboxEmpty>
+            <ComboboxEmpty>
+              {empty ? empty(search) : "No matches."}
+            </ComboboxEmpty>
             <ComboboxList>
               {(item: Item) => (
                 <ComboboxItem key={getValue(item)} value={item}>

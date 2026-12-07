@@ -7,7 +7,9 @@ import type { SpeciesInput } from "@/db/types";
 
 /** The register, A to Z, history or not. Deactivated species are left out. */
 export async function listSpecies() {
-  const { data } = await (await db())
+  const { data } = await (
+    await db()
+  )
     .from("species")
     .select(
       "slug, scientific_name, common_name, maori_name, status, threatened, photos",
@@ -23,7 +25,9 @@ export async function listSpecies() {
 
 /** Active species for new planting lines, including entries with no history. */
 export async function listSpeciesForPlanting() {
-  const { data } = await (await db())
+  const { data } = await (
+    await db()
+  )
     .from("species")
     .select(
       "slug, register_code, scientific_name, suggested_spelling, common_name, maori_name",
@@ -62,7 +66,9 @@ export async function readSpecies(slug: string) {
 
 /** The editor reads the row directly, without fetching planting history. */
 export async function readSpeciesForEdit(slug: string) {
-  const { data } = await (await db())
+  const { data } = await (
+    await db()
+  )
     .from("species")
     .select(
       "slug, scientific_name, suggested_spelling, common_name, maori_name, maori_name_alternatives, summary, look_for, over_5m, threatened, needs_decision, contested_group, photos, updated_at",
@@ -79,7 +85,15 @@ export async function createSpecies(values: SpeciesInput) {
   const timestamp = new Date().toISOString();
   return (await db())
     .from("species")
-    .insert({ ...values, status: "core", needs_decision: false, created_at: timestamp, created_by: userId, updated_at: timestamp, updated_by: userId })
+    .insert({
+      ...values,
+      status: "core",
+      needs_decision: false,
+      created_at: timestamp,
+      created_by: userId,
+      updated_at: timestamp,
+      updated_by: userId,
+    })
     .select("slug")
     .single();
 }
@@ -104,7 +118,12 @@ export async function deactivateSpecies(slug: string) {
   const timestamp = new Date().toISOString();
   return (await db())
     .from("species")
-    .update({ deactivated_at: timestamp, deactivated_by: userId, updated_at: timestamp, updated_by: userId })
+    .update({
+      deactivated_at: timestamp,
+      deactivated_by: userId,
+      updated_at: timestamp,
+      updated_by: userId,
+    })
     .eq("slug", slug)
     .select("slug")
     .single();

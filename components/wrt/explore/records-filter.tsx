@@ -6,16 +6,31 @@ import { FilterChooser, type FilterOption } from "./filter-chooser";
 
 /** Radio group styled as a Canopy segmented control. Works without JS. */
 function Segmented({
-  name, label, options, value,
-}: { name: string; label: string; options: { value: string; label: string }[]; value: string }) {
+  name,
+  label,
+  options,
+  value,
+}: {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+}) {
   const id = `exp-${name}`;
   return (
     <div className="cn-field">
-      <span className="cn-field__label" id={id}>{label}</span>
+      <span className="cn-field__label" id={id}>
+        {label}
+      </span>
       <div className="cn-seg exp-seg" role="radiogroup" aria-labelledby={id}>
         {options.map((o) => (
           <label key={o.value} className="cn-seg__opt">
-            <input type="radio" name={name} value={o.value} defaultChecked={o.value === value} />
+            <input
+              type="radio"
+              name={name}
+              value={o.value}
+              defaultChecked={o.value === value}
+            />
             {o.label}
           </label>
         ))}
@@ -29,74 +44,152 @@ function Segmented({
  * so the result is a linkable URL and works without JavaScript.
  */
 export function RecordsFilter({
-  view, lookups, places,
-}: { view: RecordsView; lookups: Lookups; places: PlaceSummary[] }) {
+  view,
+  lookups,
+  places,
+}: {
+  view: RecordsView;
+  lookups: Lookups;
+  places: PlaceSummary[];
+}) {
   const f = view.filter;
-  const sites = places.map((p) => p.item).sort((a, b) => a.name.localeCompare(b.name));
+  const sites = places
+    .map((p) => p.item)
+    .sort((a, b) => a.name.localeCompare(b.name));
 
   const selectedPlace = sites.find((p) => p.slug === f.place);
 
   // Two species can share a display name (contested pairs): add the botanical name to tell them apart.
   const nameCount = new Map<string, number>();
-  for (const s of lookups.species) nameCount.set(s.displayName, (nameCount.get(s.displayName) ?? 0) + 1);
+  for (const s of lookups.species)
+    nameCount.set(s.displayName, (nameCount.get(s.displayName) ?? 0) + 1);
 
   const siteOptions: FilterOption[] = sites.map((p) => ({
-    value: p.slug, name: p.name, keys: p.searchKeys,
+    value: p.slug,
+    name: p.name,
+    keys: p.searchKeys,
   }));
   const speciesOptions: FilterOption[] = lookups.species.map((s) => ({
-    value: s.slug, keys: s.searchKeys, detail: s.displayIsScientific ? undefined : s.scientificName,
-    name: (nameCount.get(s.displayName) ?? 0) > 1 && !s.displayIsScientific ? `${s.displayName} (${s.scientificName})` : s.displayName,
+    value: s.slug,
+    keys: s.searchKeys,
+    detail: s.displayIsScientific ? undefined : s.scientificName,
+    name:
+      (nameCount.get(s.displayName) ?? 0) > 1 && !s.displayIsScientific
+        ? `${s.displayName} (${s.scientificName})`
+        : s.displayName,
   }));
 
   return (
-    <form method="get" action="/records" className="exp-form" aria-label="Filter records">
+    <form
+      method="get"
+      action="/records"
+      className="exp-form"
+      aria-label="Filter records"
+    >
       <div className="exp-form__selects">
         <FilterChooser
           key={`place:${f.place ?? ""}`}
-          name="place" label="Site" options={siteOptions} value={f.place ?? ""}
-          placeholder="All sites" clearLabel="Show all sites" noun="site"
+          name="place"
+          label="Site"
+          options={siteOptions}
+          value={f.place ?? ""}
+          placeholder="All sites"
+          clearLabel="Show all sites"
+          noun="site"
         />
         <div className="cn-field">
-          <label className="cn-field__label" htmlFor="exp-parcel">Part of site</label>
-          <select id="exp-parcel" name="parcel" className="wrt-select" defaultValue={f.parcel ?? ""} disabled={!selectedPlace}>
-            <option value="">{selectedPlace ? "All parts of this site" : "Choose a site first"}</option>
-            {selectedPlace?.parcels.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          <label className="cn-field__label" htmlFor="exp-parcel">
+            Part of site
+          </label>
+          <select
+            id="exp-parcel"
+            name="parcel"
+            className="wrt-select"
+            defaultValue={f.parcel ?? ""}
+            disabled={!selectedPlace}
+          >
+            <option value="">
+              {selectedPlace ? "All parts of this site" : "Choose a site first"}
+            </option>
+            {selectedPlace?.parcels.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
           </select>
         </div>
         <FilterChooser
           key={`species:${f.species ?? ""}`}
-          name="species" label="Species" options={speciesOptions} value={f.species ?? ""}
-          placeholder="All species" clearLabel="Show all species" noun="species"
+          name="species"
+          label="Species"
+          options={speciesOptions}
+          value={f.species ?? ""}
+          placeholder="All species"
+          clearLabel="Show all species"
+          noun="species"
         />
         <div className="cn-field">
-          <label className="cn-field__label" htmlFor="exp-year">Year</label>
-          <select id="exp-year" name="year" className="wrt-select" defaultValue={f.year ? String(f.year) : ""}>
+          <label className="cn-field__label" htmlFor="exp-year">
+            Year
+          </label>
+          <select
+            id="exp-year"
+            name="year"
+            className="wrt-select"
+            defaultValue={f.year ? String(f.year) : ""}
+          >
             <option value="">All years</option>
-            {[...lookups.years].sort((a, b) => b - a).map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
+            {[...lookups.years]
+              .sort((a, b) => b - a)
+              .map((y) => (
+                <option key={y} value={y}>
+                  {y}
+                </option>
+              ))}
           </select>
         </div>
       </div>
 
       <div className="exp-form__row">
         <div className="cn-field exp-form__grow">
-          <label className="cn-field__label" htmlFor="exp-q">Search by name</label>
+          <label className="cn-field__label" htmlFor="exp-q">
+            Search by name
+          </label>
           <input
-            id="exp-q" name="q" type="search" className="cn-search" defaultValue={f.q ?? ""}
-            placeholder="Species, site or part of a site" autoComplete="off"
+            id="exp-q"
+            name="q"
+            type="search"
+            className="cn-search"
+            defaultValue={f.q ?? ""}
+            placeholder="Species, site or part of a site"
+            autoComplete="off"
           />
         </div>
         <Segmented
-          name="season" label="Planting season" value={f.season ?? ""}
-          options={[{ value: "", label: "All" }, { value: "Autumn", label: "Autumn" }, { value: "Spring", label: "Spring" }]}
+          name="season"
+          label="Planting season"
+          value={f.season ?? ""}
+          options={[
+            { value: "", label: "All" },
+            { value: "Autumn", label: "Autumn" },
+            { value: "Spring", label: "Spring" },
+          ]}
         />
 
-        {view.sort !== "season" && <input type="hidden" name="sort" value={view.sort} />}
+        {view.sort !== "season" && (
+          <input type="hidden" name="sort" value={view.sort} />
+        )}
         <div className="exp-form__actions">
-          <button type="submit" className="cn-btn cn-btn--primary cn-btn--md">Apply</button>
+          <button type="submit" className="cn-btn cn-btn--primary cn-btn--md">
+            Apply
+          </button>
           {hasFilters(f) && (
-            <Link href="/records" className="cn-btn cn-btn--soft cn-btn--md !no-underline">Clear</Link>
+            <Link
+              href="/records"
+              className="cn-btn cn-btn--soft cn-btn--md !no-underline"
+            >
+              Clear
+            </Link>
           )}
         </div>
       </div>

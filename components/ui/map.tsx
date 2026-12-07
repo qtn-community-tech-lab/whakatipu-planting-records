@@ -265,7 +265,9 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
   const isControlled = viewport !== undefined && onViewportChange !== undefined;
 
   const onViewportChangeRef = useRef(onViewportChange);
-  useLayoutEffect(() => { onViewportChangeRef.current = onViewportChange; }, [onViewportChange]);
+  useLayoutEffect(() => {
+    onViewportChangeRef.current = onViewportChange;
+  }, [onViewportChange]);
 
   const stableStyles = useStableValue(styles);
 
@@ -477,7 +479,14 @@ function MapMarker({
     onDragEnd,
   });
   useLayoutEffect(() => {
-    callbacksRef.current = { onClick, onMouseEnter, onMouseLeave, onDragStart, onDrag, onDragEnd };
+    callbacksRef.current = {
+      onClick,
+      onMouseEnter,
+      onMouseLeave,
+      onDragStart,
+      onDrag,
+      onDragEnd,
+    };
   }, [onClick, onMouseEnter, onMouseLeave, onDragStart, onDrag, onDragEnd]);
 
   const marker = useMemo(() => {
@@ -499,12 +508,8 @@ function MapMarker({
       callbacksRef.current.onMouseLeave?.(e);
 
     marker.getElement()?.addEventListener("click", handleClick);
-    marker
-      .getElement()
-      ?.addEventListener("mouseenter", handleMouseEnter);
-    marker
-      .getElement()
-      ?.addEventListener("mouseleave", handleMouseLeave);
+    marker.getElement()?.addEventListener("mouseenter", handleMouseEnter);
+    marker.getElement()?.addEventListener("mouseleave", handleMouseLeave);
 
     const handleDragStart = () => {
       const lngLat = marker.getLngLat();
@@ -1044,7 +1049,9 @@ function MapPopup({
 }: MapPopupProps) {
   const { map } = useMap();
   const onCloseRef = useRef(onClose);
-  useLayoutEffect(() => { onCloseRef.current = onClose; }, [onClose]);
+  useLayoutEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   const container = useMemo(() => document.createElement("div"), []);
   const { offset, maxWidth } = popupOptions;
 
@@ -1185,7 +1192,8 @@ function pointAtFraction(
   fraction: number,
 ): [number, number] | null {
   if (coordinates.length === 0) return null;
-  if (coordinates.length === 1 || measure.total === 0) return coordinates[0] ?? null;
+  if (coordinates.length === 1 || measure.total === 0)
+    return coordinates[0] ?? null;
 
   const target = measure.total * clampFraction(fraction);
   const index = findSegmentIndex(measure.cumulative, target);
@@ -1193,12 +1201,17 @@ function pointAtFraction(
   const end = coordinates[index + 1];
   const startDistance = measure.cumulative[index];
   const endDistance = measure.cumulative[index + 1];
-  if (!start || !end || startDistance === undefined || endDistance === undefined) return null;
+  if (
+    !start ||
+    !end ||
+    startDistance === undefined ||
+    endDistance === undefined
+  )
+    return null;
   const [lng1, lat1] = start;
   const [lng2, lat2] = end;
   const segment = endDistance - startDistance;
-  const ratio =
-    segment === 0 ? 0 : (target - startDistance) / segment;
+  const ratio = segment === 0 ? 0 : (target - startDistance) / segment;
 
   return [lng1 + (lng2 - lng1) * ratio, lat1 + (lat2 - lat1) * ratio];
 }
@@ -1336,13 +1349,25 @@ function MapRoute({
   const id = propId ?? autoId;
   const sourceId = `route-source-${id}`;
   const layerId = `route-layer-${id}`;
-  const subscribeToStyle = useCallback((onChange: () => void) => {
-    if (!map) return () => {};
-    map.on("styledata", onChange);
-    return () => { map.off("styledata", onChange); };
-  }, [map]);
-  const hasRouteLayer = useCallback(() => !!map?.getLayer(layerId), [map, layerId]);
-  const hasLayer = useSyncExternalStore(subscribeToStyle, hasRouteLayer, () => false);
+  const subscribeToStyle = useCallback(
+    (onChange: () => void) => {
+      if (!map) return () => {};
+      map.on("styledata", onChange);
+      return () => {
+        map.off("styledata", onChange);
+      };
+    },
+    [map],
+  );
+  const hasRouteLayer = useCallback(
+    () => !!map?.getLayer(layerId),
+    [map, layerId],
+  );
+  const hasLayer = useSyncExternalStore(
+    subscribeToStyle,
+    hasRouteLayer,
+    () => false,
+  );
   const ready = isLoaded && hasLayer;
 
   // Callers often pass `data?.coordinates ?? []`, a fresh array each render.
@@ -1848,7 +1873,9 @@ function MapGeoJSON<
     [defaults.line, linePaint],
   );
   const latestRef = useRef({ onClick, onHover });
-  useLayoutEffect(() => { latestRef.current = { onClick, onHover }; }, [onClick, onHover]);
+  useLayoutEffect(() => {
+    latestRef.current = { onClick, onHover };
+  }, [onClick, onHover]);
 
   // Add source on mount.
   useEffect(() => {
@@ -1876,8 +1903,7 @@ function MapGeoJSON<
   useEffect(() => {
     if (!isLoaded || !map) return;
     const source = map.getSource(sourceId) as
-      | MapLibreGL.GeoJSONSource
-      | undefined;
+      MapLibreGL.GeoJSONSource | undefined;
     source?.setData(data as never);
   }, [isLoaded, map, data, sourceId]);
 
@@ -2199,7 +2225,9 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
   );
 
   const latestRef = useRef({ data, onClick, onHover });
-  useLayoutEffect(() => { latestRef.current = { data, onClick, onHover }; }, [data, onClick, onHover]);
+  useLayoutEffect(() => {
+    latestRef.current = { data, onClick, onHover };
+  }, [data, onClick, onHover]);
 
   // Add source and layers on mount.
   useEffect(() => {
@@ -2253,8 +2281,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
   useEffect(() => {
     if (!isLoaded || !map) return;
     const source = map.getSource(sourceId) as
-      | MapLibreGL.GeoJSONSource
-      | undefined;
+      MapLibreGL.GeoJSONSource | undefined;
     source?.setData(geoJSON);
   }, [isLoaded, map, geoJSON, sourceId]);
 

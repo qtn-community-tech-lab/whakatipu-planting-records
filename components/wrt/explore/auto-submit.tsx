@@ -16,7 +16,11 @@ export function AutoSubmit() {
         const parcel = form.elements.namedItem("parcel");
         if (parcel instanceof HTMLSelectElement) parcel.value = "";
       }
-      if (t instanceof HTMLSelectElement || (t instanceof HTMLInputElement && t.type === "radio")) form.requestSubmit();
+      if (
+        t instanceof HTMLSelectElement ||
+        (t instanceof HTMLInputElement && t.type === "radio")
+      )
+        form.requestSubmit();
     };
     form.addEventListener("change", onChange);
     return () => form.removeEventListener("change", onChange);

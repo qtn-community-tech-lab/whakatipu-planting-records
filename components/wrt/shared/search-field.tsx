@@ -8,7 +8,10 @@ import { Search } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-type Props = Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "children"> & {
+type Props = Omit<
+  ComponentProps<"input">,
+  "type" | "value" | "onChange" | "children"
+> & {
   /** For screen readers; the placeholder shows it on screen. */
   label: string;
   value: string;
@@ -17,7 +20,14 @@ type Props = Omit<ComponentProps<"input">, "type" | "value" | "onChange" | "chil
   children?: ReactNode;
 };
 
-export function SearchField({ label, value, onChange, children, className, ...input }: Props) {
+export function SearchField({
+  label,
+  value,
+  onChange,
+  children,
+  className,
+  ...input
+}: Props) {
   return (
     <label
       className={cn(
@@ -30,15 +40,28 @@ export function SearchField({ label, value, onChange, children, className, ...in
       <span className="sr-only">{label}</span>
       <input
         className="min-h-11 min-w-0 flex-1 border-0 bg-transparent p-0 font-sans text-[16px] leading-[normal] font-medium text-[var(--text-strong)] outline-none [&::-webkit-search-cancel-button]:hidden"
-        type="search" value={value} onChange={(e) => onChange(e.target.value)}
-        autoComplete="off" autoCorrect="off" spellCheck={false} autoCapitalize="none" enterKeyHint="search" {...input}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        autoComplete="off"
+        autoCorrect="off"
+        spellCheck={false}
+        autoCapitalize="none"
+        enterKeyHint="search"
+        {...input}
       />
-      {value
-        ? <button
-            type="button" aria-label="Clear search" onClick={() => onChange("")}
-            className="size-9 shrink-0 cursor-pointer rounded-full border-0 bg-[var(--surface-soft)] font-sans text-lg/none font-semibold text-[var(--text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn-green-800)]"
-          >×</button>
-        : children}
+      {value ? (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onClick={() => onChange("")}
+          className="size-9 shrink-0 cursor-pointer rounded-full border-0 bg-[var(--surface-soft)] font-sans text-lg/none font-semibold text-[var(--text-strong)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn-green-800)]"
+        >
+          ×
+        </button>
+      ) : (
+        children
+      )}
     </label>
   );
 }

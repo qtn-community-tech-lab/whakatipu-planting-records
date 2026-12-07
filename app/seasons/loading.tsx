@@ -3,7 +3,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 /** Shown while the seasons page reads Supabase: the heading, the chart and the season rows. */
 export default function Loading() {
   return (
-    <div role="status" aria-label="Loading planting seasons" className="flex flex-col gap-8">
+    <div
+      role="status"
+      aria-label="Loading planting seasons"
+      className="flex flex-col gap-8"
+    >
       <header className="cn-pagehead">
         <div className="cn-pagehead__text w-full">
           <Skeleton className="h-4 w-36" />

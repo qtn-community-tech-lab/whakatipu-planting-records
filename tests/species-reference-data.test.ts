@@ -3,7 +3,9 @@ import species from "@/data/species.json";
 
 describe("species reference fields in the canonical seed", () => {
   it("uses unique canonical species identities", () => {
-    expect(new Set(species.map((row) => row.register_code)).size).toBe(species.length);
+    expect(new Set(species.map((row) => row.register_code)).size).toBe(
+      species.length,
+    );
     expect(new Set(species.map((row) => row.slug)).size).toBe(species.length);
   });
 
@@ -19,10 +21,18 @@ describe("species reference fields in the canonical seed", () => {
       }
       expect(row.checked_at).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(row.maori_name_alternatives).not.toContain(row.maori_name);
-      expect(new Set(row.maori_name_alternatives).size).toBe(row.maori_name_alternatives.length);
+      expect(new Set(row.maori_name_alternatives).size).toBe(
+        row.maori_name_alternatives.length,
+      );
     }
-    expect(species.find((row) => row.register_code === "SP-116")?.maori_name).toBeNull();
-    expect(species.find((row) => row.register_code === "SP-046")?.common_name).toBeNull();
-    expect(species.find((row) => row.register_code === "SP-086")?.maori_name).toBeNull();
+    expect(
+      species.find((row) => row.register_code === "SP-116")?.maori_name,
+    ).toBeNull();
+    expect(
+      species.find((row) => row.register_code === "SP-046")?.common_name,
+    ).toBeNull();
+    expect(
+      species.find((row) => row.register_code === "SP-086")?.maori_name,
+    ).toBeNull();
   });
 });

@@ -32,11 +32,26 @@ export function DatePicker({ value, min, max, onChange, ...trigger }: Props) {
       <PopoverContent align="end" collisionPadding={12} className={s.content}>
         <DayPicker
           // Always six weeks, so the popover never changes height and the arrows stay under your finger.
-          mode="single" required weekStartsOn={1} autoFocus fixedWeeks showOutsideDays
-          selected={selected} {...(month && { defaultMonth: month })}
-          {...(first && { startMonth: first })} {...(last && { endMonth: last })}
-          {...((first || last) && { disabled: [...(first ? [{ before: first }] : []), ...(last ? [{ after: last }] : [])] })}
-          onSelect={(d) => { onChange(toIso(d)); setOpen(false); }}
+          mode="single"
+          required
+          weekStartsOn={1}
+          autoFocus
+          fixedWeeks
+          showOutsideDays
+          selected={selected}
+          {...(month && { defaultMonth: month })}
+          {...(first && { startMonth: first })}
+          {...(last && { endMonth: last })}
+          {...((first || last) && {
+            disabled: [
+              ...(first ? [{ before: first }] : []),
+              ...(last ? [{ after: last }] : []),
+            ],
+          })}
+          onSelect={(d) => {
+            onChange(toIso(d));
+            setOpen(false);
+          }}
         />
       </PopoverContent>
     </Popover>
@@ -48,4 +63,5 @@ const fromIso = (iso: string) => {
   const [y = 0, m = 1, d = 1] = iso.split("-").map(Number);
   return new Date(y, m - 1, d);
 };
-const toIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const toIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

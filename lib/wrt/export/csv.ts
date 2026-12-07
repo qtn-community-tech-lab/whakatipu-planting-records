@@ -11,11 +11,17 @@ export function csvField(v: string | number | null | undefined): string {
 /** A value in one CSV cell. Null and undefined are written blank, which means unknown. */
 export type Cell = string | number | boolean | null | undefined;
 
-const text = (value: Cell) => (typeof value === "boolean" ? (value ? "Yes" : "No") : value);
+const text = (value: Cell) =>
+  typeof value === "boolean" ? (value ? "Yes" : "No") : value;
 
 /** UTF-8 with a BOM so Excel keeps macrons, CRLF line ends, every value quoted and defused by csvField. */
-export function toCsv(headers: readonly string[], rows: readonly (readonly Cell[])[]): string {
-  const lines = [headers, ...rows].map((row) => row.map((value) => csvField(text(value))).join(","));
+export function toCsv(
+  headers: readonly string[],
+  rows: readonly (readonly Cell[])[],
+): string {
+  const lines = [headers, ...rows].map((row) =>
+    row.map((value) => csvField(text(value))).join(","),
+  );
   return "﻿" + lines.join("\r\n") + "\r\n";
 }
 

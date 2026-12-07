@@ -6,4 +6,5 @@ export const INPUT_LIMITS = {
   longText: 2000,
 } as const;
 
-export const lengthMessage = (limit: number) => `Use at most ${limit} characters.`;
+export const lengthMessage = (limit: number) =>
+  `Use at most ${limit} characters.`;

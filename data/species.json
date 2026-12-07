@@ -280,9 +280,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Pukio"
-    ],
+    "maori_name_alternatives": ["Pukio"],
     "summary": "A native wetland sedge that thrives with wet roots. Older plants build a raised, trunk-like base from roots and old stems.",
     "look_for": "A fountain of long, narrow, drooping green leaves above a chunky tussock base. Its flower and seed stalks also droop.",
     "sources": [
@@ -327,10 +325,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Toitoi",
-      "Toetoe"
-    ],
+    "maori_name_alternatives": ["Toitoi", "Toetoe"],
     "summary": "A densely clumped native sedge of wetlands, damp forest and stream margins across New Zealand.",
     "look_for": "Narrow light-green leaves form a tussock; stiff upright brown flowering panicles help separate it from drooping Carex secta.",
     "sources": [
@@ -937,9 +932,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Kāramuramu"
-    ],
+    "maori_name_alternatives": ["Kāramuramu"],
     "summary": "A native shrub or small tree with much larger leaves than the twiggy coprosmas. Its bright, glossy foliage can make it look similar to other broad-leaved shrubs.",
     "look_for": "Opposite pairs of glossy oval leaves, dark green above and paler below. The central leaf vein is raised on the upper surface, unlike the indented vein of Coprosma robusta.",
     "sources": [
@@ -989,9 +982,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Mikimiki"
-    ],
+    "maori_name_alternatives": ["Mikimiki"],
     "summary": "A native shrub or small tree with a dense network of spreading branches. It grows in forest, scrub, wetlands and beside streams throughout much of New Zealand.",
     "look_for": "Tiny, narrow dark-green leaves on tangled twigs. Ripe berries are often blue or blue-flecked, although their colour varies.",
     "sources": [
@@ -1628,9 +1619,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Tawhai rauriki"
-    ],
+    "maori_name_alternatives": ["Tawhai rauriki"],
     "summary": "A native beech associated with mountain forests. It can form tall forest, but becomes much shorter and more twisted near the treeline.",
     "look_for": "Small, elongated leaves with pointed tips. Compare the overall tree shape too: exposed mountain trees can look very different from sheltered ones.",
     "sources": [
@@ -1683,9 +1672,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Tawhai raunui"
-    ],
+    "maori_name_alternatives": ["Tawhai raunui"],
     "summary": "A large evergreen native forest tree found in both main islands. It is associated with fertile, well-drained ground on lower hills and inland valley floors.",
     "look_for": "Broad oval leaves with conspicuously toothed edges, unlike the small pointed leaves of mountain beech. Mature trees can grow to around 35 metres.",
     "sources": [
@@ -1738,9 +1725,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Pāpāuma"
-    ],
+    "maori_name_alternatives": ["Pāpāuma"],
     "summary": "A hardy evergreen native tree with dense foliage. Its small flowers are less conspicuous than its thick, glossy leaves.",
     "look_for": "Broad, leathery yellow-green leaves with smooth edges. The leaf base is often slightly uneven on either side of the stalk.",
     "sources": [
@@ -1883,10 +1868,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Houhi",
-      "Houi"
-    ],
+    "maori_name_alternatives": ["Houhi", "Houi"],
     "summary": "A deciduous native tree of wetter mountain regions. Its green leaves turn yellow before falling in autumn, and white flowers appear in summer.",
     "look_for": "Thin leaves with broad bases, pointed tips and irregularly toothed edges. Look for a spreading form, often with several stems arising near the base.",
     "sources": [
@@ -2128,9 +2110,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Kāhikatoa"
-    ],
+    "maori_name_alternatives": ["Kāhikatoa"],
     "summary": "A densely branching native shrub or small tree that is often among the first plants to establish on cleared ground. Its flowers provide nectar for bees and other insects.",
     "look_for": "Small, pointed, prickly leaves and white, sometimes pink, five-petalled flowers. Woody seed capsules often stay on the branches after flowering.",
     "sources": [
@@ -2375,9 +2355,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Hinahina"
-    ],
+    "maori_name_alternatives": ["Hinahina"],
     "summary": "A common native small tree in coastal, lowland and lower mountain forests. Its pale bark and toothed leaves are useful recognition features.",
     "look_for": "Light green tapered leaves with toothed edges; tiny flowers cluster along twigs and berries ripen purple.",
     "sources": [
@@ -2516,12 +2494,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Pōhue",
-      "Pōpōhue",
-      "Tororaro",
-      "Waekāhu"
-    ],
+    "maori_name_alternatives": ["Pōhue", "Pōpōhue", "Tororaro", "Waekāhu"],
     "summary": "A native climbing or sprawling plant with many interlacing stems. It grows over other vegetation and can form dense tangled masses.",
     "look_for": "Small rounded or broadly oval leaves on wiry stems. Tiny pale flowers occur along the shoots, followed by dark seeds surrounded by pale fleshy flower parts.",
     "sources": [
@@ -2579,11 +2552,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Māpou",
-      "Tīpau",
-      "Mataira"
-    ],
+    "maori_name_alternatives": ["Māpou", "Tīpau", "Mataira"],
     "summary": "A native shrub or small tree with a compact crown. It occurs across New Zealand in scrub and forest margins and often establishes during natural regeneration.",
     "look_for": "Reddish young stems and leaf stalks, with pale yellow-green, leathery leaves that usually have wavy edges. Small translucent dots may be visible in the leaves.",
     "sources": [
@@ -3536,10 +3505,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Kōhūhū",
-      "Tawhiwhi"
-    ],
+    "maori_name_alternatives": ["Kōhūhū", "Tawhiwhi"],
     "summary": "An evergreen New Zealand tree that often colonises forest edges and disturbed ground. Its small, dark flowers release their scent in the evening.",
     "look_for": "Glossy oval leaves with wavy edges against dark, almost black young stems. Seed capsules split open to reveal sticky black seeds.",
     "sources": [
@@ -3629,9 +3595,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Pātītī"
-    ],
+    "maori_name_alternatives": ["Pātītī"],
     "summary": "A native tussock grass found across much of New Zealand. Its fine leaves form clumps usually around 30 centimetres to one metre tall, and can hang farther down steep banks.",
     "look_for": "A dense tussock of very fine, narrow leaves. Leaf width varies between populations, so compare the whole clump as well as individual blades.",
     "sources": [
@@ -3729,9 +3693,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Tōtara-kiri-kōtukutuku"
-    ],
+    "maori_name_alternatives": ["Tōtara-kiri-kōtukutuku"],
     "summary": "A native conifer especially associated with mountain forests. Older references may call it Podocarpus hallii or Podocarpus cunninghamii.",
     "look_for": "Narrow, pointed leaves and thin, papery bark that flakes away. Its bark is thinner than that of lowland tōtara, and juvenile leaves are longer.",
     "sources": [
@@ -3833,9 +3795,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Amoka"
-    ],
+    "maori_name_alternatives": ["Amoka"],
     "summary": "An endemic conifer that can become a large forest tree. Mature trees have thick stringy bark and a broad spreading crown.",
     "look_for": "Stiff narrow pointed leaves on woody branchlets. Older trunks show deep furrows and long fibrous bark strips.",
     "sources": [
@@ -4163,9 +4123,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Patē"
-    ],
+    "maori_name_alternatives": ["Patē"],
     "summary": "An endemic small tree of lowland and mountain forest. Its large thin divided leaves give it a distinctive fan-like crown.",
     "look_for": "Usually seven finely toothed leaflets radiate from one point on a long stalk; cream flower sprays are followed by dark purple fruit.",
     "sources": [
@@ -4589,11 +4547,7 @@
       }
     ],
     "deactivated_at": null,
-    "maori_name_alternatives": [
-      "Tawheo",
-      "Tawhero",
-      "Tawherowhero"
-    ],
+    "maori_name_alternatives": ["Tawheo", "Tawhero", "Tawherowhero"],
     "summary": "An endemic forest tree found from coastal areas to subalpine habitats. It can be common in disturbed forest and dominate some higher mountain forests.",
     "look_for": "Adult leaves usually simple with deeply toothed margins; white or pink flowers gather in narrow spike-like clusters.",
     "sources": [

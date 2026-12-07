@@ -10,9 +10,13 @@ import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = { title: "Staff sign-in" };
 
-export default async function LoginPage({ searchParams }: Readonly<PageProps<"/login">>) {
+export default async function LoginPage({
+  searchParams,
+}: Readonly<PageProps<"/login">>) {
   const params = await searchParams;
-  const next = safeReturnPath(typeof params.next === "string" ? params.next : "/");
+  const next = safeReturnPath(
+    typeof params.next === "string" ? params.next : "/",
+  );
   if (await isAuthenticated()) redirect(next as Route);
 
   return (
@@ -25,10 +29,20 @@ export default async function LoginPage({ searchParams }: Readonly<PageProps<"/l
       {next !== "/" && (
         <Alert>
           <AlertTitle>Sign in to continue</AlertTitle>
-          <AlertDescription>That page requires an approved WRT account, please sign in with an approved email to continue.</AlertDescription>
+          <AlertDescription>
+            That page requires an approved WRT account, please sign in with an
+            approved email to continue.
+          </AlertDescription>
         </Alert>
       )}
-      <LoginForm next={next} error={params.error ? signInError(params.error_code || params.error) : undefined} />
+      <LoginForm
+        next={next}
+        error={
+          params.error
+            ? signInError(params.error_code || params.error)
+            : undefined
+        }
+      />
     </>
   );
 }

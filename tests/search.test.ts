@@ -19,13 +19,19 @@ describe("search", () => {
   it("finds Whitechapel from 'white chapel' and from its abbreviation 'wcr'", async () => {
     for (const term of ["white chapel", "whitechapel", "wcr"]) {
       const r = await q.search(term);
-      expect(r.places.map((p) => p.item.name), term).toContain("Whitechapel");
+      expect(
+        r.places.map((p) => p.item.name),
+        term,
+      ).toContain("Whitechapel");
     }
   });
 
   it("finds both 2019 seasons from '2019'", async () => {
     const r = await q.search("2019");
-    expect(r.seasons.map((s) => s.season.label)).toEqual(["Autumn 2019", "Spring 2019"]);
+    expect(r.seasons.map((s) => s.season.label)).toEqual([
+      "Autumn 2019",
+      "Spring 2019",
+    ]);
   });
 
   it("finds a season by its full label", async () => {
@@ -34,9 +40,16 @@ describe("search", () => {
   });
 
   it("finds a species by scientific name", async () => {
-    for (const term of ["leptospermum", "Leptospermum scoparium", "scoparium"]) {
+    for (const term of [
+      "leptospermum",
+      "Leptospermum scoparium",
+      "scoparium",
+    ]) {
       const r = await q.search(term);
-      expect(r.species.map((s) => s.item.slug), term).toContain("leptospermum-scoparium");
+      expect(
+        r.species.map((s) => s.item.slug),
+        term,
+      ).toContain("leptospermum-scoparium");
     }
   });
 
@@ -66,6 +79,9 @@ describe("search", () => {
 
   it("ranks the better match first", async () => {
     const r = await q.search("manuka");
-    for (let i = 1; i < r.species.length; i++) expect(defined(r.species[i - 1]).score).toBeGreaterThanOrEqual(defined(r.species[i]).score);
+    for (let i = 1; i < r.species.length; i++)
+      expect(defined(r.species[i - 1]).score).toBeGreaterThanOrEqual(
+        defined(r.species[i]).score,
+      );
   });
 });

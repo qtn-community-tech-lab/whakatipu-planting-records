@@ -39,13 +39,20 @@ export function DeactivateSite({
             onDeactivate={async () => {
               const result = await onDeactivate();
               if (result.href) {
-                toast.add({ type: "success", title: "Site deactivated", data: { destination: result.href } });
+                toast.add({
+                  type: "success",
+                  title: "Site deactivated",
+                  data: { destination: result.href },
+                });
                 router.push(result.href);
               } else {
                 toast.add({
                   type: "error",
                   title: "Unable to deactivate site",
-                  description: result.error ?? result.issues?.[0]?.message ?? "Please try again.",
+                  description:
+                    result.error ??
+                    result.issues?.[0]?.message ??
+                    "Please try again.",
                 });
               }
               return result;

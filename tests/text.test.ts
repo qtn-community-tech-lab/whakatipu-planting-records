@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { cleanLabel, editDistance, foldMacrons, formatNumber, formatShare, matchScore, searchKey, slugify, spanLabel } from "@/lib/wrt/text";
+import {
+  cleanLabel,
+  editDistance,
+  foldMacrons,
+  formatNumber,
+  formatShare,
+  matchScore,
+  searchKey,
+  slugify,
+  spanLabel,
+} from "@/lib/wrt/text";
 import { first } from "@/lib/wrt/params";
 
 describe("foldMacrons", () => {

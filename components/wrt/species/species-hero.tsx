@@ -8,16 +8,32 @@ import { PhotoMedia } from "./photo-media";
 import { formatNumber } from "@/lib/wrt/text";
 import { SplitBar } from "@/components/wrt/shared/quantity";
 import { NavGlyph } from "@/components/wrt/shell/nav-icons";
-import { GrowthRings, type RingSeason } from "@/components/wrt/shell/growth-rings";
+import {
+  GrowthRings,
+  type RingSeason,
+} from "@/components/wrt/shell/growth-rings";
 
-function Mosaic({ photos, name }: { photos: readonly SpeciesPhoto[]; name: string }) {
+function Mosaic({
+  photos,
+  name,
+}: {
+  photos: readonly SpeciesPhoto[];
+  name: string;
+}) {
   const shown = photos.slice(0, 3);
   return (
     <div className="wrt-shero__mosaic" data-count={shown.length}>
       {shown.map((photo, i) => (
         <PhotoMedia
-          key={photo.src} photo={photo} name={name} variant="hero"
-          sizes={i === 0 ? "(max-width: 960px) 100vw, 40vw" : "(max-width: 960px) 50vw, 20vw"}
+          key={photo.src}
+          photo={photo}
+          name={name}
+          variant="hero"
+          sizes={
+            i === 0
+              ? "(max-width: 960px) 100vw, 40vw"
+              : "(max-width: 960px) 50vw, 20vw"
+          }
           preload={i === 0}
         />
       ))}
@@ -31,7 +47,15 @@ function Mosaic({ photos, name }: { photos: readonly SpeciesPhoto[]; name: strin
  * species' own tree rings when there are none) fill the right side.
  */
 export function SpeciesHero({
-  species: sp, split, span, seasons, siteCount, rank, rankOf, photos, otherNames,
+  species: sp,
+  split,
+  span,
+  seasons,
+  siteCount,
+  rank,
+  rankOf,
+  photos,
+  otherNames,
 }: {
   species: Species;
   split: QuantitySplit;
@@ -52,28 +76,53 @@ export function SpeciesHero({
   const firstPhoto = photos[0];
 
   return (
-    <section className="wrt-shero" data-photos={!!firstPhoto || undefined} aria-labelledby="species-title">
+    <section
+      className="wrt-shero"
+      data-photos={!!firstPhoto || undefined}
+      aria-labelledby="species-title"
+    >
       <div className="wrt-shero__text">
-        <Link href="/species" className="wrt-shero__back">← All species</Link>
+        <Link href="/species" className="wrt-shero__back">
+          ← All species
+        </Link>
 
         <div className="wrt-shero__tags">
-          <Tag className="text-[var(--cn-lime-300)]" title="Ranked by recorded plants">No. {rank} of {rankOf}</Tag>
+          <Tag
+            className="text-[var(--cn-lime-300)]"
+            title="Ranked by recorded plants"
+          >
+            No. {rank} of {rankOf}
+          </Tag>
           <Tag>Native</Tag>
           {sp.over5m === true && <Tag>Over 5 m</Tag>}
           <ThreatenedBadge species={sp} />
         </div>
 
         <div className="wrt-shero__names">
-          <h1 id="species-title" className={sp.displayIsScientific ? "wrt-shero__title italic" : "wrt-shero__title"}>
+          <h1
+            id="species-title"
+            className={
+              sp.displayIsScientific
+                ? "wrt-shero__title italic"
+                : "wrt-shero__title"
+            }
+          >
             {sp.displayName}
           </h1>
-          {!sp.displayIsScientific && <p className="wrt-shero__latin">{sp.scientificName}</p>}
+          {!sp.displayIsScientific && (
+            <p className="wrt-shero__latin">{sp.scientificName}</p>
+          )}
           {sp.suggestedSpelling && (
             <p className="wrt-shero__aside">
-              Usual spelling: <i>{sp.suggestedSpelling}</i>. WRT’s lists use <i>{sp.scientificName}</i>.
+              Usual spelling: <i>{sp.suggestedSpelling}</i>. WRT’s lists use{" "}
+              <i>{sp.scientificName}</i>.
             </p>
           )}
-          {otherNames.length > 0 && <p className="wrt-shero__aside">Also recorded as {otherNames.join(" · ")}</p>}
+          {otherNames.length > 0 && (
+            <p className="wrt-shero__aside">
+              Also recorded as {otherNames.join(" · ")}
+            </p>
+          )}
         </div>
 
         <div className="wrt-shero__figure">
@@ -89,23 +138,33 @@ export function SpeciesHero({
 
         <dl className="wrt-shero__stats">
           <div className="wrt-shero__stat">
-            <dt><NavGlyph name="sites" /> Sites</dt>
+            <dt>
+              <NavGlyph name="sites" /> Sites
+            </dt>
             <dd className="tabular-nums">{formatNumber(siteCount)}</dd>
           </div>
           <div className="wrt-shero__stat">
-            <dt><NavGlyph name="seasons" /> Seasons</dt>
+            <dt>
+              <NavGlyph name="seasons" /> Seasons
+            </dt>
             <dd className="tabular-nums">
               {span?.seasonsActive ?? 0}
               <span className="wrt-shero__of"> of {seasons.length}</span>
             </dd>
           </div>
           <div className="wrt-shero__stat">
-            <dt><NavGlyph name="records" /> Records</dt>
+            <dt>
+              <NavGlyph name="records" /> Records
+            </dt>
             <dd className="tabular-nums">{formatNumber(split.records)}</dd>
           </div>
         </dl>
         <p className="wrt-shero__span">
-          {!span ? "No planting records yet." : span.seasonsActive === 1 ? `Recorded in ${span.first.label} only.` : `${span.first.label} → ${span.last.label}`}
+          {!span
+            ? "No planting records yet."
+            : span.seasonsActive === 1
+              ? `Recorded in ${span.first.label} only.`
+              : `${span.first.label} → ${span.last.label}`}
         </p>
       </div>
 
@@ -114,7 +173,8 @@ export function SpeciesHero({
           <>
             <Mosaic photos={photos} name={sp.displayName} />
             <p className="wrt-shero__note">
-              Reference photos from other places, not WRT sites. Young plants may look different.{" "}
+              Reference photos from other places, not WRT sites. Young plants
+              may look different.{" "}
               <Link href="/species/photos">Species reference guide</Link>
             </p>
           </>

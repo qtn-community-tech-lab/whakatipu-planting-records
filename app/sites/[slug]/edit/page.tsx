@@ -35,9 +35,7 @@ export default async function EditSitePage({
   ]);
   if (!site || site.deactivated_at) notFound();
 
-  async function onSubmit(
-    input: EditSiteInput,
-  ): Promise<SiteSubmitResult> {
+  async function onSubmit(input: EditSiteInput): Promise<SiteSubmitResult> {
     "use server";
     if (!(await isAuthenticated())) return { error: "Sign in to edit sites." };
     const parsed = editSiteSchema.safeParse(input);
@@ -50,7 +48,10 @@ export default async function EditSitePage({
       };
     let savedSlug: string;
     try {
-      if (!parsed.data.areas.some((area) => !area.existing) && !(await listPlantingAreas(slug)).length)
+      if (
+        !parsed.data.areas.some((area) => !area.existing) &&
+        !(await listPlantingAreas(slug)).length
+      )
         return { issues: [{ path: "areas", message: SITE_AREA_REQUIRED }] };
       const { data, error } = await updateSite(slug, {
         name: parsed.data.name,
@@ -60,7 +61,8 @@ export default async function EditSitePage({
       if (error?.code === "42501") {
         console.error("Database denied the site save:", error);
         return {
-          error: "The database denied the site save. Please contact an administrator.",
+          error:
+            "The database denied the site save. Please contact an administrator.",
         };
       }
       if (error || !data)
@@ -69,7 +71,10 @@ export default async function EditSitePage({
     } catch {
       return { error: "The site could not be saved. Please try again." };
     }
-    const { savedAreas, issues } = await savePlantingAreas(slug, parsed.data.areas);
+    const { savedAreas, issues } = await savePlantingAreas(
+      slug,
+      parsed.data.areas,
+    );
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
     if (issues.length)
@@ -84,11 +89,19 @@ export default async function EditSitePage({
 
   async function onDeactivate(): Promise<SiteSubmitResult> {
     "use server";
-    if (!(await isAuthenticated())) return { error: "Sign in to deactivate sites." };
+    if (!(await isAuthenticated()))
+      return { error: "Sign in to deactivate sites." };
     try {
       const { data, error } = await deactivateSite(slug);
-      if (error?.code === "42501") return { error: "You need to sign in with a staff account to deactivate sites." };
-      if (error || !data) return { error: "The site could not be deactivated. Please try again." };
+      if (error?.code === "42501")
+        return {
+          error:
+            "You need to sign in with a staff account to deactivate sites.",
+        };
+      if (error || !data)
+        return {
+          error: "The site could not be deactivated. Please try again.",
+        };
     } catch {
       return { error: "The site could not be deactivated. Please try again." };
     }

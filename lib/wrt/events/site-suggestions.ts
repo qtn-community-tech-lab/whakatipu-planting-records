@@ -22,20 +22,27 @@ export interface SpeciesSuggestion {
 }
 
 /** Every site's most planted species, by site slug: one query, so switching sites in the form is instant. */
-export async function siteSpeciesSuggestions(limit = 12): Promise<Record<string, SpeciesSuggestion[]>> {
+export async function siteSpeciesSuggestions(
+  limit = 12,
+): Promise<Record<string, SpeciesSuggestion[]>> {
   const { rows } = await getWrt().records({});
-  return Object.fromEntries([...speciesBySite(rows)].map(([slug, site]) => [slug, [...site.species.values()]
-    .sort((a, b) => b.split.total - a.split.total)
-    .slice(0, limit)
-    .map(({ species, split }) => {
-      const p = species.photos[0];
-      return {
-        speciesId: species.id,
-        here: split.total,
-        common: species.commonName,
-        maori: species.maoriName,
-        scientific: species.scientificName,
-        photo: p ? { src: p.src, credit: p.attribution } : null,
-      };
-    })]));
+  return Object.fromEntries(
+    [...speciesBySite(rows)].map(([slug, site]) => [
+      slug,
+      [...site.species.values()]
+        .sort((a, b) => b.split.total - a.split.total)
+        .slice(0, limit)
+        .map(({ species, split }) => {
+          const p = species.photos[0];
+          return {
+            speciesId: species.id,
+            here: split.total,
+            common: species.commonName,
+            maori: species.maoriName,
+            scientific: species.scientificName,
+            photo: p ? { src: p.src, credit: p.attribution } : null,
+          };
+        }),
+    ]),
+  );
 }

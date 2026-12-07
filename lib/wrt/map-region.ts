@@ -17,24 +17,35 @@
 import type { MapOptions } from "maplibre-gl";
 import { locationBounds, type PlantingAreaPin } from "./site-locations";
 
-export type RegionMapOptions = Pick<MapOptions, "bounds" | "fitBoundsOptions" | "maxBounds" | "cooperativeGestures">;
+export type RegionMapOptions = Pick<
+  MapOptions,
+  "bounds" | "fitBoundsOptions" | "maxBounds" | "cooperativeGestures"
+>;
 
 const PAD_LNG = 0.35; // ≈ 27 km at this latitude
 const PAD_LAT = 0.12; // ≈ 13 km
 
 /** Keep room for wide screens while preserving cooperative scrolling and regional limits. */
-export function regionMapOptions(areas: readonly Pick<PlantingAreaPin, "lat" | "lng">[]): RegionMapOptions {
-  const bounds = locationBounds(areas.flatMap((area) =>
-    area.lat === null || area.lng === null ? [] : [{ latitude: area.lat, longitude: area.lng }],
-  ));
+export function regionMapOptions(
+  areas: readonly Pick<PlantingAreaPin, "lat" | "lng">[],
+): RegionMapOptions {
+  const bounds = locationBounds(
+    areas.flatMap((area) =>
+      area.lat === null || area.lng === null
+        ? []
+        : [{ latitude: area.lat, longitude: area.lng }],
+    ),
+  );
   return {
-    ...(bounds ? {
-      bounds,
-      maxBounds: [
-        [bounds[0][0] - PAD_LNG, bounds[0][1] - PAD_LAT],
-        [bounds[1][0] + PAD_LNG, bounds[1][1] + PAD_LAT],
-      ] as [[number, number], [number, number]],
-    } : {}),
+    ...(bounds
+      ? {
+          bounds,
+          maxBounds: [
+            [bounds[0][0] - PAD_LNG, bounds[0][1] - PAD_LAT],
+            [bounds[1][0] + PAD_LNG, bounds[1][1] + PAD_LAT],
+          ] as [[number, number], [number, number]],
+        }
+      : {}),
     fitBoundsOptions: { padding: 24 },
     cooperativeGestures: true,
   };

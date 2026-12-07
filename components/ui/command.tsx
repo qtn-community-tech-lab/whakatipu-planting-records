@@ -4,23 +4,45 @@ import { Command as C } from "cmdk";
 import { cn } from "@/lib/utils";
 
 /** shadcn Command (cmdk) styled with Canopy popover rows. */
-export function Command({ className, ...props }: React.ComponentProps<typeof C>) {
+export function Command({
+  className,
+  ...props
+}: React.ComponentProps<typeof C>) {
   return <C className={cn("flex flex-col", className)} {...props} />;
 }
 
-export function CommandInput({ className, ...props }: React.ComponentProps<typeof C.Input>) {
+export function CommandInput({
+  className,
+  ...props
+}: React.ComponentProps<typeof C.Input>) {
   return <C.Input className={cn("cn-search", className)} {...props} />;
 }
 
-export function CommandList({ className, ...props }: React.ComponentProps<typeof C.List>) {
-  return <C.List className={cn("max-h-[min(420px,60vh)] overflow-y-auto", className)} {...props} />;
+export function CommandList({
+  className,
+  ...props
+}: React.ComponentProps<typeof C.List>) {
+  return (
+    <C.List
+      className={cn("max-h-[min(420px,60vh)] overflow-y-auto", className)}
+      {...props}
+    />
+  );
 }
 
 export function CommandEmpty(props: React.ComponentProps<typeof C.Empty>) {
-  return <C.Empty className="px-3 py-4 [font:var(--type-small)] text-[var(--text-muted)]" {...props} />;
+  return (
+    <C.Empty
+      className="px-3 py-4 [font:var(--type-small)] text-[var(--text-muted)]"
+      {...props}
+    />
+  );
 }
 
-export function CommandGroup({ className, ...props }: React.ComponentProps<typeof C.Group>) {
+export function CommandGroup({
+  className,
+  ...props
+}: React.ComponentProps<typeof C.Group>) {
   return (
     <C.Group
       className={cn(
@@ -33,7 +55,10 @@ export function CommandGroup({ className, ...props }: React.ComponentProps<typeo
   );
 }
 
-export function CommandItem({ className, ...props }: React.ComponentProps<typeof C.Item>) {
+export function CommandItem({
+  className,
+  ...props
+}: React.ComponentProps<typeof C.Item>) {
   return (
     <C.Item
       className={cn(

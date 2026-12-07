@@ -8,7 +8,8 @@ export function siteOrigin() {
   const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
   const configured = process.env.NEXT_PUBLIC_APP_URL;
   const appUrl = configured ? new URL(configured) : null;
-  const local = appUrl && ["localhost", "127.0.0.1", "[::1]"].includes(appUrl.hostname);
+  const local =
+    appUrl && ["localhost", "127.0.0.1", "[::1]"].includes(appUrl.hostname);
   if (productionHost && (!appUrl || local)) return `https://${productionHost}`;
   return appUrl?.origin ?? "http://127.0.0.1:3000";
 }

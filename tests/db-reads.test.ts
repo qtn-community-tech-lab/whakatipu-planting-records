@@ -11,15 +11,26 @@ import { key, live, url } from "./live-env";
 
 vi.mock("server-only", () => ({}));
 vi.mock("@/db/client", () => ({
-  db: async () => createClient<Database>(url!, key!, { auth: { persistSession: false } }),
+  db: async () =>
+    createClient<Database>(url!, key!, { auth: { persistSession: false } }),
 }));
 
-const { listSites, listSiteTotals, readSite, listPlantingAreaTotals, listPlantingAreaPins } = await import("@/db/queries/sites");
-const { listSpecies, listSpeciesTotals, readSpecies } = await import("@/db/queries/species");
-const { findPlantingLines, listSeasons, listSeasonLeaders, PAGE_SIZE } = await import("@/db/queries/plantings");
-const { countExportRows, exportNotes, exportPlantingLines } = await import("@/db/queries/export");
+const {
+  listSites,
+  listSiteTotals,
+  readSite,
+  listPlantingAreaTotals,
+  listPlantingAreaPins,
+} = await import("@/db/queries/sites");
+const { listSpecies, listSpeciesTotals, readSpecies } =
+  await import("@/db/queries/species");
+const { findPlantingLines, listSeasons, listSeasonLeaders, PAGE_SIZE } =
+  await import("@/db/queries/plantings");
+const { countExportRows, exportNotes, exportPlantingLines } =
+  await import("@/db/queries/export");
 
-const sum = (rows: { plants: number | null }[]) => rows.reduce((n, r) => n + (r.plants ?? 0), 0);
+const sum = (rows: { plants: number | null }[]) =>
+  rows.reduce((n, r) => n + (r.plants ?? 0), 0);
 
 describe.skipIf(!live)("read queries against Supabase", () => {
   it("lists sites, and their plants add up to the whole history", async () => {
@@ -32,7 +43,11 @@ describe.skipIf(!live)("read queries against Supabase", () => {
   it("reads the active site register and site descriptions independently of planting history", async () => {
     const sites = await listSites();
     const site = defined(sites[0]);
-    expect(await readSite(site.slug)).toMatchObject({ slug: site.slug, name: site.name, description: expect.any(String) });
+    expect(await readSite(site.slug)).toMatchObject({
+      slug: site.slug,
+      name: site.name,
+      description: expect.any(String),
+    });
     expect(await readSite("no-such-site")).toBeNull();
   });
 
@@ -42,15 +57,23 @@ describe.skipIf(!live)("read queries against Supabase", () => {
     const areas = await listPlantingAreaPins();
     expect(areas.length).toBeGreaterThan(0);
     expect(areaTotals.length).toBeLessThanOrEqual(areas.length);
-    const pinned = areas.filter((area) => area.lat !== null && area.lng !== null);
+    const pinned = areas.filter(
+      (area) => area.lat !== null && area.lng !== null,
+    );
     expect(pinned.length).toBeGreaterThan(0);
     for (const area of pinned) {
       expect(typeof area.description).toBe("string");
-      if (area.pin_source_url) expect(new URL(area.pin_source_url).protocol).toBe("https:");
-      if (area.pin_checked_on) expect(area.pin_checked_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      if (area.pin_source_url)
+        expect(new URL(area.pin_source_url).protocol).toBe("https:");
+      if (area.pin_checked_on)
+        expect(area.pin_checked_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
     const site = defined((await listSites())[0]);
-    expect((await listPlantingAreaPins(site.slug)).every((a) => a.site === site.slug)).toBe(true);
+    expect(
+      (await listPlantingAreaPins(site.slug)).every(
+        (a) => a.site === site.slug,
+      ),
+    ).toBe(true);
   });
 
   it("lists the species register and ranks species by plants", async () => {
@@ -74,36 +97,61 @@ describe.skipIf(!live)("read queries against Supabase", () => {
 
   it("pages through lines without skipping or repeating", async () => {
     const seasons = await listSeasons();
-    const lineCount = seasons.reduce((total, season) => total + (season.lines ?? 0), 0);
+    const lineCount = seasons.reduce(
+      (total, season) => total + (season.lines ?? 0),
+      0,
+    );
     const first = await findPlantingLines({}, 0);
     const second = await findPlantingLines({}, 1);
     expect(first.length).toBe(Math.min(PAGE_SIZE, lineCount));
-    expect(second.length).toBe(Math.min(PAGE_SIZE, Math.max(0, lineCount - PAGE_SIZE)));
-    expect(new Set([...first, ...second].map((l) => l.line_id)).size).toBe(first.length + second.length);
+    expect(second.length).toBe(
+      Math.min(PAGE_SIZE, Math.max(0, lineCount - PAGE_SIZE)),
+    );
+    expect(new Set([...first, ...second].map((l) => l.line_id)).size).toBe(
+      first.length + second.length,
+    );
     const season = defined(seasons[0]);
-    expect((await findPlantingLines({ season: season.season! })).every((l) => l.season === season.season)).toBe(true);
+    expect(
+      (await findPlantingLines({ season: season.season! })).every(
+        (l) => l.season === season.season,
+      ),
+    ).toBe(true);
   }, 15_000);
 
   it("ranks the top species and sites in each season", async () => {
     const { species, sites } = await listSeasonLeaders(3);
-    const ranked: { season: string | null; plants: number | null; rank: number | null }[][] = [species, sites];
-    const activeSeasonCount = (await listSeasons()).filter((season) => (season.plants ?? 0) > 0).length;
+    const ranked: {
+      season: string | null;
+      plants: number | null;
+      rank: number | null;
+    }[][] = [species, sites];
+    const activeSeasonCount = (await listSeasons()).filter(
+      (season) => (season.plants ?? 0) > 0,
+    ).length;
     for (const rows of ranked) {
       const perSeason = Map.groupBy(rows, (r) => r.season);
       expect(perSeason.size).toBe(activeSeasonCount);
       for (const top of perSeason.values()) {
         expect(top.map((r) => r.rank)).toEqual([1, 2, 3].slice(0, top.length));
-        expect(top.every((r, i) => i === 0 || (r.plants ?? 0) <= (defined(top[i - 1]).plants ?? 0))).toBe(true);
+        expect(
+          top.every(
+            (r, i) =>
+              i === 0 || (r.plants ?? 0) <= (defined(top[i - 1]).plants ?? 0),
+          ),
+        ).toBe(true);
       }
     }
   });
-
 
   it("exports every line and note, and active line quantities add up to the app's totals", async () => {
     const lines = await exportPlantingLines();
     expect(lines.length).toBe(await countExportRows("planting_lines"));
     expect((await exportNotes()).length).toBe(await countExportRows("notes"));
-    const active = lines.filter((line) => !line.deactivated_at && !line.event?.deactivated_at);
-    expect(active.reduce((n, line) => n + (line.quantity ?? 0), 0)).toBe(sum(await listSeasons()));
+    const active = lines.filter(
+      (line) => !line.deactivated_at && !line.event?.deactivated_at,
+    );
+    expect(active.reduce((n, line) => n + (line.quantity ?? 0), 0)).toBe(
+      sum(await listSeasons()),
+    );
   });
 });

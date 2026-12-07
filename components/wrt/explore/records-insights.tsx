@@ -34,29 +34,53 @@ interface Item {
   page?: AppRoute;
 }
 
-
 /** A ranked, clickable list: picture, name, bar, number. */
-function RankedList({ items, total, unit }: { items: Item[]; total: number; unit: string }) {
+function RankedList({
+  items,
+  total,
+  unit,
+}: {
+  items: Item[];
+  total: number;
+  unit: string;
+}) {
   const max = Math.max(1, ...items.map((i) => i.split.total));
   return (
     <div className="rx-list">
       <ol className="rx-list__items">
         {items.map((it, i) => (
           <li key={it.key} className="rx-item">
-            <Link href={it.href} className="rx-item__main" title={`Show only ${it.name}`}>
+            <Link
+              href={it.href}
+              className="rx-item__main"
+              title={`Show only ${it.name}`}
+            >
               <span className="rx-item__rank">{i + 1}</span>
               {it.avatar}
               <span className="rx-item__names">
-                <span className={it.italic ? "rx-item__name italic" : "rx-item__name"}>{it.name}</span>
+                <span
+                  className={
+                    it.italic ? "rx-item__name italic" : "rx-item__name"
+                  }
+                >
+                  {it.name}
+                </span>
                 {it.sub && <span className="rx-item__sub">{it.sub}</span>}
               </span>
-              <span className="rx-item__bar"><SplitBar split={it.split} max={max} size="sm" /></span>
+              <span className="rx-item__bar">
+                <SplitBar split={it.split} max={max} size="sm" />
+              </span>
               <span className="rx-item__num">
                 <b className="tabular-nums">{formatNumber(it.split.total)}</b>
               </span>
             </Link>
             {it.page && (
-              <Link href={it.page} className="rx-item__page" aria-label={`Open the ${it.name} page`} title={`Open the ${it.name} page`}>
+              <Link
+                href={it.page}
+                className="rx-item__page"
+                aria-label={`Open the ${it.name} page`}
+                title={`Open the ${it.name} page`}
+              >
                 →
               </Link>
             )}
@@ -65,14 +89,25 @@ function RankedList({ items, total, unit }: { items: Item[]; total: number; unit
       </ol>
       {total > items.length && (
         <p className="rx-list__more">
-          Top {items.length} of {formatNumber(total)} {unit}. Select one to narrow the records; the arrow opens its page.
+          Top {items.length} of {formatNumber(total)} {unit}. Select one to
+          narrow the records; the arrow opens its page.
         </p>
       )}
     </div>
   );
 }
 
-function Panel({ title, action, children, className }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
+function Panel({
+  title,
+  action,
+  children,
+  className,
+}: {
+  title: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <section className={className ? `rx-panel ${className}` : "rx-panel"}>
       <header className="rx-panel__head">
@@ -85,20 +120,27 @@ function Panel({ title, action, children, className }: { title: ReactNode; actio
 }
 
 export function RecordsInsights({
-  summary, view, lookups,
+  summary,
+  view,
+  lookups,
 }: {
   summary: RecordsSummary;
   view: RecordsView;
   lookups: Lookups;
 }) {
   const f = view.filter;
-  const place = f.place ? lookups.places.find((p) => p.slug === f.place) : undefined;
+  const place = f.place
+    ? lookups.places.find((p) => p.slug === f.place)
+    : undefined;
 
   // ---- over time
   const points = summary.seasons;
   const seasons = points.map((point) => point.season);
   const activePoints = points.filter((p) => p.split.records > 0);
-  const busiest = activePoints.reduce<SeasonPoint | null>((a, b) => (!a || b.split.total > a.split.total ? b : a), null);
+  const busiest = activePoints.reduce<SeasonPoint | null>(
+    (a, b) => (!a || b.split.total > a.split.total ? b : a),
+    null,
+  );
   const first = activePoints[0]?.season;
   const last = activePoints[activePoints.length - 1]?.season;
   const singleSeason = !!(f.year && f.season);
@@ -144,26 +186,37 @@ export function RecordsInsights({
 
   // ---- timeline rows: sites, else parts, else species
   const tlBy = summary.rowsBy;
-  const tlUseful = !singleSeason && activePoints.length > 1 && (tlBy !== "species" || trees.length > 1);
+  const tlUseful =
+    !singleSeason &&
+    activePoints.length > 1 &&
+    (tlBy !== "species" || trees.length > 1);
 
-  const narrowSeason = (s: SeasonPoint["season"]) => recordsHref(view, { year: s.year, season: s.name });
+  const narrowSeason = (s: SeasonPoint["season"]) =>
+    recordsHref(view, { year: s.year, season: s.name });
 
   return (
     <div className="rx">
       {!singleSeason && activePoints.length > 0 && (
-        <Panel title="Over time" action={<SplitKey spring />} className="rx-panel--wide">
+        <Panel
+          title="Over time"
+          action={<SplitKey spring />}
+          className="rx-panel--wide"
+        >
           <div className="rx-facts">
             {busiest && (
               <Link href={narrowSeason(busiest.season)} className="rx-fact">
                 <span className="rx-fact__k">Busiest season</span>
                 <b>{busiest.season.label}</b>
-                <span className="tabular-nums">{formatNumber(busiest.split.total)} recorded</span>
+                <span className="tabular-nums">
+                  {formatNumber(busiest.split.total)} recorded
+                </span>
               </Link>
             )}
             <div className="rx-fact">
               <span className="rx-fact__k">Seasons with records</span>
               <b className="tabular-nums">
-                {activePoints.length} <span className="rx-fact__of">of {seasons.length}</span>
+                {activePoints.length}{" "}
+                <span className="rx-fact__of">of {seasons.length}</span>
               </b>
               <span>{first && last ? spanLabel({ first, last }) : ""}</span>
             </div>
@@ -177,18 +230,48 @@ export function RecordsInsights({
       )}
 
       {(sites.length > 0 || trees.length > 0) && (
-        <div className={sites.length > 0 && trees.length > 0 ? "rx-two" : "rx-one"}>
+        <div
+          className={sites.length > 0 && trees.length > 0 ? "rx-two" : "rx-one"}
+        >
           {sites.length > 0 && (
             <Panel
               title={showParts ? `Parts of ${place!.name}` : "Top sites"}
-              action={showParts ? <Link className="rx-panel__link" href={hrefs.place(place!.slug)}>Site page →</Link> : <Link className="rx-panel__link" href="/sites">All sites →</Link>}
+              action={
+                showParts ? (
+                  <Link
+                    className="rx-panel__link"
+                    href={hrefs.place(place!.slug)}
+                  >
+                    Site page →
+                  </Link>
+                ) : (
+                  <Link className="rx-panel__link" href="/sites">
+                    All sites →
+                  </Link>
+                )
+              }
             >
-              <RankedList items={sites.slice(0, TOP)} total={sites.length} unit={showParts ? "parts" : "sites"} />
+              <RankedList
+                items={sites.slice(0, TOP)}
+                total={sites.length}
+                unit={showParts ? "parts" : "sites"}
+              />
             </Panel>
           )}
           {trees.length > 0 && (
-            <Panel title="Top trees" action={<Link className="rx-panel__link" href="/species">All species →</Link>}>
-              <RankedList items={trees.slice(0, TOP)} total={trees.length} unit="species" />
+            <Panel
+              title="Top trees"
+              action={
+                <Link className="rx-panel__link" href="/species">
+                  All species →
+                </Link>
+              }
+            >
+              <RankedList
+                items={trees.slice(0, TOP)}
+                total={trees.length}
+                unit="species"
+              />
             </Panel>
           )}
         </div>
@@ -196,7 +279,13 @@ export function RecordsInsights({
 
       {tlUseful && (
         <Panel
-          title={tlBy === "site" ? "Which sites, and when" : tlBy === "part" ? "Which parts, and when" : "What went in, and when"}
+          title={
+            tlBy === "site"
+              ? "Which sites, and when"
+              : tlBy === "part"
+                ? "Which parts, and when"
+                : "What went in, and when"
+          }
           className="rx-panel--wide"
         >
           <PlantingTimeline

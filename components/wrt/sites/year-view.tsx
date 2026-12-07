@@ -12,7 +12,15 @@ import { hrefs } from "@/components/wrt/shared/names";
 import { QuantityFigure, SplitKey } from "@/components/wrt/shared/quantity";
 import { SpeciesTiles } from "@/components/wrt/species/species-tiles";
 
-export function YearView({ place, year, cells }: { place: Place; year: number; cells: HistoryCell[] }) {
+export function YearView({
+  place,
+  year,
+  cells,
+}: {
+  place: Place;
+  year: number;
+  cells: HistoryCell[];
+}) {
   const recs = cells.filter((cell) => cell.season?.year === year);
   const total = sumSplits(recs);
   const ranked = tileRows(recs, "seasons");
@@ -35,18 +43,31 @@ export function YearView({ place, year, cells }: { place: Place; year: number; c
         <p className="m-0 flex flex-wrap gap-x-5 gap-y-1 [font:600_13px/1.4_var(--font-sans)] text-[var(--text-body)]">
           {autumn.records > 0 && (
             <span>
-              <Link href={q({ season: "Autumn" })} className="cn-link">Autumn {year}</Link>: {formatNumber(autumn.total)}
+              <Link href={q({ season: "Autumn" })} className="cn-link">
+                Autumn {year}
+              </Link>
+              : {formatNumber(autumn.total)}
             </span>
           )}
           {spring.records > 0 && (
             <span>
-              <Link href={q({ season: "Spring" })} className="cn-link">Spring {year}</Link>: {formatNumber(spring.total)}
+              <Link href={q({ season: "Spring" })} className="cn-link">
+                Spring {year}
+              </Link>
+              : {formatNumber(spring.total)}
             </span>
           )}
         </p>
-        <SpeciesTiles rows={ranked} spread="seasons" hrefFor={(sp) => q({ species: sp.slug })} cap={12} />
+        <SpeciesTiles
+          rows={ranked}
+          spread="seasons"
+          hrefFor={(sp) => q({ species: sp.slug })}
+          cap={12}
+        />
         <div className="flex flex-wrap gap-x-5 gap-y-2">
-          <CardLink href={q()}>All {formatNumber(total.records)} records for {year}</CardLink>
+          <CardLink href={q()}>
+            All {formatNumber(total.records)} records for {year}
+          </CardLink>
         </div>
       </div>
     </Card>

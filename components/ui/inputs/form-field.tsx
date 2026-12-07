@@ -1,7 +1,12 @@
 "use client";
 
 import { useId, type ReactNode } from "react";
-import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from "@/components/ui/field";
 
 /** What every input in this folder takes, on top of its own control props. */
 export interface FieldProps {
@@ -35,7 +40,13 @@ export interface ControlProps {
  * aria-labelledby.
  */
 export function FormField({
-  label, hint, error, optional, fieldClassName, group = false, children,
+  label,
+  hint,
+  error,
+  optional,
+  fieldClassName,
+  group = false,
+  children,
 }: FieldProps & {
   group?: boolean;
   children: (control: ControlProps, labelId: string) => ReactNode;
@@ -44,15 +55,35 @@ export function FormField({
   const labelId = `${id}-label`;
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") || undefined;
-  const text = <>{label}{optional && <span className="wrt-field-optional"> (optional)</span>}</>;
+  const describedBy =
+    [hint ? hintId : null, error ? errorId : null].filter(Boolean).join(" ") ||
+    undefined;
+  const text = (
+    <>
+      {label}
+      {optional && <span className="wrt-field-optional"> (optional)</span>}
+    </>
+  );
 
   return (
     <Field className={fieldClassName}>
-      {group
-        ? <span id={labelId} className="cn-field__label">{text}</span>
-        : <FieldLabel id={labelId} htmlFor={id}>{text}</FieldLabel>}
-      {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy }, labelId)}
+      {group ? (
+        <span id={labelId} className="cn-field__label">
+          {text}
+        </span>
+      ) : (
+        <FieldLabel id={labelId} htmlFor={id}>
+          {text}
+        </FieldLabel>
+      )}
+      {children(
+        {
+          id,
+          "aria-invalid": error ? true : undefined,
+          "aria-describedby": describedBy,
+        },
+        labelId,
+      )}
       {hint && <FieldDescription id={hintId}>{hint}</FieldDescription>}
       {error && <FieldError id={errorId}>{error}</FieldError>}
     </Field>

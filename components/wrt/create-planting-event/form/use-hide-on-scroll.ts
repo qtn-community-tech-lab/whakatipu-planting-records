@@ -11,7 +11,11 @@ const SETTLE = 320;
  * or near the top; the bar's CSS decides what that looks like. Writes the bar's height to
  * --bar-height first, so the CSS can give its room to the list. Off when `on` is false.
  */
-export function useHideOnScroll(list: RefObject<HTMLElement | null>, bar: RefObject<HTMLElement | null>, on: boolean) {
+export function useHideOnScroll(
+  list: RefObject<HTMLElement | null>,
+  bar: RefObject<HTMLElement | null>,
+  on: boolean,
+) {
   useEffect(() => {
     const el = list.current;
     const foot = bar.current;
@@ -20,13 +24,17 @@ export function useHideOnScroll(list: RefObject<HTMLElement | null>, bar: RefObj
     let quietUntil = 0;
     const set = (away: boolean) => {
       if (away === foot.hasAttribute("data-away")) return;
-      if (away) foot.style.setProperty("--bar-height", `${foot.offsetHeight}px`);
+      if (away)
+        foot.style.setProperty("--bar-height", `${foot.offsetHeight}px`);
       foot.toggleAttribute("data-away", away);
       quietUntil = performance.now() + SETTLE;
     };
     const onScroll = () => {
       const y = el.scrollTop;
-      if (performance.now() < quietUntil) { last = y; return; }
+      if (performance.now() < quietUntil) {
+        last = y;
+        return;
+      }
       if (y <= 40) set(false);
       else if (Math.abs(y - last) < NUDGE) return;
       else set(y > last);

@@ -46,7 +46,10 @@ function ringArea(ring: Ring): number {
 export function polygonAreaM2(polygon: GeoJSON.Polygon): number {
   const [outer, ...holes] = polygon.coordinates;
   if (!outer) return 0;
-  return Math.max(0, ringArea(outer) - holes.reduce((s, h) => s + ringArea(h), 0));
+  return Math.max(
+    0,
+    ringArea(outer) - holes.reduce((s, h) => s + ringArea(h), 0),
+  );
 }
 
 /** Do segments p1–p2 and p3–p4 cross (touching at an end counts as crossing)? */
@@ -54,12 +57,21 @@ function segmentsCross(p1: Point, p2: Point, p3: Point, p4: Point): boolean {
   const orient = (a: Point, b: Point, c: Point) =>
     Math.sign((b[1] - a[1]) * (c[0] - b[0]) - (b[0] - a[0]) * (c[1] - b[1]));
   const onSegment = (a: Point, b: Point, c: Point) =>
-    Math.min(a[0], c[0]) <= b[0] && b[0] <= Math.max(a[0], c[0]) &&
-    Math.min(a[1], c[1]) <= b[1] && b[1] <= Math.max(a[1], c[1]);
-  const o1 = orient(p1, p2, p3), o2 = orient(p1, p2, p4), o3 = orient(p3, p4, p1), o4 = orient(p3, p4, p2);
+    Math.min(a[0], c[0]) <= b[0] &&
+    b[0] <= Math.max(a[0], c[0]) &&
+    Math.min(a[1], c[1]) <= b[1] &&
+    b[1] <= Math.max(a[1], c[1]);
+  const o1 = orient(p1, p2, p3),
+    o2 = orient(p1, p2, p4),
+    o3 = orient(p3, p4, p1),
+    o4 = orient(p3, p4, p2);
   if (o1 !== o2 && o3 !== o4) return true;
-  return (o1 === 0 && onSegment(p1, p3, p2)) || (o2 === 0 && onSegment(p1, p4, p2)) ||
-    (o3 === 0 && onSegment(p3, p1, p4)) || (o4 === 0 && onSegment(p3, p2, p4));
+  return (
+    (o1 === 0 && onSegment(p1, p3, p2)) ||
+    (o2 === 0 && onSegment(p1, p4, p2)) ||
+    (o3 === 0 && onSegment(p3, p1, p4)) ||
+    (o4 === 0 && onSegment(p3, p2, p4))
+  );
 }
 
 /**
@@ -72,7 +84,15 @@ export function ringSelfIntersects(ring: Ring): boolean {
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
       if (j === i + 1 || (i === 0 && j === n - 1)) continue;
-      if (segmentsCross(point(ring[i]), point(ring[i + 1]), point(ring[j]), point(ring[j + 1]))) return true;
+      if (
+        segmentsCross(
+          point(ring[i]),
+          point(ring[i + 1]),
+          point(ring[j]),
+          point(ring[j + 1]),
+        )
+      )
+        return true;
     }
   }
   return false;

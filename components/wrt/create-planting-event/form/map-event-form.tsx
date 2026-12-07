@@ -4,7 +4,13 @@
  * for a panel over the map: where and when first (where-when.tsx), then what was planted (what-planted.tsx),
  * an optional note (note-button.tsx), then Submit, which shows the receipt (receipt.tsx).
  */
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { enterStaysInField } from "@/components/wrt/shared/fields";
 import type { PlantingEventSubmitResult } from "@/db/types";
@@ -16,7 +22,16 @@ import { partBesideSite, spotKind } from "@/lib/wrt/text";
 import { cn } from "@/lib/utils";
 import { NoteButton } from "./note-button";
 import { LocationPreview, Receipt, type PlaceCard } from "./receipt";
-import { areaHa, areaName, NEW_SITE, plantsIn, useEventForm, WHOLE_SITE_KEY, type AreaPick, type DrawnArea } from "./use-event-form";
+import {
+  areaHa,
+  areaName,
+  NEW_SITE,
+  plantsIn,
+  useEventForm,
+  WHOLE_SITE_KEY,
+  type AreaPick,
+  type DrawnArea,
+} from "./use-event-form";
 import { useHideOnScroll } from "./use-hide-on-scroll";
 import { WhatPlanted } from "./what-planted";
 import { WhereWhen } from "./where-when";
@@ -33,7 +48,8 @@ export interface MapEventFormProps {
   initialSite: string;
   onChangeSeason?: (() => void) | undefined;
   initialSeason?: string | undefined;
-  onSavedEvent?: ((id: number | undefined, value: PlantingEventInput) => void) | undefined;
+  onSavedEvent?:
+    ((id: number | undefined, value: PlantingEventInput) => void) | undefined;
   /** The part of that site to start on (its id), e.g. from a bookmark. */
   initialPart?: string | null | undefined;
   /** A picture of where it is (the host's mini map): at the top, and on the receipt. */
@@ -48,11 +64,18 @@ export interface MapEventFormProps {
   /** Open the host's site chooser (no site yet, or a site problem to fix). */
   onChooseSite?: (() => void) | undefined;
   /** The place tile's menu (the site's parts, New sublocation, Another site), wrapping the tile button. Without it the tile opens the site chooser. */
-  placeMenu?: ((button: { className: string; label: string; children: ReactNode }) => ReactNode) | undefined;
+  placeMenu?:
+    | ((button: {
+        className: string;
+        label: string;
+        children: ReactNode;
+      }) => ReactNode)
+    | undefined;
   /** A site (and part) picked outside the form, from a pin on the map: the form switches to it. */
   picked?: { slug: string; partId: string | null } | null;
   /** Tells the host when the site or part changes, so the map can move its pin. */
-  onSiteChange?: ((siteSlug: string, partId: string | null) => void) | undefined;
+  onSiteChange?:
+    ((siteSlug: string, partId: string | null) => void) | undefined;
   /** A new location dropped on the map, [longitude, latitude]. Shown in the form; not saved yet. */
   spot?: [number, number] | null | undefined;
   /** The pin nearest the new location; `matched` when it was close enough to fill in the site. */
@@ -99,12 +122,26 @@ export interface MapEventFormProps {
   /** Kept mounted but out of sight, e.g. while the host shows the site first. */
   hidden?: boolean | undefined;
   /** Saves the checked event and its plants (a server action). Without it, Submit shows a "Not saved" receipt. */
-  onSave?: ((input: PlantingEventInput, savedPlantingEvent?: number) => Promise<PlantingEventSubmitResult>) | undefined;
+  onSave?:
+    | ((
+        input: PlantingEventInput,
+        savedPlantingEvent?: number,
+      ) => Promise<PlantingEventSubmitResult>)
+    | undefined;
 }
 
 /** `decided`: started as a sublocation or a new site, so the kind isn't asked again. */
-export interface SpotInfo { name: string; asPart: boolean; decided?: boolean | undefined }
-export interface FormEntries { entered: boolean; saved: boolean; partly: boolean; saving: boolean }
+export interface SpotInfo {
+  name: string;
+  asPart: boolean;
+  decided?: boolean | undefined;
+}
+export interface FormEntries {
+  entered: boolean;
+  saved: boolean;
+  partly: boolean;
+  saving: boolean;
+}
 const NO_SPOT: SpotInfo = { name: "", asPart: false };
 const NO_AREAS: readonly DrawnArea[] = [];
 
@@ -118,14 +155,52 @@ export function MapEventForm(props: MapEventFormProps) {
     applied.current = p;
     return true;
   }, []);
-  return <Form key={round} {...props} takePick={takePick} onStartAnother={() => { setRound((r) => r + 1); props.onReset?.(); }} />;
+  return (
+    <Form
+      key={round}
+      {...props}
+      takePick={takePick}
+      onStartAnother={() => {
+        setRound((r) => r + 1);
+        props.onReset?.();
+      }}
+    />
+  );
 }
 
-function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick: (p: MapEventFormProps["picked"]) => boolean }) {
-  const { options, today, initialSite, plantedArea, suggestions, picked, onSiteChange, spot, spotInfo = NO_SPOT, pinMoved, hidden, onStartAnother } = props;
+function Form(
+  props: MapEventFormProps & {
+    onStartAnother: () => void;
+    takePick: (p: MapEventFormProps["picked"]) => boolean;
+  },
+) {
+  const {
+    options,
+    today,
+    initialSite,
+    plantedArea,
+    suggestions,
+    picked,
+    onSiteChange,
+    spot,
+    spotInfo = NO_SPOT,
+    pinMoved,
+    hidden,
+    onStartAnother,
+  } = props;
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const form = useEventForm({ options, today, formRef, headingRef, initialSite, initialPart: props.initialPart, initialSeason: props.initialSeason, newSite: !!spot, save: props.onSave });
+  const form = useEventForm({
+    options,
+    today,
+    formRef,
+    headingRef,
+    initialSite,
+    initialPart: props.initialPart,
+    initialSeason: props.initialSeason,
+    newSite: !!spot,
+    save: props.onSave,
+  });
   // Phones: the footer gets out of the way while the page scrolls down the plant list.
   const scrollRef = useRef<HTMLDivElement>(null);
   const footRef = useRef<HTMLElement>(null);
@@ -135,13 +210,19 @@ function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick:
   const newSite = !!spot && !form.site;
   const spotName = spotInfo.name.trim();
   // How the summary describes a new location: no coordinates, just what it is to the site.
-  const location = newSite ? null
-    : spot ? `${spotInfo.asPart ? "New sublocation" : "New location"}${spotName ? `: ${spotName}` : ""}`
-    : pinMoved ? "Site's pin moved (not saved yet)" : null;
+  const location = newSite
+    ? null
+    : spot
+      ? `${spotInfo.asPart ? "New sublocation" : "New location"}${spotName ? `: ${spotName}` : ""}`
+      : pinMoved
+        ? "Site's pin moved (not saved yet)"
+        : null;
   // The summary's site: a new site's name, as the site list doesn't have it.
   const describe = (input: Parameters<typeof describeEvent>[0]) => {
     const out = describeEvent(input, options);
-    return input.siteSlug === NEW_SITE ? { ...out, site: spotName ? `${spotName} (new site)` : "New site" } : out;
+    return input.siteSlug === NEW_SITE
+      ? { ...out, site: spotName ? `${spotName} (new site)` : "New site" }
+      : out;
   };
   // Add location only: the new location without a planting (not every location has one yet).
   const [locationOnly, setLocationOnly] = useState(false);
@@ -164,23 +245,69 @@ function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick:
   const areas = props.areas ?? NO_AREAS;
   // The part, or the site: what an area is a piece of, and where plants in no area count.
   const partName = form.site?.parts.find((p) => p.id === form.partId)?.name;
-  const place = form.site ? (partName ? partBesideSite(partName, form.site.name) : form.site.name) : spotName || "New site";
+  const place = form.site
+    ? partName
+      ? partBesideSite(partName, form.site.name)
+      : form.site.name
+    : spotName || "New site";
   // What was planted, place by place: each drawn area with plants, then any for the site as a whole.
   // Each is, in effect, a planting event of its own. With no areas, one card for the site (and part).
   const cardsFor = (input: PlantingEventInput | null): PlaceCard[] => {
     if (!input) return [];
-    const card = (key: string, title: string, sub: string | undefined, lines: PlantingEventInput["species"], pts?: DrawnArea["pts"]): PlaceCard => ({
-      key, title, sub, pts, total: lines.reduce((t, l) => t + l.quantity, 0),
+    const card = (
+      key: string,
+      title: string,
+      sub: string | undefined,
+      lines: PlantingEventInput["species"],
+      pts?: DrawnArea["pts"],
+    ): PlaceCard => ({
+      key,
+      title,
+      sub,
+      pts,
+      total: lines.reduce((t, l) => t + l.quantity, 0),
     });
     // A new location names its own card, as the panel's title does.
     if (!areas.length && spot) {
-      const what = newSite ? "New site" : spotKind(spotInfo.asPart, form.site?.name ?? "");
-      return [card("all", spotName || (spotInfo.asPart ? "New sublocation" : "New location"), what, input.species)];
+      const what = newSite
+        ? "New site"
+        : spotKind(spotInfo.asPart, form.site?.name ?? "");
+      return [
+        card(
+          "all",
+          spotName || (spotInfo.asPart ? "New sublocation" : "New location"),
+          what,
+          input.species,
+        ),
+      ];
     }
-    if (!areas.length) return [card("all", form.site && partName ? `${form.site.name} · ${partBesideSite(partName, form.site.name)}` : place, undefined, input.species)];
+    if (!areas.length)
+      return [
+        card(
+          "all",
+          form.site && partName
+            ? `${form.site.name} · ${partBesideSite(partName, form.site.name)}`
+            : place,
+          undefined,
+          input.species,
+        ),
+      ];
     return [
-      ...areas.map((a, i) => card(String(a.id), areaName(a, i), `${areaHa(a)} · ${place}`, input.species.filter((l) => l.area === a.id), a.pts)),
-      card("whole", "Outside drawn areas", place, input.species.filter((l) => l.area === undefined)),
+      ...areas.map((a, i) =>
+        card(
+          String(a.id),
+          areaName(a, i),
+          `${areaHa(a)} · ${place}`,
+          input.species.filter((l) => l.area === a.id),
+          a.pts,
+        ),
+      ),
+      card(
+        "whole",
+        "Outside drawn areas",
+        place,
+        input.species.filter((l) => l.area === undefined),
+      ),
     ].filter((c) => c.total > 0);
   };
   const cards = cardsFor(form.checkedEvent);
@@ -189,13 +316,17 @@ function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick:
   // Plants are listed per area: keep every line in an area that still exists (nothing typed is lost).
   const areaIds = areas.map((a) => a.id).join();
   const { keepAreas } = form;
-  useEffect(() => { keepAreas(areaIds ? areaIds.split(",").map(Number) : []); }, [areaIds, keepAreas]);
+  useEffect(() => {
+    keepAreas(areaIds ? areaIds.split(",").map(Number) : []);
+  }, [areaIds, keepAreas]);
   // How many plants are in each area, for the buttons on the map.
   const { onAreaPlants } = props;
   const plantsKey = form.lines.map((l) => `${l.area}:${l.quantity}`).join();
   useEffect(() => {
     const out: Record<number, number> = {};
-    for (const l of form.lines) if (l.area !== undefined) out[l.area] = (out[l.area] ?? 0) + (Number(l.quantity) || 0);
+    for (const l of form.lines)
+      if (l.area !== undefined)
+        out[l.area] = (out[l.area] ?? 0) + (Number(l.quantity) || 0);
     onAreaPlants?.(out);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- plantsKey is what the lines say
   }, [plantsKey, onAreaPlants]);
@@ -203,10 +334,17 @@ function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick:
   const { onEntries } = props;
   const entered = form.lines.length > 0 || !!form.notes.trim();
   useEffect(() => {
-    onEntries?.({ entered, saved: form.saved, partly: form.partlySaved, saving: form.saving });
+    onEntries?.({
+      entered,
+      saved: form.saved,
+      partly: form.partlySaved,
+      saving: form.saving,
+    });
   }, [entered, form.saved, form.partlySaved, form.saving, onEntries]);
   // Always, even with no site: the host shows the site in the header and title, so it must never keep an old one.
-  useEffect(() => { onSiteChange?.(form.siteSlug, form.partId); }, [form.siteSlug, form.partId, onSiteChange]);
+  useEffect(() => {
+    onSiteChange?.(form.siteSlug, form.partId);
+  }, [form.siteSlug, form.partId, onSiteChange]);
   // Take up each new pick once, so choosing another site in the form afterwards isn't undone.
   // A new key from the host starts empty, so the fresh form takes up the latest pick; Start another doesn't (see MapEventForm).
   const { takePick } = props;
@@ -239,82 +377,209 @@ function Form(props: MapEventFormProps & { onStartAnother: () => void; takePick:
     plantApplied.current = plantIn;
     if (form.saved) return;
     if (form.preview) form.closePreview();
-    requestAnimationFrame(() => listRef.current?.scrollIntoView({ block: "start" }));
+    requestAnimationFrame(() =>
+      listRef.current?.scrollIntoView({ block: "start" }),
+    );
   }, [plantIn, form]);
 
   const { onSavedAtSpot } = props;
   const savedAtSpot = form.saved && !!spot;
-  useEffect(() => { if (savedAtSpot) onSavedAtSpot?.(); }, [savedAtSpot, onSavedAtSpot]);
+  useEffect(() => {
+    if (savedAtSpot) onSavedAtSpot?.();
+  }, [savedAtSpot, onSavedAtSpot]);
   // A place kept from earlier this visit, not stored: its plants are saved at its site, as at a new location.
-  const keptHere = form.site?.unsaved || !!form.site?.parts.find((p) => p.id === form.partId)?.unsaved;
+  const keptHere =
+    form.site?.unsaved ||
+    !!form.site?.parts.find((p) => p.id === form.partId)?.unsaved;
   // What the receipt says isn't stored, as it was when Submit passed (a new location, drawn areas), not as the map is after.
-  const [atSubmit, setAtSubmit] = useState<{ unstored?: string | undefined; areas: boolean } | null>(null);
+  const [atSubmit, setAtSubmit] = useState<{
+    unstored?: string | undefined;
+    areas: boolean;
+  } | null>(null);
   if (form.preview && !atSubmit) {
     setAtSubmit({
       // A new location at a known site: its plants are saved at that site, the location itself not yet.
-      unstored: spot && form.site ? `The ${spotInfo.asPart ? "new sublocation" : "new location"} isn’t stored yet: its plants are saved at ${place}.`
-        : keptHere && form.site ? `The new location isn’t stored yet: its plants are saved at ${form.site.name}.` : undefined,
+      unstored:
+        spot && form.site
+          ? `The ${spotInfo.asPart ? "new sublocation" : "new location"} isn’t stored yet: its plants are saved at ${place}.`
+          : keptHere && form.site
+            ? `The new location isn’t stored yet: its plants are saved at ${form.site.name}.`
+            : undefined,
       areas: areas.length > 0,
     });
   }
   if (!form.preview && atSubmit) setAtSubmit(null);
 
   if (locationOnly && spot) {
-    const what = newSite ? "New site" : spotKind(spotInfo.asPart, form.site!.name);
-    return <LocationPreview hidden={hidden} name={spotName} what={what} plantedArea={plantedArea} onBack={() => setLocationOnly(false)} onSave={props.onKeepLocation ?? onStartAnother} />;
+    const what = newSite
+      ? "New site"
+      : spotKind(spotInfo.asPart, form.site!.name);
+    return (
+      <LocationPreview
+        hidden={hidden}
+        name={spotName}
+        what={what}
+        plantedArea={plantedArea}
+        onBack={() => setLocationOnly(false)}
+        onSave={props.onKeepLocation ?? onStartAnother}
+      />
+    );
   }
   if (form.preview) {
     return (
       <Receipt
-        hidden={hidden} summary={describe(form.preview)} cards={cardsFor(form.preview)} empty={emptyAreas.map((a) => areaName(a, areas.indexOf(a)))} saved={form.saved}
-        unstored={form.saved ? atSubmit?.unstored : undefined} areasDrawn={!!atSubmit?.areas} onBack={form.closePreview} onStartAnother={onStartAnother} onFinish={props.onFinish && { ...props.onFinish, onClick: () => props.onSavedEvent ? props.onSavedEvent(form.savedPlantingEvent, form.preview!) : props.onFinish?.onClick() }}
+        hidden={hidden}
+        summary={describe(form.preview)}
+        cards={cardsFor(form.preview)}
+        empty={emptyAreas.map((a) => areaName(a, areas.indexOf(a)))}
+        saved={form.saved}
+        unstored={form.saved ? atSubmit?.unstored : undefined}
+        areasDrawn={!!atSubmit?.areas}
+        onBack={form.closePreview}
+        onStartAnother={onStartAnother}
+        onFinish={
+          props.onFinish && {
+            ...props.onFinish,
+            onClick: () =>
+              props.onSavedEvent
+                ? props.onSavedEvent(form.savedPlantingEvent, form.preview!)
+                : props.onFinish?.onClick(),
+          }
+        }
       />
     );
   }
 
   // Saving makes one event (its areas' plants added together); the preview counts each area's as one.
-  const submit = cards.length > 1 && !props.onSave ? `Submit ${cards.length} planting events` : "Submit planting event";
+  const submit =
+    cards.length > 1 && !props.onSave
+      ? `Submit ${cards.length} planting events`
+      : "Submit planting event";
   // The plant list says what's wrong with it there; anything else is said at the top.
-  const placeErrors = Object.keys(form.errors).some((path) => path !== "species" && path !== "notes");
+  const placeErrors = Object.keys(form.errors).some(
+    (path) => path !== "species" && path !== "notes",
+  );
 
   return (
     <form
-      ref={formRef} className={cn(panel.form, slide === "forward" && s.slideIn, slide === "back" && s.slideBack)}
-      onAnimationEnd={(e) => { if (e.target === e.currentTarget) setSlide(null); }} onSubmit={form.submit} onKeyDown={enterStaysInField} noValidate aria-label="New planting event" hidden={hidden}>
+      ref={formRef}
+      className={cn(
+        panel.form,
+        slide === "forward" && s.slideIn,
+        slide === "back" && s.slideBack,
+      )}
+      onAnimationEnd={(e) => {
+        if (e.target === e.currentTarget) setSlide(null);
+      }}
+      onSubmit={form.submit}
+      onKeyDown={enterStaysInField}
+      noValidate
+      aria-label="New planting event"
+      hidden={hidden}
+    >
       {/* The panel's header already names the site; the tiles below say where and when. On phones the
           top bar says "New planting event" too, so only a new location's question shows there. */}
       <header className={panel.head} data-repeat="">
-        <h2 ref={headingRef} tabIndex={-1} className={panel.title}>{spot ? "Where is it?" : "New planting event"}</h2>
+        <h2 ref={headingRef} tabIndex={-1} className={panel.title}>
+          {spot ? "Where is it?" : "New planting event"}
+        </h2>
       </header>
 
       <div ref={scrollRef} className={panel.scroll}>
-        {form.contextSeason && <p>Recording for {form.contextSeason.replace("-", " ")}. Choose the actual planting date. <button type="button" onClick={() => { form.changeSeason(); props.onChangeSeason?.(); }}>Change season</button></p>}
+        {form.contextSeason && (
+          <p>
+            Recording for {form.contextSeason.replace("-", " ")}. Choose the
+            actual planting date.{" "}
+            <button
+              type="button"
+              onClick={() => {
+                form.changeSeason();
+                props.onChangeSeason?.();
+              }}
+            >
+              Change season
+            </button>
+          </p>
+        )}
         {placeErrors && (
-          <div className="cn-callout cn-callout--risk cn-callout--sm" role="alert">
+          <div
+            className="cn-callout cn-callout--risk cn-callout--sm"
+            role="alert"
+          >
             Some details need fixing. They are marked below.
           </div>
         )}
         {/* Add the location on its own only with nothing entered: its Start another would clear the plants. */}
-        <WhereWhen {...props} form={form} spotInfo={spotInfo} areas={areas} onLocationOnly={entered || areas.length ? undefined : () => setLocationOnly(true)} />
+        <WhereWhen
+          {...props}
+          form={form}
+          spotInfo={spotInfo}
+          areas={areas}
+          onLocationOnly={
+            entered || areas.length ? undefined : () => setLocationOnly(true)
+          }
+        />
         <WhatPlanted
-          ref={listRef} form={form} options={options} suggestions={suggestions} areas={areas} plantIn={plantIn} onDrawArea={props.onDrawArea} onAreaFocus={props.onAreaFocus} hidden={hidden}
+          ref={listRef}
+          form={form}
+          options={options}
+          suggestions={suggestions}
+          areas={areas}
+          plantIn={plantIn}
+          onDrawArea={props.onDrawArea}
+          onAreaFocus={props.onAreaFocus}
+          hidden={hidden}
           onFocus={props.onListFocus}
           // Opened from an area's Add plants: a way back to the map (on phones) that isn't Back.
-          onDone={fromMap ? () => { setFromMap(false); props.onPlantClose?.(); } : undefined}
+          onDone={
+            fromMap
+              ? () => {
+                  setFromMap(false);
+                  props.onPlantClose?.();
+                }
+              : undefined
+          }
         />
         {/* After the list: a new location or a moved pin said quietly, then Submit. */}
         {location && <p className={panel.quiet}>{location}</p>}
       </div>
 
-      {form.saveError && <div className="cn-callout cn-callout--risk cn-callout--sm" role="alert">{form.saveError}</div>}
+      {form.saveError && (
+        <div
+          className="cn-callout cn-callout--risk cn-callout--sm"
+          role="alert"
+        >
+          {form.saveError}
+        </div>
+      )}
       <footer ref={footRef} className={panel.foot}>
-        {props.onBack && <button type="button" className={panel.back} onClick={props.onBack}>Back</button>}
+        {props.onBack && (
+          <button type="button" className={panel.back} onClick={props.onBack}>
+            Back
+          </button>
+        )}
         <NoteButton form={form} />
-        <button type="submit" className={panel.next} disabled={form.saving} aria-busy={form.saving}>
-          {form.saving ? <><Spinner aria-hidden="true" />Saving…</> : submit}
+        <button
+          type="submit"
+          className={panel.next}
+          disabled={form.saving}
+          aria-busy={form.saving}
+        >
+          {form.saving ? (
+            <>
+              <Spinner aria-hidden="true" />
+              Saving…
+            </>
+          ) : (
+            submit
+          )}
         </button>
       </footer>
-      {!props.onSave && <p className="m-0 px-0 pt-0 pb-2 text-center font-sans text-[12.5px] leading-[1.4] font-normal text-[var(--text-muted)] max-md:[[data-away]+&]:hidden [html[data-keyboard]_&]:hidden">Prototype: Submit checks everything, but nothing is saved yet.</p>}
+      {!props.onSave && (
+        <p className="m-0 px-0 pt-0 pb-2 text-center font-sans text-[12.5px] leading-[1.4] font-normal text-[var(--text-muted)] max-md:[[data-away]+&]:hidden [html[data-keyboard]_&]:hidden">
+          Prototype: Submit checks everything, but nothing is saved yet.
+        </p>
+      )}
     </form>
   );
 }

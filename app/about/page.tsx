@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
 import styles from "./about.module.css";
 
 export const metadata = publicPageMetadata(
-  "/about", "About Whakatipu Reforestation Trust",
+  "/about",
+  "About Whakatipu Reforestation Trust",
   "Meet Whakatipu Reforestation Trust, explore its community planting history, and find out how to help restore native biodiversity in the Whakatipu Basin.",
 );
 

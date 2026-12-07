@@ -42,7 +42,14 @@ export interface DataTableColumn<T> {
 }
 
 export function DataTable<T>({
-  caption, rows, columns, rowKey, minWidth = 640, rowClassName, empty, className,
+  caption,
+  rows,
+  columns,
+  rowKey,
+  minWidth = 640,
+  rowClassName,
+  empty,
+  className,
 }: {
   /** Describes the table for screen readers (not shown). Required: every table needs a name. */
   caption: string;
@@ -67,8 +74,16 @@ export function DataTable<T>({
         <thead>
           <tr>
             {columns.map((c) => (
-              <th key={c.key} scope="col" className={c.numeric ? "cn-num" : undefined}>
-                {c.hideHeader ? <span className="sr-only">{c.header}</span> : c.header}
+              <th
+                key={c.key}
+                scope="col"
+                className={c.numeric ? "cn-num" : undefined}
+              >
+                {c.hideHeader ? (
+                  <span className="sr-only">{c.header}</span>
+                ) : (
+                  c.header
+                )}
               </th>
             ))}
           </tr>
@@ -79,7 +94,14 @@ export function DataTable<T>({
               {columns.map((c) => (
                 <td
                   key={c.key}
-                  className={cn(c.numeric && "cn-num", c.nowrap && "whitespace-nowrap", c.strong && "font-extrabold", c.className) || undefined}
+                  className={
+                    cn(
+                      c.numeric && "cn-num",
+                      c.nowrap && "whitespace-nowrap",
+                      c.strong && "font-extrabold",
+                      c.className,
+                    ) || undefined
+                  }
                 >
                   {c.cell(row)}
                 </td>

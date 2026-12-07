@@ -36,7 +36,8 @@ export function GrowthRings({ seasons }: { seasons: RingSeason[] }) {
     const widths = roots.map((root) => MIN_W + k * root);
     return seasons.map((s, i) => {
       const w = MIN_W + k * Math.sqrt(Math.max(s.total, 0));
-      const inner = PITH + GAP + widths.slice(0, i).reduce((a, b) => a + b + GAP, 0);
+      const inner =
+        PITH + GAP + widths.slice(0, i).reduce((a, b) => a + b + GAP, 0);
       const mid = inner + w / 2;
       const circ = 2 * Math.PI * mid;
       const style: CSSProperties & { "--i": number } = { "--i": i };
@@ -44,14 +45,20 @@ export function GrowthRings({ seasons }: { seasons: RingSeason[] }) {
     });
   }, [seasons]);
 
-  const current = rings.find((r) => pathname === `/seasons/${r.slug}`)?.i ?? null;
+  const current =
+    rings.find((r) => pathname === `/seasons/${r.slug}`)?.i ?? null;
   const focus = hover ?? current;
   const shown = focus !== null ? rings[focus] : null;
   const first = seasons[0]?.label;
   const last = seasons[seasons.length - 1]?.label;
 
   return (
-    <figure className="wrt-rings" data-focus={hover !== null ? "hover" : current !== null ? "current" : undefined}>
+    <figure
+      className="wrt-rings"
+      data-focus={
+        hover !== null ? "hover" : current !== null ? "current" : undefined
+      }
+    >
       <figcaption className="wrt-rings__eyebrow">
         {seasons.length} seasons, one ring each
       </figcaption>
@@ -59,7 +66,11 @@ export function GrowthRings({ seasons }: { seasons: RingSeason[] }) {
         <svg
           viewBox={`0 0 ${SIZE} ${SIZE}`}
           role="img"
-          aria-label={seasons.length ? `${seasons.length} planting seasons drawn as tree rings, ${first} at the centre and ${last} on the outside.` : "No planting seasons recorded"}
+          aria-label={
+            seasons.length
+              ? `${seasons.length} planting seasons drawn as tree rings, ${first} at the centre and ${last} on the outside.`
+              : "No planting seasons recorded"
+          }
         >
           <circle className="wrt-rings__pith" cx={C} cy={C} r={PITH - 1.5} />
           {rings.map((r) => (
@@ -97,13 +108,23 @@ export function GrowthRings({ seasons }: { seasons: RingSeason[] }) {
           <>
             <b>{shown.label}</b>
             <span>
-              {shown.total === 0 ? "Nothing recorded" : `${formatNumber(shown.total)} recorded`}
+              {shown.total === 0
+                ? "Nothing recorded"
+                : `${formatNumber(shown.total)} recorded`}
             </span>
           </>
         ) : (
           <>
-            <b>{seasons.length ? `${first} → ${last}` : "No planting history yet"}</b>
-            <span>{seasons.length ? "The first season is in the centre. Hover a ring for its numbers." : "Season rings appear once planting history is loaded."}</span>
+            <b>
+              {seasons.length
+                ? `${first} → ${last}`
+                : "No planting history yet"}
+            </b>
+            <span>
+              {seasons.length
+                ? "The first season is in the centre. Hover a ring for its numbers."
+                : "Season rings appear once planting history is loaded."}
+            </span>
           </>
         )}
       </div>

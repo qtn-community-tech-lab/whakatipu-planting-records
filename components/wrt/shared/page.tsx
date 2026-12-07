@@ -8,13 +8,27 @@ import { cn } from "@/lib/utils";
 
 /** Eyebrow + H1. Canopy: headlines state the number. */
 export function PageHead({
-  eyebrow, title, lead, aside, back,
-}: { eyebrow?: ReactNode; title: ReactNode; lead?: ReactNode; aside?: ReactNode; back?: { href: AppRoute; label: string } | undefined }) {
+  eyebrow,
+  title,
+  lead,
+  aside,
+  back,
+}: {
+  eyebrow?: ReactNode;
+  title: ReactNode;
+  lead?: ReactNode;
+  aside?: ReactNode;
+  back?: { href: AppRoute; label: string } | undefined;
+}) {
   return (
     <header className="cn-pagehead wrt-pagehead">
       {(back || eyebrow) && (
         <div className="wrt-pagehead__meta">
-          {back && <Link href={back.href} className="wrt-back">← {back.label}</Link>}
+          {back && (
+            <Link href={back.href} className="wrt-back">
+              ← {back.label}
+            </Link>
+          )}
           {eyebrow && <span className="cn-eyebrow">{eyebrow}</span>}
         </div>
       )}
@@ -30,7 +44,13 @@ export function PageHead({
 }
 
 export function Card({
-  title, action, foot, children, className, variant, id,
+  title,
+  action,
+  foot,
+  children,
+  className,
+  variant,
+  id,
 }: {
   title?: ReactNode;
   action?: ReactNode;
@@ -41,24 +61,59 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section id={id} className={cn("cn-card", variant && `cn-card--${variant}`, variant === "table" && "!pt-4", className)}>
+    <section
+      id={id}
+      className={cn(
+        "cn-card",
+        variant && `cn-card--${variant}`,
+        variant === "table" && "!pt-4",
+        className,
+      )}
+    >
       {(title || action) && (
-        <div className={cn("cn-card__head", variant === "table" && "px-2.5 pb-2")}>
+        <div
+          className={cn("cn-card__head", variant === "table" && "px-2.5 pb-2")}
+        >
           {title && <h2 className="cn-card__title">{title}</h2>}
           {action}
         </div>
       )}
       {children}
-      {foot && <p className={cn("cn-card__foot m-0", variant === "table" && "px-2.5 pt-2")}>{foot}</p>}
+      {foot && (
+        <p
+          className={cn(
+            "cn-card__foot m-0",
+            variant === "table" && "px-2.5 pt-2",
+          )}
+        >
+          {foot}
+        </p>
+      )}
     </section>
   );
 }
 
-export function CardLink({ href, children }: { href: AppRoute; children: ReactNode }) {
-  return <Link href={href} className="cn-link whitespace-nowrap">{children} →</Link>;
+export function CardLink({
+  href,
+  children,
+}: {
+  href: AppRoute;
+  children: ReactNode;
+}) {
+  return (
+    <Link href={href} className="cn-link whitespace-nowrap">
+      {children} →
+    </Link>
+  );
 }
 
-export function EmptyState({ title, children }: { title: ReactNode; children?: ReactNode }) {
+export function EmptyState({
+  title,
+  children,
+}: {
+  title: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <div className="cn-tile cn-tile--empty items-start p-6">
       <span className="cn-card__title text-[var(--text-body)]">{title}</span>

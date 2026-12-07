@@ -6,7 +6,13 @@ import { getPublicWrt } from "@/lib/wrt/public-server";
 import type { PlaceDetail } from "@/lib/wrt/queries";
 import { speciesAtPlaces, tileRows } from "@/lib/wrt/presentation";
 import { spanLabel, formatNumber } from "@/lib/wrt/text";
-import { Card, CardLink, PageHead, Rule, EmptyState } from "@/components/wrt/shared/page";
+import {
+  Card,
+  CardLink,
+  PageHead,
+  Rule,
+  EmptyState,
+} from "@/components/wrt/shared/page";
 import { QuantityFigure, SplitKey } from "@/components/wrt/shared/quantity";
 import { SeasonColumns } from "@/components/wrt/shared/charts";
 import { hrefs } from "@/components/wrt/shared/names";
@@ -30,12 +36,16 @@ async function loadPart(slug: string, part: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, part } = await params;
-  const [site, area] = await Promise.all([readSite(slug), readPlantingArea(slug, part)]);
+  const [site, area] = await Promise.all([
+    readSite(slug),
+    readPlantingArea(slug, part),
+  ]);
   if (!site || !area) return { title: "Area not found" };
   return publicPageMetadata(
     partHref(site.slug, area.slug),
     `${area.name} · ${site.name}`,
-    area.description.trim() || `Explore the planting history of ${area.name}, an area within ${site.name}.`,
+    area.description.trim() ||
+      `Explore the planting history of ${area.name}, an area within ${site.name}.`,
     !site.deactivated_at,
   );
 }
@@ -43,17 +53,33 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function PartPage({ params }: Props) {
   const { slug, part } = await params;
   const [d, site, area, authenticated] = await Promise.all([
-    loadPart(slug, part), readSite(slug), readPlantingArea(slug, part), isAuthenticated(),
+    loadPart(slug, part),
+    readSite(slug),
+    readPlantingArea(slug, part),
+    isAuthenticated(),
   ]);
   if (!site || !area) notFound();
-  const editButton = authenticated ? <Button asChild variant="secondary"><Link href={`/sites/${slug}/edit#area-${area.slug}`}>Edit area</Link></Button> : null;
+  const editButton = authenticated ? (
+    <Button asChild variant="secondary">
+      <Link href={`/sites/${slug}/edit#area-${area.slug}`}>Edit area</Link>
+    </Button>
+  ) : null;
   const p = findPart(d, part);
-  if (!d || !p) return (
-    <>
-      <PageHead back={{ href: hrefs.place(slug), label: site.name }} eyebrow={`Area within ${site.name}`} title={area.name} lead={area.description || undefined} aside={editButton} />
-      <EmptyState title="No planting records yet">This area has no planting records yet.</EmptyState>
-    </>
-  );
+  if (!d || !p)
+    return (
+      <>
+        <PageHead
+          back={{ href: hrefs.place(slug), label: site.name }}
+          eyebrow={`Area within ${site.name}`}
+          title={area.name}
+          lead={area.description || undefined}
+          aside={editButton}
+        />
+        <EmptyState title="No planting records yet">
+          This area has no planting records yet.
+        </EmptyState>
+      </>
+    );
 
   const place = { ...d.place, name: site.name };
   const parcel = { ...p.item, name: area.name };
@@ -61,12 +87,15 @@ export default async function PartPage({ params }: Props) {
   const split = d.split;
   const span = p.span;
   const spanText = spanLabel(span);
-  const recordsFor = (extra: Record<string, string | number | undefined> = {}) =>
-    hrefs.records({ place: place.slug, parcel: parcel.id, ...extra });
+  const recordsFor = (
+    extra: Record<string, string | number | undefined> = {},
+  ) => hrefs.records({ place: place.slug, parcel: parcel.id, ...extra });
 
   const points = d.seasons;
   const speciesCount = d.species.length;
-  const aliases = [...new Set(parcel.aliases)].filter((a) => a && a !== parcel.name);
+  const aliases = [...new Set(parcel.aliases)].filter(
+    (a) => a && a !== parcel.name,
+  );
 
   const siblings = d.parcels.filter((x) => x.item.id !== parcel.id);
   const at = d.parcels.findIndex((x) => x.item.id === parcel.id);
@@ -81,12 +110,21 @@ export default async function PartPage({ params }: Props) {
         aside={
           <div className="flex flex-wrap items-center gap-2">
             {editButton}
-            <Link href={recordsFor()} className="cn-btn cn-btn--soft cn-btn--sm !no-underline">
+            <Link
+              href={recordsFor()}
+              className="cn-btn cn-btn--soft cn-btn--sm !no-underline"
+            >
               All {formatNumber(split.records)} records →
             </Link>
             {authenticated && site && !site.deactivated_at && (
               <Button asChild variant="primary">
-                <Link href={hrefs.newEvent({ site: place.slug, part: parcel.id, returnTo: partHref(place.slug, parcel.slug) })}>
+                <Link
+                  href={hrefs.newEvent({
+                    site: place.slug,
+                    part: parcel.id,
+                    returnTo: partHref(place.slug, parcel.slug),
+                  })}
+                >
                   Record a planting
                 </Link>
               </Button>
@@ -105,7 +143,9 @@ export default async function PartPage({ params }: Props) {
           <SeasonColumns
             points={points}
             caption={`Recorded plants by season at ${parcel.name}`}
-            hrefFor={(pt) => recordsFor({ season: pt.season.name, year: pt.season.year })}
+            hrefFor={(pt) =>
+              recordsFor({ season: pt.season.name, year: pt.season.year })
+            }
           />
         </div>
       </Card>
@@ -115,7 +155,11 @@ export default async function PartPage({ params }: Props) {
         action={<CardLink href={recordsFor()}>All records</CardLink>}
         foot="Largest first, across every season. Select a species for its records here."
       >
-        <SpeciesTiles rows={tileRows(recs, "seasons")} spread="seasons" hrefFor={(s) => recordsFor({ species: s.slug })} />
+        <SpeciesTiles
+          rows={tileRows(recs, "seasons")}
+          spread="seasons"
+          hrefFor={(s) => recordsFor({ species: s.slug })}
+        />
       </Card>
 
       <Card
@@ -126,16 +170,29 @@ export default async function PartPage({ params }: Props) {
           cells={recs}
           seasons={points.map((point) => point.season)}
           rowsBy="species"
-          rowHref={(r) => (r.species ? recordsFor({ species: r.species.slug }) : recordsFor())}
-          hrefFor={(r, season) => recordsFor({ species: r.species?.slug, season: season.name, year: season.year })}
+          rowHref={(r) =>
+            r.species ? recordsFor({ species: r.species.slug }) : recordsFor()
+          }
+          hrefFor={(r, season) =>
+            recordsFor({
+              species: r.species?.slug,
+              season: season.name,
+              year: season.year,
+            })
+          }
         />
       </Card>
 
       {aliases.length > 0 && (
-        <Card title="Names found in WRT’s spreadsheets" foot="Every column header that was matched to this part. Search matches all of them.">
+        <Card
+          title="Names found in WRT’s spreadsheets"
+          foot="Every column header that was matched to this part. Search matches all of them."
+        >
           <div className="wrt-pills">
             {aliases.map((a) => (
-              <Badge key={a} tone="soft">{a}</Badge>
+              <Badge key={a} tone="soft">
+                {a}
+              </Badge>
             ))}
           </div>
         </Card>
@@ -144,13 +201,18 @@ export default async function PartPage({ params }: Props) {
       {siblings.length > 0 && (
         <Card
           title={`Other parts of ${place.name}`}
-          action={<CardLink href={hrefs.place(place.slug)}>{place.name}</CardLink>}
+          action={
+            <CardLink href={hrefs.place(place.slug)}>{place.name}</CardLink>
+          }
         >
           <SiteRows
             max={Math.max(1, ...d.parcels.map((x) => x.split.total))}
             rows={siblings.map((x) => {
-              const xr = d.partCells.filter((cell) => cell.parcel?.id === x.item.id);
-              const species = [...speciesAtPlaces(xr).values()][0]?.species ?? [];
+              const xr = d.partCells.filter(
+                (cell) => cell.parcel?.id === x.item.id,
+              );
+              const species =
+                [...speciesAtPlaces(xr).values()][0]?.species ?? [];
               const href = partHref(place.slug, x.item.slug);
               return {
                 key: x.item.id,
@@ -161,7 +223,12 @@ export default async function PartPage({ params }: Props) {
                 meta: <>{species.length} species</>,
                 totalHref: href,
                 moreHref: href,
-                speciesHref: (s) => hrefs.records({ place: place.slug, parcel: x.item.id, species: s.slug }),
+                speciesHref: (s) =>
+                  hrefs.records({
+                    place: place.slug,
+                    parcel: x.item.id,
+                    species: s.slug,
+                  }),
               };
             })}
           />
@@ -170,7 +237,8 @@ export default async function PartPage({ params }: Props) {
 
       <Rule>
         <Link href={recordsFor()} className="cn-link">
-          All {formatNumber(split.records)} records for {parcel.name}, with the source cell for each →
+          All {formatNumber(split.records)} records for {parcel.name}, with the
+          source cell for each →
         </Link>
       </Rule>
     </>

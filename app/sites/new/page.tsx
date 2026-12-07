@@ -23,7 +23,8 @@ export default async function NewSitePage() {
     savedSiteSlug?: string,
   ): Promise<SiteSubmitResult> {
     "use server";
-    if (!(await isAuthenticated())) return { error: "Sign in to create sites." };
+    if (!(await isAuthenticated()))
+      return { error: "Sign in to create sites." };
     const parsed = createSiteSchema.safeParse(input);
     if (!parsed.success)
       return {
@@ -60,14 +61,16 @@ export default async function NewSitePage() {
           issues: [
             {
               path: "slug",
-              message: "This unique web address name is already in use. Please choose another.",
+              message:
+                "This unique web address name is already in use. Please choose another.",
             },
           ],
         };
       if (error?.code === "42501") {
         console.error("Database denied the site save:", error);
         return {
-          error: "The database denied the site save. Please contact an administrator.",
+          error:
+            "The database denied the site save. Please contact an administrator.",
         };
       }
       if (error || !data)
@@ -92,12 +95,15 @@ export default async function NewSitePage() {
 
   return (
     <>
-      <PageHead title="Create site" back={{ href: "/sites", label: "All sites" }} />
-        <SiteForm
-          onSubmit={onSubmit}
-          submitLabel="Create site"
-          cancelHref="/sites"
-        />
+      <PageHead
+        title="Create site"
+        back={{ href: "/sites", label: "All sites" }}
+      />
+      <SiteForm
+        onSubmit={onSubmit}
+        submitLabel="Create site"
+        cancelHref="/sites"
+      />
     </>
   );
 }

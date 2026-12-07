@@ -17,7 +17,6 @@ import {
 import { SUPABASE_TAG } from "@/db/cache";
 import { userSchema, type UserInput, type UserSubmitResult } from "@/db/types";
 
-
 export const metadata: Metadata = { title: "Users" };
 
 export default async function UsersPage({
@@ -154,22 +153,40 @@ export default async function UsersPage({
               columns={[
                 { key: "name", header: "Name", cell: (user) => user.name },
                 { key: "email", header: "Email", cell: (user) => user.email },
-                { key: "actions", header: "Actions", cell: (user) => {
-                  async function onReactivate(): Promise<UserSubmitResult> {
-                    "use server";
-                    if (!(await isAuthenticated())) return { error: "Sign in to manage users." };
-                    try {
-                      const { data, error } = await reactivateUser(user.id);
-                      if (error || !data) return { error: "The user could not be reactivated. Please try again." };
-                    } catch {
-                      return { error: "The user could not be reactivated. Please try again." };
+                {
+                  key: "actions",
+                  header: "Actions",
+                  cell: (user) => {
+                    async function onReactivate(): Promise<UserSubmitResult> {
+                      "use server";
+                      if (!(await isAuthenticated()))
+                        return { error: "Sign in to manage users." };
+                      try {
+                        const { data, error } = await reactivateUser(user.id);
+                        if (error || !data)
+                          return {
+                            error:
+                              "The user could not be reactivated. Please try again.",
+                          };
+                      } catch {
+                        return {
+                          error:
+                            "The user could not be reactivated. Please try again.",
+                        };
+                      }
+                      updateTag(SUPABASE_TAG);
+                      revalidatePath("/", "layout");
+                      return { href: "/users" };
                     }
-                    updateTag(SUPABASE_TAG);
-                    revalidatePath("/", "layout");
-                    return { href: "/users" };
-                  }
-                  return <UserStatusAction name={user.name} reactivate onAction={onReactivate} />;
-                } },
+                    return (
+                      <UserStatusAction
+                        name={user.name}
+                        reactivate
+                        onAction={onReactivate}
+                      />
+                    );
+                  },
+                },
               ]}
             />
           </details>

@@ -20,7 +20,12 @@ function seasonTitle(p: SeasonPoint) {
  * Columns link to the season page unless `link` is false.
  */
 export function SeasonColumns({
-  points, currentSlug, size = "md", link = true, hrefFor, caption,
+  points,
+  currentSlug,
+  size = "md",
+  link = true,
+  hrefFor,
+  caption,
 }: {
   points: SeasonPoint[];
   currentSlug?: string;
@@ -32,7 +37,11 @@ export function SeasonColumns({
   const max = Math.max(1, ...points.map((p) => p.split.total));
   return (
     <figure className="m-0">
-      <div className={cn("wrt-cols", size === "sm" && "wrt-cols--sm")} role="list" aria-label={caption ?? "Recorded plants by season"}>
+      <div
+        className={cn("wrt-cols", size === "sm" && "wrt-cols--sm")}
+        role="list"
+        aria-label={caption ?? "Recorded plants by season"}
+      >
         {points.map((p, i) => {
           const r = (p.split.total / max) * 100;
           const stackStyle: CSSProperties & { "--i": number } = {
@@ -40,13 +49,13 @@ export function SeasonColumns({
             "--i": i,
           };
           const body = (
-            <div
-              className="wrt-col__stack"
-              style={stackStyle}
-            >
+            <div className="wrt-col__stack" style={stackStyle}>
               {r > 0 && (
                 <span
-                  className={cn("wrt-col__seg", p.season.name === "Spring" && "wrt-col__seg--spring")}
+                  className={cn(
+                    "wrt-col__seg",
+                    p.season.name === "Spring" && "wrt-col__seg--spring",
+                  )}
                   style={{ flex: `${p.split.total} 0 0` }}
                 />
               )}
@@ -57,11 +66,16 @@ export function SeasonColumns({
             className: cls,
             title: seasonTitle(p),
             "aria-label": seasonTitle(p),
-            "aria-current": p.season.slug === currentSlug ? ("true" as const) : undefined,
+            "aria-current":
+              p.season.slug === currentSlug ? ("true" as const) : undefined,
             role: "listitem",
           };
           return link && p.split.records ? (
-            <Link key={p.season.slug} href={hrefFor ? hrefFor(p) : hrefs.season(p.season.slug)} {...common}>
+            <Link
+              key={p.season.slug}
+              href={hrefFor ? hrefFor(p) : hrefs.season(p.season.slug)}
+              {...common}
+            >
               {body}
             </Link>
           ) : (
@@ -73,10 +87,16 @@ export function SeasonColumns({
       </div>
       <div className="wrt-cols__axis" aria-hidden="true">
         {points.map((p) => (
-          <span key={p.season.slug}>{p.season.name === "Autumn" || p.season.order === 0 ? `’${String(p.season.year).slice(2)}` : ""}</span>
+          <span key={p.season.slug}>
+            {p.season.name === "Autumn" || p.season.order === 0
+              ? `’${String(p.season.year).slice(2)}`
+              : ""}
+          </span>
         ))}
       </div>
-      {caption && <figcaption className="wrt-rule mt-2.5">{caption}</figcaption>}
+      {caption && (
+        <figcaption className="wrt-rule mt-2.5">{caption}</figcaption>
+      )}
     </figure>
   );
 }
@@ -90,9 +110,18 @@ export interface RankedItem {
 
 /** Ranked horizontal bars (sites, species). Bars are relative to the largest item. */
 /** Home page: a fixed value column so the bars line up from row to row. */
-const ALIGNED_ROW = "wrt-ranked__row !grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_6.75rem] max-sm:!grid-cols-[minmax(0,1fr)_auto]";
+const ALIGNED_ROW =
+  "wrt-ranked__row !grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_6.75rem] max-sm:!grid-cols-[minmax(0,1fr)_auto]";
 
-export function RankedBars({ items, max, aligned = false }: { items: RankedItem[]; max?: number; aligned?: boolean }) {
+export function RankedBars({
+  items,
+  max,
+  aligned = false,
+}: {
+  items: RankedItem[];
+  max?: number;
+  aligned?: boolean;
+}) {
   const m = max ?? Math.max(1, ...items.map((i) => i.split.total));
   const row = aligned ? ALIGNED_ROW : "wrt-ranked__row";
   return (
@@ -122,13 +151,23 @@ export function RankedBars({ items, max, aligned = false }: { items: RankedItem[
 }
 
 /** Year table: Autumn | Spring | Year | Running total. */
-export function YearTable({ years, seasonHref }: { years: YearRow[]; seasonHref?: (year: number, season: "autumn" | "spring") => AppRoute }) {
+export function YearTable({
+  years,
+  seasonHref,
+}: {
+  years: YearRow[];
+  seasonHref?: (year: number, season: "autumn" | "spring") => AppRoute;
+}) {
   const cell = (s: QuantitySplit, href?: AppRoute) =>
     s.records === 0 ? (
       <span className="cn-num--empty">–</span>
     ) : (
       <span className="inline-flex flex-col items-end gap-1">
-        {href ? <Link href={href}>{formatNumber(s.total)}</Link> : <span>{formatNumber(s.total)}</span>}
+        {href ? (
+          <Link href={href}>{formatNumber(s.total)}</Link>
+        ) : (
+          <span>{formatNumber(s.total)}</span>
+        )}
       </span>
     );
   return (
@@ -147,10 +186,26 @@ export function YearTable({ years, seasonHref }: { years: YearRow[]; seasonHref?
           {years.map((y) => (
             <tr key={y.year}>
               <td>{y.year}</td>
-              <td className="cn-num">{cell(y.autumn, y.autumn.records && seasonHref ? seasonHref(y.year, "autumn") : undefined)}</td>
-              <td className="cn-num">{cell(y.spring, y.spring.records && seasonHref ? seasonHref(y.year, "spring") : undefined)}</td>
+              <td className="cn-num">
+                {cell(
+                  y.autumn,
+                  y.autumn.records && seasonHref
+                    ? seasonHref(y.year, "autumn")
+                    : undefined,
+                )}
+              </td>
+              <td className="cn-num">
+                {cell(
+                  y.spring,
+                  y.spring.records && seasonHref
+                    ? seasonHref(y.year, "spring")
+                    : undefined,
+                )}
+              </td>
               <td className="cn-num font-extrabold">{cell(y.total)}</td>
-              <td className="cn-num text-[var(--text-body)]">{formatNumber(y.runningTotal.total)}</td>
+              <td className="cn-num text-[var(--text-body)]">
+                {formatNumber(y.runningTotal.total)}
+              </td>
             </tr>
           ))}
         </tbody>

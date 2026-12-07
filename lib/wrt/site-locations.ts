@@ -3,8 +3,17 @@ import type { PlantingRecord, QuantitySplit } from "@/lib/wrt/types";
 import type { Tables } from "@/db/types";
 import type { AreaBoundary } from "./areas/geometry";
 
-export type PlantingAreaPin = Pick<Tables<"areas">,
-  "slug" | "site" | "name" | "description" | "wrt_number" | "lat" | "lng" | "pin_source_url" | "pin_checked_on"
+export type PlantingAreaPin = Pick<
+  Tables<"areas">,
+  | "slug"
+  | "site"
+  | "name"
+  | "description"
+  | "wrt_number"
+  | "lat"
+  | "lng"
+  | "pin_source_url"
+  | "pin_checked_on"
 > & { boundary?: AreaBoundary | null };
 
 type Coordinates = { latitude: number; longitude: number };
@@ -28,37 +37,86 @@ export interface MappedSiteLocation extends SiteLocation {
 }
 
 /** Pass all active areas, including unpinned ones, to identify single-area sites. */
-export function locationsForSites(areas: readonly PlantingAreaPin[], sites: readonly { slug: string; name: string }[], records: readonly PlantingRecord[]): MappedSiteLocation[] {
-  return locationsForAreaTotals(areas, sites, areas.map((area) => ({ area: area.slug,
-    split: splitOf(records.filter((record) => record.placeSlug === area.site && record.parcelId === (area.wrt_number ?? area.slug))) })));
+export function locationsForSites(
+  areas: readonly PlantingAreaPin[],
+  sites: readonly { slug: string; name: string }[],
+  records: readonly PlantingRecord[],
+): MappedSiteLocation[] {
+  return locationsForAreaTotals(
+    areas,
+    sites,
+    areas.map((area) => ({
+      area: area.slug,
+      split: splitOf(
+        records.filter(
+          (record) =>
+            record.placeSlug === area.site &&
+            record.parcelId === (area.wrt_number ?? area.slug),
+        ),
+      ),
+    })),
+  );
 }
 
-export function locationsForAreaTotals(areas: readonly PlantingAreaPin[], sites: readonly { slug: string; name: string }[], totals: readonly { area: string; split: QuantitySplit }[]): MappedSiteLocation[] {
+export function locationsForAreaTotals(
+  areas: readonly PlantingAreaPin[],
+  sites: readonly { slug: string; name: string }[],
+  totals: readonly { area: string; split: QuantitySplit }[],
+): MappedSiteLocation[] {
   const names = new Map(sites.map((site) => [site.slug, site.name]));
   const areaCounts = new Map<string, number>();
-  for (const area of areas) areaCounts.set(area.site, (areaCounts.get(area.site) ?? 0) + 1);
+  for (const area of areas)
+    areaCounts.set(area.site, (areaCounts.get(area.site) ?? 0) + 1);
   return areas.flatMap((area) => {
     const siteName = names.get(area.site);
-    if (siteName === undefined || area.lat === null || area.lng === null) return [];
-    return [{
-      id: area.slug, siteSlug: area.site, siteName, label: area.name,
-      latitude: area.lat, longitude: area.lng, description: area.description,
-      sourceUrl: area.pin_source_url, checkedOn: area.pin_checked_on,
-      split: totals.find((total) => total.area === area.slug)?.split ?? splitOf([]), countScope: areaCounts.get(area.site) === 1 ? "site" as const : "part" as const,
-    }];
+    if (siteName === undefined || area.lat === null || area.lng === null)
+      return [];
+    return [
+      {
+        id: area.slug,
+        siteSlug: area.site,
+        siteName,
+        label: area.name,
+        latitude: area.lat,
+        longitude: area.lng,
+        description: area.description,
+        sourceUrl: area.pin_source_url,
+        checkedOn: area.pin_checked_on,
+        split:
+          totals.find((total) => total.area === area.slug)?.split ??
+          splitOf([]),
+        countScope:
+          areaCounts.get(area.site) === 1
+            ? ("site" as const)
+            : ("part" as const),
+      },
+    ];
   });
 }
 
 export function compactPlantCount(quantity: number): string {
-  return new Intl.NumberFormat("en-NZ", { notation: "compact", maximumFractionDigits: 1 }).format(quantity).toLowerCase();
+  return new Intl.NumberFormat("en-NZ", {
+    notation: "compact",
+    maximumFractionDigits: 1,
+  })
+    .format(quantity)
+    .toLowerCase();
 }
 
 /** MapLibre uses longitude first; coordinates shown to people keep explicit labels. */
-export function locationBounds(locations: readonly Coordinates[]): [[number, number], [number, number]] | null {
+export function locationBounds(
+  locations: readonly Coordinates[],
+): [[number, number], [number, number]] | null {
   if (!locations.length) return null;
   return [
-    [Math.min(...locations.map((p) => p.longitude)), Math.min(...locations.map((p) => p.latitude))],
-    [Math.max(...locations.map((p) => p.longitude)), Math.max(...locations.map((p) => p.latitude))],
+    [
+      Math.min(...locations.map((p) => p.longitude)),
+      Math.min(...locations.map((p) => p.latitude)),
+    ],
+    [
+      Math.max(...locations.map((p) => p.longitude)),
+      Math.max(...locations.map((p) => p.latitude)),
+    ],
   ];
 }
 
@@ -67,7 +125,10 @@ export function locationMapUrl(location: Coordinates): string {
 }
 
 /** Connected screen-space groups keep nearby marker buttons from obscuring one another. */
-export function groupNearbyLocations(points: readonly { x: number; y: number }[], radius = 60): number[][] {
+export function groupNearbyLocations(
+  points: readonly { x: number; y: number }[],
+  radius = 60,
+): number[][] {
   const remaining = new Set(points.map((_, index) => index));
   const groups: number[][] = [];
   for (const start of remaining) {
@@ -77,7 +138,11 @@ export function groupNearbyLocations(points: readonly { x: number; y: number }[]
       for (const other of remaining) {
         const point = points[index];
         const candidate = points[other];
-        if (point && candidate && Math.hypot(point.x - candidate.x, point.y - candidate.y) < radius) {
+        if (
+          point &&
+          candidate &&
+          Math.hypot(point.x - candidate.x, point.y - candidate.y) < radius
+        ) {
           group.push(other);
           remaining.delete(other);
         }

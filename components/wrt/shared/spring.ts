@@ -11,7 +11,12 @@ export class Spring {
   private last = 0;
 
   /** The defaults overshoot a little and settle in about half a second: bouncy, not wobbly. */
-  constructor(value: number, private onFrame: (value: number) => void, private stiffness = 300, private damping = 22) {
+  constructor(
+    value: number,
+    private onFrame: (value: number) => void,
+    private stiffness = 300,
+    private damping = 22,
+  ) {
     this.value = value;
     this.target = value;
   }
@@ -20,7 +25,8 @@ export class Spring {
   to(target: number, velocity?: number) {
     this.target = target;
     // Reduce Motion: go straight there, no travel or bounce.
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return this.set(target);
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return this.set(target);
     if (velocity !== undefined) this.velocity = velocity;
     if (!this.frame) {
       this.last = performance.now();
@@ -47,11 +53,15 @@ export class Spring {
     this.last = now;
     while (dt > 0) {
       const h = Math.min(dt, 1 / 240);
-      this.velocity += (-this.stiffness * (this.value - this.target) - this.damping * this.velocity) * h;
+      this.velocity +=
+        (-this.stiffness * (this.value - this.target) -
+          this.damping * this.velocity) *
+        h;
       this.value += this.velocity * h;
       dt -= h;
     }
-    const done = Math.abs(this.velocity) < 2 && Math.abs(this.value - this.target) < 0.25;
+    const done =
+      Math.abs(this.velocity) < 2 && Math.abs(this.value - this.target) < 0.25;
     if (done) this.value = this.target;
     this.onFrame(this.value);
     this.frame = done ? 0 : requestAnimationFrame(this.tick);
@@ -60,7 +70,11 @@ export class Spring {
 
 /** iOS rubber band: the further past the edge, the less it moves. */
 export function rubberBand(overshoot: number, dimension: number) {
-  return Math.sign(overshoot) * (1 - 1 / ((Math.abs(overshoot) * 0.55) / dimension + 1)) * dimension;
+  return (
+    Math.sign(overshoot) *
+    (1 - 1 / ((Math.abs(overshoot) * 0.55) / dimension + 1)) *
+    dimension
+  );
 }
 
 /** Where a flick would come to rest (UIScrollView's normal deceleration). */
