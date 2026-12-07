@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { first } from "@/lib/wrt/params";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -24,20 +25,14 @@ import { Button } from "@/components/ui/button";
 
 type Props = Readonly<PageProps<"/sites/[slug]">>;
 
-export async function generateStaticParams() {
-  const places = await getPublicWrt().places();
-  return places.map((p) => ({ slug: p.item.slug }));
-}
-
 export async function generateMetadata({ params }: Pick<Props, "params">): Promise<Metadata> {
   const { slug } = await params;
   const [site, d] = await Promise.all([readSite(slug), getPublicWrt().place(slug)]);
   if (!site) return { title: "Site not found" };
-  if (!d || !d.split.records) return { title: site.name, description: site.description };
-  return {
-    title: site.name,
-    description: site.description.trim() || `${formatNumber(d.split.total)} recorded plants at ${site.name}, ${d.span.first.label} to ${d.span.last.label}, by season, year and species.`,
-  };
+  const description = site.description.trim() || (d?.split.records
+    ? `${formatNumber(d.split.total)} recorded plants at ${site.name}, ${d.span.first.label} to ${d.span.last.label}, by season, year and species.`
+    : `${site.name} in the Whakatipu Reforestation Trust planting site register.`);
+  return publicPageMetadata(hrefs.place(site.slug), site.name, description, !site.deactivated_at);
 }
 
 export default async function SitePage({ params, searchParams }: Props) {

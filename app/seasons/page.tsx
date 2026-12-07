@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { getPublicWrt } from "@/lib/wrt/public-server";
 import { formatNumber } from "@/lib/wrt/text";
 import { PageHead, Rule } from "@/components/wrt/shared/page";
@@ -6,10 +6,10 @@ import { SplitKey } from "@/components/wrt/shared/quantity";
 import { SeasonColumns } from "@/components/wrt/shared/charts";
 import { SeasonRow, medianSites, type TopSite, type TopSpecies } from "@/components/wrt/seasons/season-parts";
 
-export const metadata: Metadata = {
-  title: "Planting seasons",
-  description: "Every autumn and spring planting season in the WRT history, with recorded plants, sites, species and the check against the workbook's own totals.",
-};
+export const metadata = publicPageMetadata(
+  "/seasons", "Planting seasons",
+  "Explore Whakatipu Reforestation Trust’s autumn and spring planting seasons, with recorded plants, sites and species for each season.",
+);
 
 export default async function SeasonsPage() {
   const wrt = getPublicWrt();

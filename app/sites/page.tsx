@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { first } from "@/lib/wrt/params";
 import Link from "next/link";
 import { getPublicWrt } from "@/lib/wrt/public-server";
@@ -17,10 +17,10 @@ import { listSites } from "@/db/queries/sites";
 import { isAuthenticated } from "@/db/queries/auth";
 import { Button } from "@/components/ui/button";
 
-export const metadata: Metadata = {
-  title: "Sites",
-  description: "Explore sites by seasons active, species and recorded plants.",
-};
+export const metadata = publicPageMetadata(
+  "/sites", "Planting sites",
+  "Explore Whakatipu Reforestation Trust planting sites by location, season, species and recorded plants.",
+);
 
 const CLASSES = ["keystone", "community", "school"] as const;
 type ClassFilter = (typeof CLASSES)[number];

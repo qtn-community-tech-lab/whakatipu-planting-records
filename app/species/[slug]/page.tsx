@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { SpeciesReferencePanel } from "@/components/wrt/species/species-reference";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -21,20 +22,16 @@ type Props = Readonly<PageProps<"/species/[slug]">>;
 
 const PLACES_SHOWN = 15;
 
-export async function generateStaticParams() {
-  const list = await getPublicWrt().speciesList("names");
-  return list.map((r) => ({ slug: r.item.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const d = await getPublicWrt().species(slug);
   if (!d) return { title: "Species not found" };
-  const name = d.species.displayName;
-  return {
-    title: name,
-    description: d.span ? `${formatNumber(d.split.total)} recorded ${name} plants since ${d.span.first.label}.` : `Species register entry for ${name}.`,
-  };
+  const { displayName, scientificName, slug: speciesSlug, deactivatedAt } = d.species;
+  const name = displayName === scientificName ? displayName : `${displayName} (${scientificName})`;
+  const description = d.span
+    ? `Explore ${formatNumber(d.split.total)} recorded plants of ${name} in Whakatipu Reforestation Trust’s history since ${d.span.first.label}.`
+    : `${name} in the Whakatipu Reforestation Trust species register.`;
+  return publicPageMetadata(hrefs.species(speciesSlug), name, description, !deactivatedAt);
 }
 
 export default async function SpeciesDetailPage({ params }: Props) {

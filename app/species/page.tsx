@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { first } from "@/lib/wrt/params";
 import Link from "next/link";
 import { getPublicWrt } from "@/lib/wrt/public-server";
@@ -18,7 +18,10 @@ import {
 } from "@/components/wrt/species/species-meta";
 import Form from "next/form";
 
-export const metadata: Metadata = { title: "Species" };
+export const metadata = publicPageMetadata(
+  "/species", "Plant species",
+  "Browse the species in Whakatipu Reforestation Trust’s planting register by Māori, common and scientific name.",
+);
 
 function pick<T extends { key: string }>(list: readonly T[], v: string | undefined, fallback: T["key"]): T["key"] {
   return list.find((o) => o.key === v)?.key ?? fallback;
