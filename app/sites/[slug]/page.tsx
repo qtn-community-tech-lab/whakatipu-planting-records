@@ -285,9 +285,9 @@ export default async function SitePage({ params, searchParams }: Props) {
 
       {d.parcels.length > 1 && (
         <Card
-          title={`Parts of this site (${d.parcels.length})`}
+          title={`Areas under this site (${d.parcels.length})`}
           action={<SplitKey />}
-          foot="Parts are WRT’s registered sub-sites; their recorded plants add up to the site. Open a part for its own species, seasons and records."
+          foot="Areas are WRT’s registered sub-sites; their recorded plants add up to the site. Open an area for its own species, seasons and records."
         >
           <SiteRows
             max={Math.max(1, ...d.parcels.map((p) => p.split.total))}

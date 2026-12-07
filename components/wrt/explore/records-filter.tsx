@@ -109,7 +109,9 @@ export function RecordsFilter({
             disabled={!selectedPlace}
           >
             <option value="">
-              {selectedPlace ? "All parts of this site" : "Choose a site first"}
+              {selectedPlace
+                ? "All areas of this site"
+                : "Choose an area first"}
             </option>
             {selectedPlace?.parcels.map((p) => (
               <option key={p.id} value={p.id}>

@@ -86,16 +86,9 @@ export function OverviewHero({
           </span>
         </h1>
         <p className="wrt-ohero__lead">
-          Whakatipu Reforestation Trust&apos;s planting history in one place for
-          the first time. Every figure is a recorded plant from the allocation
-          sheets, not a verified planting.
+          Whakatipu Reforestation Trust&apos;s planting history in one place.
+          Every recorded plant from around the basin.
         </p>
-        <div className="wrt-ohero__figure">
-          <SplitBar split={split} className="cn-bar--on-dark wrt-shero__bar" />
-          <p className="wrt-ohero__split">
-            {formatNumber(split.records)} records
-          </p>
-        </div>
 
         <nav className="wrt-ohero__stats" aria-label="Explore">
           {stats.map((s) => (

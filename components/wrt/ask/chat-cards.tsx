@@ -272,8 +272,8 @@ export function PlaceCard({ o }: { o: Found<"place"> }) {
         <SeasonColumns points={o.seasons} size="sm" />
       </Card>
       {o.parts.length > 1 && (
-        // Same as "Parts of this site" on the site page.
-        <Card title={`Parts of this site (${o.parts.length})`}>
+        // Same as "Areas of this site" on the site page.
+        <Card title={`Areas of this site (${o.parts.length})`}>
           <SiteRows
             max={Math.max(1, ...o.parts.map((p) => p.split.total))}
             top={3}
@@ -494,13 +494,11 @@ function SeasonCard({ o }: { o: Found<"season"> }) {
         trees={o.species
           .slice(0, 3)
           .map((r) => ({ species: r.item, split: r.split }))}
-        sites={o.places
-          .slice(0, 3)
-          .map((r) => ({
-            slug: r.item.slug,
-            name: r.item.name,
-            split: r.split,
-          }))}
+        sites={o.places.slice(0, 3).map((r) => ({
+          slug: r.item.slug,
+          name: r.item.name,
+          split: r.split,
+        }))}
       />
     </ol>
   );

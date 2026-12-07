@@ -122,7 +122,7 @@ export default async function SitesPage({
   return (
     <>
       <PageHead
-        title={`${all.length} ${state === "deactivated" ? "deactivated " : ""}site${all.length === 1 ? "" : "s"}`}
+        title={`${all.length} ${state === "deactivated" ? "deactivated " : ""}public site${all.length === 1 ? "" : "s"}`}
         aside={
           authenticated ? (
             <Button asChild>
@@ -132,9 +132,8 @@ export default async function SitesPage({
         }
         lead={
           <>
-            Registered sites, with planting history
-            {counts.firstSeason ? ` since ${counts.firstSeason.label}` : ""}{" "}
-            where available.
+            Public sites with planting history
+            {counts.firstSeason ? ` since ${counts.firstSeason.label}` : ""}.
           </>
         }
       />
