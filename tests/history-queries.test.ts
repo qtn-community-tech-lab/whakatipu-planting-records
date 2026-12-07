@@ -4,7 +4,7 @@ import { createPublicHistoryQueries } from "@/db/queries/public-history";
 const species = {
   slug: "kowhai", register_code: "SP-TEST", scientific_name: "Sophora microphylla", suggested_spelling: null,
   common_name: null, maori_name: "Kōwhai", status: "core", over_5m: true, threatened: false,
-  threatened_te_kakano: false, contested_group: null, needs_decision: false, deactivated_at: null,
+  contested_group: null, needs_decision: false, deactivated_at: null,
   aliases: ["Old Kōwhai spelling"], photos: [{ src: "https://example.com/kowhai.jpg", attribution: "Test photographer" }],
 };
 const references = {

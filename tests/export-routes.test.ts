@@ -34,7 +34,7 @@ describe("data export", () => {
     mocks.lines.mockResolvedValue([line(1, 0), line(2, null)]);
     mocks.species.mockResolvedValue([{
       slug: "kowhai", scientific_name: "Sophora microphylla", suggested_spelling: null,
-      status: null, threatened: null, threatened_te_kakano: false, over_5m: true, register_code: "SP-1", register_note: null,
+      status: null, threatened: null, over_5m: true, register_code: "SP-1", register_note: null,
       photos: [{ src: "https://example.org/a.jpg", attribution: "A" }, { src: "https://example.org/b.jpg" }], deactivated_at: null,
     }]);
   });

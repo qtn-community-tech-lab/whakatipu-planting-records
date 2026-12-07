@@ -684,7 +684,6 @@ export type Database = {
           suggested_spelling: string | null;
           summary: string | null;
           threatened: boolean | null;
-          threatened_te_kakano: boolean;
           updated_at: string;
           updated_by: string | null;
         };
@@ -712,7 +711,6 @@ export type Database = {
           suggested_spelling?: string | null;
           summary?: string | null;
           threatened?: boolean | null;
-          threatened_te_kakano?: boolean;
           updated_at?: string;
           updated_by?: string | null;
         };
@@ -739,7 +737,6 @@ export type Database = {
           suggested_spelling?: string | null;
           summary?: string | null;
           threatened?: boolean | null;
-          threatened_te_kakano?: boolean;
           updated_at?: string;
           updated_by?: string | null;
         };
@@ -864,7 +861,6 @@ export type Database = {
           species: string | null;
           species_original: string | null;
           threatened: boolean | null;
-          threatened_te_kakano: boolean | null;
           wrt_number: string | null;
           year: number | null;
         };
@@ -1053,7 +1049,6 @@ export type Database = {
           species: string | null;
           species_original: string | null;
           threatened: boolean | null;
-          threatened_te_kakano: boolean | null;
           wrt_number: string | null;
           year: number | null;
         }[];
@@ -1109,7 +1104,6 @@ export type Database = {
           species: string | null;
           species_original: string | null;
           threatened: boolean | null;
-          threatened_te_kakano: boolean | null;
           wrt_number: string | null;
           year: number | null;
         }[];
@@ -1159,7 +1153,6 @@ export type Database = {
           species: string | null;
           species_original: string | null;
           threatened: boolean | null;
-          threatened_te_kakano: boolean | null;
           wrt_number: string | null;
           year: number | null;
         }[];

@@ -35,7 +35,7 @@ describe("complete PostgreSQL species seed", () => {
   });
 
   it("records the confirmed threatened flags while distinguishing At Risk", () => {
-    for (const code of ["SP-086", "SP-112", "SP-114"]) {
+    for (const code of ["SP-086", "SP-088", "SP-112", "SP-114"]) {
       expect(seed.find((entry) => entry.register_code === code)?.threatened).toBe(true);
     }
     // At Risk is distinct from Threatened.

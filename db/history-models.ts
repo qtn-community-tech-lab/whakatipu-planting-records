@@ -30,7 +30,7 @@ export const referenceSpeciesSchema = z.object({
   slug: z.string(), register_code: z.string().nullable(), scientific_name: z.string(),
   suggested_spelling: z.string().nullable(), common_name: z.string().nullable(), maori_name: z.string().nullable(),
   status: z.enum(["core", "appended", "contested", "seedlog_only"]).nullable(),
-  over_5m: z.boolean().nullable(), threatened: z.boolean().nullable(), threatened_te_kakano: z.boolean(),
+  over_5m: z.boolean().nullable(), threatened: z.boolean().nullable(),
   contested_group: z.string().nullable(), needs_decision: z.boolean(), deactivated_at: z.string().nullable(),
   photos: z.array(photoSchema), aliases: z.array(z.string()).default([]),
   register_note: z.string().nullable().optional(),
@@ -58,7 +58,6 @@ export function toSpecies(row: z.infer<typeof referenceSpeciesSchema>, others: z
     suggestedSpelling: row.suggested_spelling, commonName: row.common_name, maoriName: row.maori_name,
     displayName, displayIsScientific: displayName === row.scientific_name,
     status: row.status ?? "unknown", over5m: row.over_5m, threatened: row.threatened,
-    threatenedMarks: { plantsOutMaster: row.threatened === true, teKakano: row.threatened_te_kakano },
     needsDecision: row.needs_decision,
     contestedWith: row.contested_group ? others.filter((other) => other.contested_group === row.contested_group && other.slug !== row.slug)
       .map((other) => other.register_code ?? other.slug) : [],

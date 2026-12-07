@@ -24,7 +24,6 @@ export const speciesSeedSchema = z.array(z.strictObject({
   status: z.enum(["core", "appended", "contested", "seedlog_only"]).nullable(),
   over_5m: z.boolean().nullable(),
   threatened: z.boolean().nullable(),
-  threatened_te_kakano: z.boolean(),
   needs_decision: z.boolean(),
   contested_group: identifier.regex(/^C\d+$/).nullable(),
   register_note: longText.nullable(),

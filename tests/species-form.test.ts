@@ -143,7 +143,6 @@ describe("species form", () => {
     expect(speciesSchema.parse(species)).toEqual(species);
     expect(species.over_5m).toBe(true);
     expect(species.threatened).toBe(false);
-    expect(species.threatened_te_kakano).toBe(false);
     expect(species.maori_name).toBe("Mānuka");
     expect(speciesWriteValues({ ...valid(), needs_decision: true }).needs_decision).toBe(false);
   });

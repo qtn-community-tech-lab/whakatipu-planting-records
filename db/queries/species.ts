@@ -47,7 +47,7 @@ export async function readSpecies(slug: string) {
     client
       .from("species")
       .select(
-        "slug, register_code, scientific_name, suggested_spelling, common_name, maori_name, status, over_5m, threatened, threatened_te_kakano, contested_group, register_note, maori_name_alternatives, summary, look_for, sources, checked_at, photos, deactivated_at",
+        "slug, register_code, scientific_name, suggested_spelling, common_name, maori_name, status, over_5m, threatened, contested_group, register_note, maori_name_alternatives, summary, look_for, sources, checked_at, photos, deactivated_at",
       )
       .eq("slug", slug)
       .maybeSingle()
@@ -65,7 +65,7 @@ export async function readSpeciesForEdit(slug: string) {
   const { data } = await (await db())
     .from("species")
     .select(
-      "slug, scientific_name, suggested_spelling, common_name, maori_name, maori_name_alternatives, summary, look_for, over_5m, threatened, threatened_te_kakano, needs_decision, contested_group, photos, updated_at",
+      "slug, scientific_name, suggested_spelling, common_name, maori_name, maori_name_alternatives, summary, look_for, over_5m, threatened, needs_decision, contested_group, photos, updated_at",
     )
     .eq("slug", slug)
     .is("deactivated_at", null)
