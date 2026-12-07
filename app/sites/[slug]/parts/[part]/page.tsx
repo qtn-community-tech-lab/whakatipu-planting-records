@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicWrt } from "@/lib/wrt/public-server";
@@ -19,13 +20,6 @@ import { isAuthenticated } from "@/db/queries/auth";
 
 type Props = Readonly<PageProps<"/sites/[slug]/parts/[part]">>;
 
-export async function generateStaticParams() {
-  const places = await getPublicWrt().places();
-  return places.flatMap((p) =>
-    p.item.parcels.map((parcel) => ({ slug: p.item.slug, part: parcel.slug })),
-  );
-}
-
 function findPart(d: PlaceDetail | null, part: string) {
   return d?.parcels.find((p) => p.item.slug === part) ?? null;
 }
@@ -38,7 +32,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, part } = await params;
   const [site, area] = await Promise.all([readSite(slug), readPlantingArea(slug, part)]);
   if (!site || !area) return { title: "Area not found" };
-  return { title: `${area.name} · ${site.name}`, description: area.description || `A named area within ${site.name}.` };
+  return publicPageMetadata(
+    partHref(site.slug, area.slug),
+    `${area.name} · ${site.name}`,
+    area.description.trim() || `Explore the planting history of ${area.name}, an area within ${site.name}.`,
+    !site.deactivated_at,
+  );
 }
 
 export default async function PartPage({ params }: Props) {

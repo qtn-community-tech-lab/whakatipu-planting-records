@@ -1,15 +1,14 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import Link from "next/link";
 import { Card, CardLink, PageHead } from "@/components/wrt/shared/page";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import styles from "./about.module.css";
 
-export const metadata: Metadata = {
-  title: "About WRT",
-  description:
-    "Meet Whakatipu Reforestation Trust, explore its community planting history, and find out how to help restore native biodiversity in the Whakatipu Basin.",
-};
+export const metadata = publicPageMetadata(
+  "/about", "About Whakatipu Reforestation Trust",
+  "Meet Whakatipu Reforestation Trust, explore its community planting history, and find out how to help restore native biodiversity in the Whakatipu Basin.",
+);
 
 export default function AboutWrt() {
   return (

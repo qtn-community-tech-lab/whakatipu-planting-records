@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata, siteDescription, siteName } from "@/lib/wrt/metadata";
 import { getPublicWrt } from "@/lib/wrt/public-server";
 import Link from "next/link";
 import { Card, CardLink, EmptyState, Rule } from "@/components/wrt/shared/page";
@@ -11,9 +11,7 @@ import { ClassBreakdown, PrecisionBreakdown } from "@/components/wrt/overview/br
 import { StartHere, type StartQuestion } from "@/components/wrt/overview/start-here";
 import { formatNumber } from "@/lib/wrt/text";
 
-export const metadata: Metadata = {
-  title: "Restoration history",
-};
+export const metadata = publicPageMetadata("/", `${siteName} · Planting history`, siteDescription);
 
 export default async function Home() {
   const wrt = getPublicWrt();

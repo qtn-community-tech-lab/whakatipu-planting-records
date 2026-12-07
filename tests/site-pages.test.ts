@@ -178,7 +178,13 @@ it("opens a site's detail and metadata before any planting history exists", asyn
   expect(html).toContain(values.description);
   expect(html).toContain("No planting records yet");
   expect(html).toContain(`/sites/${values.slug}/edit`);
-  expect(await generateMetadata({ params })).toEqual({ title: values.name, description: values.description });
+  expect(await generateMetadata({ params })).toMatchObject({
+    title: values.name,
+    description: values.description,
+    alternates: { canonical: `/sites/${values.slug}` },
+    openGraph: { title: values.name, description: values.description, url: `/sites/${values.slug}` },
+    twitter: { card: "summary_large_image" },
+  });
   mocks.authenticated.mockResolvedValue(false);
   expect(renderToStaticMarkup(await SitePage({ params, searchParams }))).not.toContain("Edit site");
   mocks.read.mockResolvedValue(null);
@@ -397,7 +403,11 @@ it("shows persisted deactivation without history and prevents editing", async ()
   expect(html).not.toContain("Deactivate site");
   expect(html).not.toContain(`/sites/${values.slug}/edit`);
   await expect(EditSitePage({ params, searchParams })).rejects.toThrow("NOT_FOUND");
-  expect(await generateMetadata({ params })).toEqual({ title: values.name, description: values.description });
+  expect(await generateMetadata({ params })).toMatchObject({
+    title: values.name,
+    description: values.description,
+    robots: { index: false },
+  });
 });
 
 it("keeps a deactivated site's historical records and quantities on its detail", async () => {

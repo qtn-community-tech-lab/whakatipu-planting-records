@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublicWrt } from "@/lib/wrt/public-server";
@@ -26,10 +27,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { d } = await loadSeason(slug);
   if (!d) return { title: "Season not found" };
-  return {
-    title: `${d.season.label}: ${formatNumber(d.split.total)} recorded plants`,
-    description: `${plants(d.split.total)} in ${d.season.label} across ${d.places.length} sites and ${d.species.length} species.`,
-  };
+  return publicPageMetadata(
+    hrefs.season(d.season.slug),
+    `${d.season.label}: ${formatNumber(d.split.total)} recorded plants`,
+    `${plants(d.split.total)} in ${d.season.label} across ${d.places.length} sites and ${d.species.length} species in the Whakatipu Reforestation Trust records.`,
+  );
 }
 
 function list(items: string[]) {

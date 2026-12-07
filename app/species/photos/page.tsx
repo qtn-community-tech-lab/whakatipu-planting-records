@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { publicPageMetadata } from "@/lib/wrt/metadata";
 import { getPublicWrt } from "@/lib/wrt/public-server";
 import { topPlantedSpecies } from "@/lib/wrt/species-photos";
 import { emptySplit } from "@/lib/wrt/queries";
@@ -10,10 +10,10 @@ import { SpeciesMarkers } from "@/components/wrt/species/species-meta";
 import { PhotoMedia } from "@/components/wrt/species/photo-media";
 import { SpeciesReferenceContent } from "@/components/wrt/species/species-reference";
 
-export const metadata: Metadata = {
-  title: "Species reference guide",
-  description: "Species names, Māori names, identification notes and licensed image references for WRT’s planting history.",
-};
+export const metadata = publicPageMetadata(
+  "/species/photos", "Species reference guide",
+  "Identify native plants in Whakatipu Reforestation Trust’s planting records with photographs, Māori names and field notes.",
+);
 
 export default async function SpeciesPhotosPage() {
   const all = await getPublicWrt().speciesList("full");
