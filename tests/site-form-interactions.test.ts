@@ -1,10 +1,16 @@
 import { createElement, type ComponentProps, type ChangeEvent } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
+import type * as Navigation from "next/navigation";
 import type * as HookForm from "react-hook-form";
 import type * as ButtonModule from "@/components/ui/button";
 import { createPlantingAreaSchema, type PlantingAreaFormValues } from "@/db/types";
 import { INPUT_LIMITS } from "@/lib/forms/limits";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof Navigation>(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const captured = vi.hoisted(() => ({
   defaults: undefined as { slug: string; name: string; description: string; areas: PlantingAreaFormValues[] } | undefined,

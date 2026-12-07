@@ -27,7 +27,11 @@ vi.mock("@/lib/wrt/public-server", () => ({ getPublicWrt: () => ({ places: mocks
   },
 }) }));
 vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate, updateTag: mocks.tag }));
-vi.mock("next/navigation", () => ({ redirect: mocks.redirect, notFound: () => { throw new Error("NOT_FOUND"); } }));
+vi.mock("next/navigation", () => ({
+  redirect: mocks.redirect,
+  notFound: () => { throw new Error("NOT_FOUND"); },
+  useRouter: () => ({ push: vi.fn() }),
+}));
 vi.mock("@/components/wrt/sites/SiteForm", () => ({ SiteForm: () => null }));
 vi.mock("@/components/wrt/sites/location-card", () => ({ LocationCard: () => null }));
 
@@ -105,17 +109,15 @@ describe.each(["new", "edit"] as const)("%s site action", (kind) => {
     expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
-  it("writes only allowed fields and invalidates shared data before redirecting", async () => {
+  it("writes only allowed fields, invalidates shared data and returns the saved destination", async () => {
     mocks.createArea.mockResolvedValue({ data: { slug: area.slug }, error: null });
     const input = { ...values, areas: kind === "new" ? [area] : [], slug: "changed-slug", updated_by: "spoofed", deactivated_at: "now" };
-    await expect((await pageForm(kind))!.props.onSubmit(input)).rejects.toThrow("REDIRECT");
+    await expect((await pageForm(kind))!.props.onSubmit(input)).resolves.toEqual({ href: `/sites/${values.slug}` });
     if (kind === "new") expect(mocks.create).toHaveBeenCalledWith({ ...values, areas: [area], slug: "changed-slug" });
     else expect(mocks.update).toHaveBeenCalledWith(values.slug, { name: values.name, description: values.description, areas: [] });
     expect(mocks.tag).toHaveBeenCalledWith("supabase");
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith(`/sites/${values.slug}?saved=1`);
     expect(mocks.tag.mock.invocationCallOrder[0]).toBeLessThan(mocks.revalidate.mock.invocationCallOrder[0]!);
-    expect(mocks.revalidate.mock.invocationCallOrder[0]).toBeLessThan(mocks.redirect.mock.invocationCallOrder[0]!);
   });
 
   it("preserves retryable failures without invalidating caches", async () => {
@@ -209,7 +211,7 @@ it("rejects invalid area geometry before saving the site or its areas", async ()
 it("can correct geometry on an area already saved during partial site creation", async () => {
   mocks.updateArea.mockResolvedValue({ data: { slug: area.slug }, error: null });
   const submit = (await pageForm("new"))!.props.onSubmit;
-  await expect(submit({ ...values, areas: [{ ...area, existing: true, pin: null, boundary }] }, values.slug)).rejects.toThrow("REDIRECT");
+  await expect(submit({ ...values, areas: [{ ...area, existing: true, pin: null, boundary }] }, values.slug)).resolves.toEqual({ href: `/sites/${values.slug}` });
   expect(mocks.updateArea).toHaveBeenCalledWith(values.slug, area.slug, {
     name: area.name, description: area.description, pin: null, boundary,
   });
@@ -262,19 +264,17 @@ it("scopes area writes to the captured site and writes only editable fields", as
     { ...area, existing: true, site: "other-site", lat: -45, wrt_number: "9A" },
     { ...area, slug: "west-bank", site: "other-site", lng: 168, updated_by: "spoofed" },
   ] };
-  await expect((await pageForm("edit"))!.props.onSubmit(input)).rejects.toThrow("REDIRECT");
+  await expect((await pageForm("edit"))!.props.onSubmit(input)).resolves.toEqual({ href: `/sites/${values.slug}` });
   expect(mocks.updateArea).toHaveBeenCalledWith(values.slug, area.slug, { name: area.name, description: area.description });
   expect(mocks.createArea).toHaveBeenCalledWith(values.slug, { slug: "west-bank", name: area.name, description: area.description });
-  expect(mocks.redirect).toHaveBeenCalledWith(`/sites/${values.slug}?saved=1`);
 });
 
-it("keeps the area register in the editor and shows only the saved status on site detail", async () => {
+it("keeps the area register in the editor", async () => {
   const areas = [{ ...area, site: values.slug, updated_at: "now" }];
   mocks.areas.mockResolvedValue(areas);
   expect((await pageForm("edit"))?.props.areas).toEqual(areas);
   mocks.areas.mockClear();
-  const html = renderToStaticMarkup(await SitePage({ params, searchParams: Promise.resolve({ saved: "1" }) }));
-  expect(html).toContain("Changes saved");
+  const html = renderToStaticMarkup(await SitePage({ params, searchParams }));
   expect(html).toContain("No planting records yet");
   expect(html).not.toContain("Areas (1)");
   expect(html).not.toContain("Add area");
@@ -324,10 +324,9 @@ it("creates a site before its areas and returns its fixed slug after a partial s
   expect(mocks.redirect).not.toHaveBeenCalled();
 
   mocks.createArea.mockResolvedValue({ data: { slug: "east-bank-fixed" }, error: null });
-  await expect(submit({ ...values, areas: [{ ...area, slug: "east-bank-fixed" }] }, result.savedSiteSlug)).rejects.toThrow("REDIRECT");
+  await expect(submit({ ...values, areas: [{ ...area, slug: "east-bank-fixed" }] }, result.savedSiteSlug)).resolves.toEqual({ href: `/sites/${values.slug}` });
   expect(mocks.create).toHaveBeenCalledTimes(1);
   expect(mocks.update).toHaveBeenCalledWith(values.slug, { name: values.name, description: values.description, areas: [{ ...area, slug: "east-bank-fixed" }] });
-  expect(mocks.redirect).toHaveBeenCalledWith(`/sites/${values.slug}?saved=1`);
 });
 
 it("validates creation areas before creating the parent site", async () => {
@@ -367,14 +366,12 @@ it("offers deactivation only in the authenticated edit page", async () => {
   await expect(EditSitePage({ params, searchParams })).rejects.toThrow("REDIRECT");
 });
 
-it("deactivates the captured site and refreshes shared reads before redirecting", async () => {
-  await expect((await deactivationAction())()).rejects.toThrow("REDIRECT");
+it("deactivates the captured site and returns its destination after refreshing shared reads", async () => {
+  await expect((await deactivationAction())()).resolves.toEqual({ href: `/sites/${values.slug}` });
   expect(mocks.deactivate).toHaveBeenCalledWith(values.slug);
   expect(mocks.tag).toHaveBeenCalledWith("supabase");
   expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-  expect(mocks.redirect).toHaveBeenCalledWith(`/sites/${values.slug}`);
-  expect(mocks.tag.mock.invocationCallOrder[0]).toBeLessThan(mocks.revalidate.mock.invocationCallOrder[0]!);
-  expect(mocks.revalidate.mock.invocationCallOrder[0]).toBeLessThan(mocks.redirect.mock.invocationCallOrder[0]!);
+  expect(mocks.redirect).not.toHaveBeenCalled();
 });
 
 it("checks access again when a stale deactivation control is submitted", async () => {

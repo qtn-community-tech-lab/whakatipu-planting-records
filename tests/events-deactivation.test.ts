@@ -49,12 +49,12 @@ describe("deactivate planting event", () => {
   });
 
   it("writes directly to the selected event, invalidates actual totals and opens the saved identifier", async () => {
-    await expect(deactivatePlantingEventAction(7)).rejects.toThrow("REDIRECT");
+    await expect(deactivatePlantingEventAction(7)).resolves.toEqual({ href: "/events?event=7" });
     expect(mocks.deactivate).toHaveBeenCalledExactlyOnceWith(7);
     expect(mocks.read).not.toHaveBeenCalled();
     expect(mocks.tag).toHaveBeenCalledWith("supabase");
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith("/events?event=7");
+    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
   it("returns retryable database and network failures without redirecting or invalidating", async () => {
@@ -63,7 +63,7 @@ describe("deactivate planting event", () => {
     expect(await deactivatePlantingEventAction(7)).toHaveProperty("error");
     expect(mocks.tag).not.toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
-    await expect(deactivatePlantingEventAction(7)).rejects.toThrow("REDIRECT");
+    await expect(deactivatePlantingEventAction(7)).resolves.toEqual({ href: "/events?event=7" });
   });
 
   it("binds the event target on the server and checks access again when a stale control submits", async () => {
@@ -73,7 +73,7 @@ describe("deactivate planting event", () => {
     expect(await deactivate()).toHaveProperty("error", "Sign in to deactivate planting events.");
     expect(mocks.deactivate).not.toHaveBeenCalled();
     mocks.authenticated.mockResolvedValue(true);
-    await expect(deactivate()).rejects.toThrow("REDIRECT");
+    await expect(deactivate()).resolves.toEqual({ href: "/events?event=7" });
     expect(mocks.deactivate).toHaveBeenCalledExactlyOnceWith(7);
   });
 

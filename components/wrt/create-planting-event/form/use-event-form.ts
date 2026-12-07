@@ -10,6 +10,8 @@ import { unstable_rethrow } from "next/navigation";
 import { useEffect, useMemo, useState, type FormEvent, type RefObject } from "react";
 import { useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { z } from "zod";
+import { toast } from "@/components/ui/toast";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import type { PlantingEventSubmitResult } from "@/db/types";
 import { formatHectares, hectares } from "@/lib/wrt/areas/planted-area";
 import type { EventFormOptions } from "@/lib/wrt/events/form-options";
@@ -126,6 +128,7 @@ export function useEventForm({
       unstable_rethrow(error);
       outcome = { error: "The planting event could not be saved. Your entries are still here; please try again." };
     }
+    notifySaveError(outcome);
     if (outcome.savedPlantingEvent !== undefined) setSavedPlantingEvent(outcome.savedPlantingEvent);
     if (outcome.issues?.length) {
       // The season comes from the date, so its problem is the date's.
@@ -133,6 +136,7 @@ export function useEventForm({
       return showProblems();
     }
     if (outcome.error) return setSaveError(outcome.error);
+    if (outcome.savedPlantingEvent !== undefined) toast.add({ type: "success", title: "Planting event saved" });
     setPreview(value);
   }
 

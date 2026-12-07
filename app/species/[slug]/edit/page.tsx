@@ -1,5 +1,5 @@
 import type { Metadata, Route } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import Link from "next/link";
 import { isAuthenticated, requireAuthenticated } from "@/db/queries/auth";
@@ -8,7 +8,6 @@ import { SUPABASE_TAG } from "@/db/cache";
 import { SpeciesForm } from "@/components/wrt/species/SpeciesForm";
 import { speciesSchema, type SpeciesInput, type SpeciesSubmitResult } from "@/db/types";
 import { PageHead } from "@/components/wrt/shared/page";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DeactivateSpecies } from "@/components/wrt/species/deactivate-species";
 
@@ -16,17 +15,10 @@ export const metadata: Metadata = { title: "Edit species" };
 
 export default async function EditSpeciesPage({
   params,
-  searchParams,
-}: {
-  params: Promise<{ slug: string }>;
-  searchParams: Promise<{ saved?: string }>;
-}) {
+}: Readonly<PageProps<"/species/[slug]/edit">>) {
   const { slug } = await params;
   await requireAuthenticated(`/species/${slug}/edit`);
-  const [species, query] = await Promise.all([
-    readSpeciesForEdit(slug),
-    searchParams,
-  ]);
+  const species = await readSpeciesForEdit(slug);
   if (!species) notFound();
   const speciesHref = `/species/${slug}` as Route;
 
@@ -57,7 +49,7 @@ export default async function EditSpeciesPage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect(`/species/${savedSlug}/edit?saved=1`);
+    return { href: `/species/${savedSlug}/edit` };
   }
 
   async function onDeactivate(): Promise<SpeciesSubmitResult> {
@@ -71,7 +63,7 @@ export default async function EditSpeciesPage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect(`/species/${slug}`);
+    return { href: `/species/${slug}` };
   }
 
   return (
@@ -88,12 +80,6 @@ export default async function EditSpeciesPage({
           </div>
         }
       />
-      {query.saved === "1" && (
-        <Alert role="status">
-          <AlertTitle>Species saved</AlertTitle>
-          <AlertDescription>Your changes have been saved.</AlertDescription>
-        </Alert>
-      )}
       <SpeciesForm
         key={species.updated_at}
         values={species}

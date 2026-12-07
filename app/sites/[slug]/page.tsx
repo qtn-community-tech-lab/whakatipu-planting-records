@@ -66,13 +66,11 @@ export default async function SitePage({ params, searchParams }: Props) {
       )}
     </div>
   );
-  const savedNotice = first(sp.saved) === "1" ? <Alert role="status"><AlertTitle>Changes saved</AlertTitle><AlertDescription>The site and its areas have been saved.</AlertDescription></Alert> : null;
   if (!d || !d.split.records)
     return (
       <>
         {status}
         <PageHead back={{ href: "/sites", label: "All sites" }} title={site.name} lead={site.description.trim() || undefined} aside={canManageSite ? actions : undefined} />
-        {savedNotice}
         <LocationCard sites={[site]} totals={[]} siteName={site.name} />
         <EmptyState title="No planting records yet">This site has no planting records yet.</EmptyState>
       </>
@@ -107,7 +105,6 @@ export default async function SitePage({ params, searchParams }: Props) {
       />
 
       {status}
-      {savedNotice}
 
       <LocationCard key={place.slug} sites={[place]} totals={d.areaTotals} siteName={place.name} />
 

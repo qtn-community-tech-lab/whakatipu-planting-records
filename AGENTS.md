@@ -50,11 +50,11 @@ Reject overlong values with field errors; never truncate. Unwrap nullable server
 
 ## Server actions
 
-- The route action owns access checks, validation, the named query, error mapping, invalidation and redirect. Check access inside the action as well as when rendering controls, using the existing access helper.
+- The route action owns access checks, validation, the named query, error mapping, invalidation and destination selection. Check access inside the action as well as when rendering controls, using the existing access helper.
 - Capture edit/deactivation targets in the action. Treat submitted values as untrusted and map actionable errors, such as duplicate slugs, to field messages.
-- After a successful write: `updateTag(SUPABASE_TAG)`, `revalidatePath("/", "layout")`, then `redirect(...)`. Keep redirects outside mutation `try`/`catch` blocks.
+- After a successful write, call `updateTag(SUPABASE_TAG)` and `revalidatePath("/", "layout")`. When a form shows a toast and opens another route, the action returns the saved destination so the form can call `toast.add()` before `router.push()`. Keep server redirects outside mutation `try`/`catch` blocks.
 - Client submit handlers that catch exceptions must call Next.js `unstable_rethrow(error)` before showing fallback errors.
-- Navigate with the saved identifier. Edit flows use `?saved=1`, a status alert and a form keyed by `updated_at` to refresh defaults.
+- Navigate with the saved identifier and key edit forms by `updated_at` to refresh defaults.
 
 ## Deactivation
 

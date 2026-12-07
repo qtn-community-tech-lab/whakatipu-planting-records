@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
 import type { PlantingEventEditResult } from "@/db/types";
 
 export function DeactivatePlantingEvent({
@@ -17,20 +18,28 @@ export function DeactivatePlantingEvent({
   disabled?: boolean;
   onPendingChange?: (pending: boolean) => void;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
   function deactivate() {
     startTransition(async () => {
       onPendingChange?.(true);
-      setError(undefined);
       try {
-        setError((await onDeactivate()).error);
+        const result = await onDeactivate();
+        if (result.href) {
+          setOpen(false);
+          toast.add({ type: "success", title: "Planting event deactivated", data: { destination: result.href } });
+          router.push(result.href);
+        } else {
+          toast.add({
+            type: "error",
+            title: "Unable to deactivate planting event",
+            description: result.error ?? result.issues?.[0]?.message ?? "Please try again.",
+          });
+        }
       } catch (error) {
         unstable_rethrow(error);
-        setError(
-          "The planting event could not be deactivated. Please try again.",
-        );
+        toast.add({ type: "error", title: "Unable to deactivate planting event", description: "The planting event could not be deactivated. Please try again." });
       } finally {
         onPendingChange?.(false);
       }
@@ -44,10 +53,7 @@ export function DeactivatePlantingEvent({
         className="self-start"
         aria-label="Deactivate planting event"
         disabled={disabled || pending}
-        onClick={() => {
-          setError(undefined);
-          setOpen(true);
-        }}
+        onClick={() => setOpen(true)}
       >
         Deactivate
       </Button>
@@ -68,7 +74,6 @@ export function DeactivatePlantingEvent({
           Unsaved corrections will not be saved. Contact support to reactivate a
           deactivated event.
         </p>
-        {error && <p role="alert">{error}</p>}
       </ConfirmDialog>
     </>
   );

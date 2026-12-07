@@ -69,7 +69,7 @@ describe.each(["new", "edit"] as const)("%s species page", (kind) => {
     expect(await submit({ ...values, slug: "photos" })).toHaveProperty("issues");
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.update).not.toHaveBeenCalled();
-    await expect(submit({ ...input, ...{ created_by: "spoofed", needs_decision: true, status: "contested", register_note: "Must not replace the stored note", sources: [], checked_at: "2026-11-24" } })).rejects.toThrow("REDIRECT");
+    await expect(submit({ ...input, ...{ created_by: "spoofed", needs_decision: true, status: "contested", register_note: "Must not replace the stored note", sources: [], checked_at: "2026-11-24" } })).resolves.toEqual({ href: `/species/${input.slug}/edit` });
     if (kind === "new") expect(mocks.create).toHaveBeenCalledWith(input);
     else expect(mocks.update).toHaveBeenCalledWith("old-slug", input);
   });
@@ -94,7 +94,7 @@ describe.each(["new", "edit"] as const)("%s species page", (kind) => {
     const expected = cleared ? reference : {
       maori_name_alternatives: ["Mingimingi", "Mikimiki"], summary: "A native shrub.", look_for: "Small leaves.",
     };
-    await expect((await pageForm(kind))!.props.onSubmit({ ...input, ...reference })).rejects.toThrow("REDIRECT");
+    await expect((await pageForm(kind))!.props.onSubmit({ ...input, ...reference })).resolves.toEqual({ href: `/species/${input.slug}/edit` });
     if (kind === "new") expect(mocks.create).toHaveBeenCalledWith({ ...input, ...expected });
     else expect(mocks.update).toHaveBeenCalledWith("old-slug", { ...input, ...expected });
     expect(mocks.tag).toHaveBeenCalledWith("supabase");
@@ -108,8 +108,8 @@ describe.each(["new", "edit"] as const)("%s species page", (kind) => {
     expect(mocks.tag).not.toHaveBeenCalled();
   });
 
-  it("owns its database call, cache invalidation and success redirect", async () => {
-    await expect((await pageForm(kind))!.props.onSubmit(input)).rejects.toThrow("REDIRECT");
+  it("writes the species, invalidates the cache and returns the saved destination", async () => {
+    await expect((await pageForm(kind))!.props.onSubmit(input)).resolves.toEqual({ href: `/species/${input.slug}/edit` });
     if (kind === "new") {
       expect(mocks.create).toHaveBeenCalledWith(values);
       expect(mocks.update).not.toHaveBeenCalled();
@@ -119,7 +119,6 @@ describe.each(["new", "edit"] as const)("%s species page", (kind) => {
     }
     expect(mocks.tag).toHaveBeenCalledWith("supabase");
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith(`/species/${input.slug}/edit?saved=1`);
   });
 
   it("returns database failures as form errors", async () => {

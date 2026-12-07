@@ -72,13 +72,13 @@ describe("species deactivation action", () => {
     await expect(EditPage(props)).rejects.toThrow("REDIRECT");
   });
 
-  it("deactivates the selected species, invalidates shared reads and opens its detail", async () => {
+  it("deactivates the selected species, invalidates shared reads and returns its detail destination", async () => {
     const submit = await action();
-    await expect(submit()).rejects.toThrow("REDIRECT");
+    await expect(submit()).resolves.toEqual({ href: `/species/${detail.species.slug}` });
     expect(mocks.deactivate).toHaveBeenCalledWith(detail.species.slug);
     expect(mocks.tag).toHaveBeenCalledWith("supabase");
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith(`/species/${detail.species.slug}`);
+    expect(mocks.redirect).not.toHaveBeenCalled();
   });
 
   it("checks access again when submitting a stale control", async () => {

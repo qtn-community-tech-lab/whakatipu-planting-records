@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { createSite, listPlantingAreas, updateSite } from "@/db/queries/sites";
 import { savePlantingAreas } from "@/app/sites/save-planting-areas";
@@ -88,7 +87,7 @@ export default async function NewSitePage() {
         error:
           "The site and any successful areas were saved. Some areas could not be saved. Your changes are still here; please retry the unsaved areas.",
       };
-    redirect(`/sites/${slug}?saved=1`);
+    return { href: `/sites/${slug}` };
   }
 
   return (

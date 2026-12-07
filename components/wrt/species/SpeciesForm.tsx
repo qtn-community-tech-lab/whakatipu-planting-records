@@ -8,7 +8,9 @@ import {
   type FieldPath,
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
+import { toast } from "@/components/ui/toast";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import type { Route } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -159,6 +161,7 @@ export function SpeciesForm<T extends string>({
   submitLabel?: string;
   cancelHref?: Route<T>;
 }) {
+  const router = useRouter();
   const form = useForm<SpeciesFormValues>({
     resolver: zodResolver(speciesFormSchema),
     defaultValues: values ? speciesFormValues(values) : emptySpecies,
@@ -185,6 +188,7 @@ export function SpeciesForm<T extends string>({
     form.clearErrors("root");
     try {
       const result = await onSubmit(speciesWriteValues(input));
+      notifySaveError(result);
       if (result?.issues) {
         for (const [index, issue] of result.issues.entries()) {
           const path = issue.path.replace(
@@ -196,13 +200,15 @@ export function SpeciesForm<T extends string>({
         }
       } else if (result?.error) {
         form.setError("root", { message: result.error });
+      } else if (result?.href) {
+        toast.add({ type: "success", title: "Species saved", data: { destination: result.href } });
+        router.push(result.href);
       }
     } catch (error) {
       unstable_rethrow(error);
-      form.setError("root", {
-        message:
-          "The species could not be saved. Your changes are still here. Please try again.",
-      });
+      const message = "The species could not be saved. Your changes are still here. Please try again.";
+      notifySaveError(message);
+      form.setError("root", { message });
     }
   }
 

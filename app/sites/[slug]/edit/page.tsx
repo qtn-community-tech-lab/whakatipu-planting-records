@@ -1,6 +1,6 @@
 import { DeactivateSite } from "@/components/wrt/sites/deactivate-site";
 import type { Metadata } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import Link from "next/link";
 import {
@@ -79,7 +79,7 @@ export default async function EditSitePage({
         error:
           "The site and any successful areas were saved. Some areas could not be saved. Your changes are still here; please retry the unsaved areas.",
       };
-    redirect(`/sites/${savedSlug}?saved=1`);
+    return { href: `/sites/${savedSlug}` };
   }
 
   async function onDeactivate(): Promise<SiteSubmitResult> {
@@ -94,7 +94,7 @@ export default async function EditSitePage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect(`/sites/${slug}`);
+    return { href: `/sites/${slug}` };
   }
 
   return (

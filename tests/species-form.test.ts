@@ -1,9 +1,15 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import type * as Navigation from "next/navigation";
 import { SpeciesForm, emptySpecies, speciesFormSchema, speciesFormValues, speciesWriteValues } from "@/components/wrt/species/SpeciesForm";
 import { speciesSchema } from "@/db/types";
 import { INPUT_LIMITS, lengthMessage } from "@/lib/forms/limits";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof Navigation>(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 const valid = () => ({ ...emptySpecies, slug: "coprosma-propinqua", scientific_name: "Coprosma propinqua" });
 

@@ -80,12 +80,11 @@ describe("save event correction", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
-  it("saves once using the existing event and historical line identity, strips metadata and redirects to the saved event", async () => {
-    await expect(savePlantingEventEdit(7, { ...values, source: "app", updated_by: "spoofed" })).rejects.toThrow("REDIRECT");
+  it("saves once using the existing event and historical line identity, strips metadata and returns the saved destination", async () => {
+    await expect(savePlantingEventEdit(7, { ...values, source: "app", updated_by: "spoofed" })).resolves.toEqual({ href: "/events?event=7" });
     expect(mocks.update).toHaveBeenCalledExactlyOnceWith(7, { ...values, lines: [{ id: 11, species: "historical-species", quantity: 20 }] });
     expect(mocks.tag).toHaveBeenCalledOnce();
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith("/events?event=7&saved=1");
   });
 
   it("rejects duplicate species after resolving register codes and slugs", async () => {
@@ -96,7 +95,7 @@ describe("save event correction", () => {
 
   it("preserves an unchanged historical date outside current rules but validates corrections", async () => {
     mocks.stored.mockResolvedValue({ season: "autumn-2021", plantedOn: "2021-06-01" });
-    await expect(savePlantingEventEdit(7, { ...values, plantedOn: "2021-06-01" })).rejects.toThrow("REDIRECT");
+    await expect(savePlantingEventEdit(7, { ...values, plantedOn: "2021-06-01" })).resolves.toEqual({ href: "/events?event=7" });
     mocks.update.mockClear();
     expect(await savePlantingEventEdit(7, { ...values, plantedOn: "2021-06-02" })).toHaveProperty("issues.0.path", "plantedOn");
     expect(mocks.update).not.toHaveBeenCalled();
@@ -115,7 +114,7 @@ describe("save event correction", () => {
     expect(await savePlantingEventEdit(7, values)).toHaveProperty("error", expect.stringContaining("Your changes are still here"));
     expect(mocks.tag).not.toHaveBeenCalled();
     expect(mocks.redirect).not.toHaveBeenCalled();
-    await expect(savePlantingEventEdit(7, values)).rejects.toThrow("REDIRECT");
+    await expect(savePlantingEventEdit(7, values)).resolves.toEqual({ href: "/events?event=7" });
     expect(mocks.update).toHaveBeenCalledTimes(2);
     vi.restoreAllMocks();
   });

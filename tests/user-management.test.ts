@@ -1,9 +1,15 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import type * as Navigation from "next/navigation";
 import { UserForm } from "@/components/wrt/users/UserForm";
 import { userSchema } from "@/db/types";
 import { INPUT_LIMITS, lengthMessage } from "@/lib/forms/limits";
+
+vi.mock("next/navigation", async (importOriginal) => ({
+  ...await importOriginal<typeof Navigation>(),
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 describe("user management form", () => {
   afterEach(() => vi.restoreAllMocks());
