@@ -6,12 +6,15 @@ import { AreaPicker } from "@/components/wrt/shared/area-picker";
 import { NUMBER_FIELD, digits } from "@/components/wrt/shared/fields";
 import { ListRow } from "@/components/wrt/shared/list-row";
 import { SearchField } from "@/components/wrt/shared/search-field";
+import { Segmented } from "@/components/wrt/shared/segmented";
 import type { EventFormOptions, SpeciesOption } from "@/lib/wrt/events/form-options";
 import type { SpeciesSuggestion } from "@/lib/wrt/events/site-suggestions";
-import { formatNumber, plantsOrNone, rankMatches } from "@/lib/wrt/text";
+import { formatNumber, matchScore, plantsOrNone, rankMatches } from "@/lib/wrt/text";
 import { areaHa, areaName, plantsIn, WHOLE_SITE_KEY, type AreaPick, type DrawnArea, type EventFormState } from "./use-event-form";
 import s from "../panel.module.css";
 import * as panel from "../panel-classes";
+
+const SPECIES_SORTS = [["most", "Most planted"], ["az", "A–Z"]] as const;
 
 /**
  * What was planted: a search, then one row per species (scientific name, other names, how many here before) with a
@@ -70,6 +73,7 @@ export function WhatPlanted({ ref, form, options, suggestions, areas, plantIn, o
     return () => clearTimeout(t);
   }, [cameraTip]);
   const [query, setQuery] = useState("");
+  const [sort, setSort] = useState<(typeof SPECIES_SORTS)[number][0]>("most");
   // Problems shown (Submit): a quantity's problem on a line out of view (another search, another area) brings it into view, so it can take focus.
   const [shownAsk, setShownAsk] = useState(form.problemAsk);
   if (form.problemAsk !== shownAsk) {
@@ -89,16 +93,18 @@ export function WhatPlanted({ ref, form, options, suggestions, areas, plantIn, o
   const [kept, setKept] = useState<{ query: string; ids: ReadonlySet<string> }>({ query: "", ids: new Set() });
   const keptIds = kept.query === query ? kept.ids : new Set<string>();
 
-  // The site's species, then anything added from the list underneath. Underneath: every other
-  // species, or with a search, the best matches from them. Typing filters both in place.
+  // The site's most planted species come first, followed by species added to this event.
   const listed = [
     ...suggestions.map((x) => byId.get(x.speciesId)).filter((x): x is SpeciesOption => !!x),
     ...form.lines.filter((l) => l.area === area).map((l) => byId.get(l.speciesId)).filter((x): x is SpeciesOption => !!x && !site.has(x.id) && !keptIds.has(x.id)),
   ];
-  const shown = query.trim() ? rankMatches(listed, query) : listed;
+  const q = query.trim();
+  const shown = sort === "az"
+    ? options.species.filter((sp) => !q || matchScore(q, sp.keys) > 0)
+    : rankMatches(listed, q);
   const listedIds = new Set(listed.map((x) => x.id));
-  const more = query.trim()
-    ? rankMatches(options.species, query).filter((x) => !listedIds.has(x.id)).slice(0, 15)
+  const more = sort === "az" ? [] : q
+    ? rankMatches(options.species, q).filter((x) => !listedIds.has(x.id)).slice(0, 15)
     : options.species.filter((x) => !listedIds.has(x.id));
 
   /** Typing a number adds the species; clearing it takes the species off again. */
@@ -187,21 +193,21 @@ export function WhatPlanted({ ref, form, options, suggestions, areas, plantIn, o
             <Camera size={20} strokeWidth={2} />
           </button>
         </SearchField>
+        <Segmented label="Sort species" options={SPECIES_SORTS} value={sort} onChange={setSort} />
         {cameraTip && <p className="m-0 self-end rounded-[var(--radius-row)] bg-[var(--cn-green-900)] px-3 py-2 font-sans text-[13px] leading-[1.3] font-semibold text-[var(--text-on-dark)]" role="status">Photos of what was planted are coming next.</p>}
         {nothingYet ? <p className={s.problem} role="alert">Enter how many went in for at least one species.</p>
           : speciesError && <p className={s.problem} role="alert">{speciesError}</p>}
       </div>
 
-      {/* The site's own species first (the order says they were planted here before), then the rest under a quiet divider. */}
       {shown.length > 0 && <ul className={panel.rows}>{shown.map((sp, n) => row(sp, n === 0))}</ul>}
       {more.length > 0 && (
         <>
-          {shown.length > 0 && <p className="mx-0 mt-1.5 -mb-1 font-sans text-[14px] leading-[1.3] font-semibold text-[var(--text-muted)]">{query.trim() ? "Other species" : "All species"}</p>}
+          {shown.length > 0 && <p className="mx-0 mt-1.5 -mb-1 font-sans text-[14px] leading-[1.3] font-semibold text-[var(--text-muted)]">{q ? "Other species" : "All species"}</p>}
           <ul className={panel.rows}>{more.map((sp, n) => row(sp, shown.length === 0 && n === 0))}</ul>
         </>
       )}
-      {query.trim() && shown.length === 0 && more.length === 0 && (
-        <p className={panel.empty}>No species matches “{query.trim()}”.</p>
+      {q && shown.length === 0 && more.length === 0 && (
+        <p className={panel.empty}>No species matches “{q}”.</p>
       )}
     </section>
   );

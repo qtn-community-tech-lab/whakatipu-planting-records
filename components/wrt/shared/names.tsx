@@ -11,20 +11,39 @@ import { hrefs } from "@/lib/wrt/routes";
 export { hrefs } from "@/lib/wrt/routes";
 
 /** Canopy SpeciesName: common (or Māori) name first, botanical name in italics beneath. */
-export function SpeciesName({ species, link = false, size = "md" }: { species: Species; link?: boolean; size?: "md" | "lg" }) {
+export function SpeciesName({
+  species,
+  link = false,
+  size = "md",
+}: {
+  species: Species;
+  link?: boolean;
+  size?: "md" | "lg";
+}) {
   const common = (
-    <span className={cn("cn-species__common", species.displayIsScientific && "wrt-latin", size === "lg" && "text-[17px]")}>
+    <span
+      className={cn(
+        "cn-species__common",
+        species.displayIsScientific && "wrt-latin",
+        size === "lg" && "text-[17px]",
+      )}
+    >
       {species.displayName}
     </span>
   );
   const inner = (
     <span className="cn-species">
       {common}
-      {!species.displayIsScientific && <span className="cn-species__latin">{species.scientificName}</span>}
+      {!species.displayIsScientific && (
+        <span className="cn-species__latin">{species.scientificName}</span>
+      )}
     </span>
   );
   return link ? (
-    <Link href={hrefs.species(species.slug)} className="!text-[var(--text-strong)] hover:!text-[var(--text-brand)]">
+    <Link
+      href={hrefs.species(species.slug)}
+      className="!text-[var(--text-strong)] hover:!text-[var(--text-brand)]"
+    >
       {inner}
     </Link>
   ) : (
@@ -32,26 +51,42 @@ export function SpeciesName({ species, link = false, size = "md" }: { species: S
   );
 }
 
-export function PlaceName({ place, link = false }: { place: Place; link?: boolean }) {
+export function PlaceName({
+  place,
+  link = false,
+}: {
+  place: Place;
+  link?: boolean;
+}) {
   const label = (
     <span className="cn-species">
       <span className="cn-species__common">{place.name}</span>
     </span>
   );
   return link ? (
-    <Link href={hrefs.place(place.slug)} className="!text-[var(--text-strong)] hover:!text-[var(--text-brand)]">{label}</Link>
+    <Link
+      href={hrefs.place(place.slug)}
+      className="!text-[var(--text-strong)] hover:!text-[var(--text-brand)]"
+    >
+      {label}
+    </Link>
   ) : (
     label
   );
 }
 
 export function ConfidenceBadge({ confidence }: { confidence: Confidence }) {
-  const tone = confidence === "high" ? "ok" : confidence === "medium" ? "soft" : "risk";
+  const tone =
+    confidence === "high" ? "ok" : confidence === "medium" ? "soft" : "risk";
   return <Badge tone={tone}>{CONFIDENCE_LABELS[confidence]}</Badge>;
 }
 
 export function PrecisionBadge({ precision }: { precision: Precision }) {
-  return <Badge tone="soft" title={PRECISION_LABELS[precision].meaning}>{PRECISION_LABELS[precision].label}</Badge>;
+  return (
+    <Badge tone="soft" title={PRECISION_LABELS[precision].meaning}>
+      {PRECISION_LABELS[precision].label}
+    </Badge>
+  );
 }
 
 /** Link target for every threatened mark: the About the data section that explains it. */
@@ -63,8 +98,12 @@ export const THREATENED_TITLE =
 export function ThreatenedBadge({ species }: { species: Species }) {
   if (species.threatened !== true) return null;
   return (
-    <Link href={THREATENED_HREF} title={THREATENED_TITLE} className="!no-underline">
-      <Badge tone="review">Marked threatened · basis unknown</Badge>
+    <Link
+      href={THREATENED_HREF}
+      title={THREATENED_TITLE}
+      className="!no-underline"
+    >
+      <Badge tone="review">Threatened</Badge>
     </Link>
   );
 }
