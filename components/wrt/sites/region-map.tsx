@@ -320,12 +320,11 @@ export function RegionMap({
                 <b className="tabular-nums">
                   {formatNumber(selected.split.total)}
                 </b>{" "}
-                recorded plants ·{" "}
+                recorded plants on{" "}
                 {selected.countScope === "part"
                   ? "this part of the site"
-                  : "whole site"}
+                  : "the whole site"}
               </p>
-              <SplitLine split={selected.split} />
               {selected.description.trim() && (
                 <p className="wrt-prose m-0">{selected.description}</p>
               )}
