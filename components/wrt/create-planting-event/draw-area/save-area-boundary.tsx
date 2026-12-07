@@ -3,6 +3,8 @@
 import { useState, useTransition } from "react";
 import { unstable_rethrow } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/components/ui/toast";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import type { PlantingAreaBoundarySubmitResult, SavePlantingAreaBoundaryInput } from "@/db/types";
 import { boundaryFromCorners } from "@/lib/wrt/areas/geometry";
 import type { LngLat } from "@/lib/wrt/areas/planted-area";
@@ -28,14 +30,18 @@ export function SaveAreaBoundary({ site, area, name, editing, points, onSave, on
         const result = await onSave({ site, area, editing, boundary: boundaryFromCorners(points) });
         const problem = result.error ?? result.issues?.[0]?.message;
         if (problem) {
+          notifySaveError(problem);
           setError(problem);
           return;
         }
+        toast.add({ type: "success", title: "Boundary saved", description: name });
         setOpen(false);
         onSaved();
       } catch (error) {
         unstable_rethrow(error);
-        setError("The boundary could not be saved. Your drawing is still here. Please try again.");
+        const message = "The boundary could not be saved. Your drawing is still here. Please try again.";
+        notifySaveError(message);
+        setError(message);
       }
     });
   }

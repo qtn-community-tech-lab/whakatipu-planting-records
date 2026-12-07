@@ -37,7 +37,7 @@ export const userSchema = z.object({
 
 export type UserInput = z.infer<typeof userSchema>;
 export type UserRecord = Pick<Tables<"users">, "id" | "name" | "email" | "deactivated_at">;
-export type UserSubmitResult = { error?: string; issues?: { path: string; message: string }[] };
+export type UserSubmitResult = { href?: "/users"; error?: string; issues?: { path: string; message: string }[] };
 
 /** Writable species data, validated in both page submit handlers. */
 export const speciesSchema = z.object({
@@ -55,7 +55,7 @@ export const speciesSchema = z.object({
 
 export type SpeciesInput = z.infer<typeof speciesSchema>;
 export type SpeciesEdit = Pick<Tables<"species">, keyof SpeciesInput | "updated_at">;
-export type SpeciesSubmitResult = { error?: string; issues?: { path: string; message: string }[] };
+export type SpeciesSubmitResult = { href?: `/species/${string}/edit`; error?: string; issues?: { path: string; message: string }[] };
 
 export const plantingAreaPinSchema = z.custom<LngLat>(
   (value) => mapPositionSchema.safeParse(value).success,
@@ -152,6 +152,7 @@ export type EditSiteInput = z.infer<typeof editSiteSchema>;
 export type SiteEdit = Pick<Tables<"sites">, "slug" | "name" | "description" | "updated_at">;
 
 export type SiteSubmitResult = {
+  href?: `/sites/${string}`;
   error?: string;
   issues?: { path: string; message: string }[];
   savedAreas?: { index: number; slug: string }[];
@@ -184,4 +185,4 @@ export const plantingEventEditSchema = z.object({
 });
 
 export type PlantingEventEdit = z.infer<typeof plantingEventEditSchema>;
-export type PlantingEventEditResult = { error?: string; issues?: { path: string; message: string }[] };
+export type PlantingEventEditResult = { href?: `/events?event=${number}`; error?: string; issues?: { path: string; message: string }[] };

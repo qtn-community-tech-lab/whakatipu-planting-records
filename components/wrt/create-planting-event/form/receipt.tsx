@@ -39,12 +39,14 @@ export function Receipt({ hidden, summary, cards, empty, saved, unstored, areasD
   return (
     <div className={cn(panel.form, s.slideIn)} hidden={hidden}>
       <header className={panel.head}>
-        <Badge tone={saved ? "ok" : "review"} className="self-start">{saved ? "Saved" : "Not saved"}</Badge>
+        {!saved && <Badge tone="review" className="self-start">Not saved</Badge>}
         <h2 ref={headingRef} tabIndex={-1} className={panel.title}>{saved || cards.length === 1 ? "1 planting event" : `${cards.length} planting events`}</h2>
-        <p className={panel.context} role="status">
-          <span>{saved ? `The planting event and its plants are saved.${areasDrawn ? " Drawn areas aren’t stored yet." : ""}` : "Everything checks out. This prototype can’t store events yet."}</span>
-          {unstored && <span>{unstored}</span>}
-        </p>
+        {(!saved || areasDrawn || unstored) && (
+          <p className={panel.context} role="status">
+            {saved ? areasDrawn && <span>Drawn areas aren’t stored yet.</span> : <span>Everything checks out. This prototype can’t store events yet.</span>}
+            {unstored && <span>{unstored}</span>}
+          </p>
+        )}
       </header>
       <div className={panel.scroll}>
         <p className="m-0 font-sans text-[15px] leading-[1.4] font-normal text-[var(--text-strong)] [&_b]:font-extrabold [&_span]:mt-0.5 [&_span]:block [&_span]:text-[13.5px] [&_span]:text-[var(--text-muted)]">

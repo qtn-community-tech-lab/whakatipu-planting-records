@@ -253,7 +253,6 @@ export function CreatePlantingEvent({ initialSite: siteFromAddress, initialPart,
     setShownArea(id);
   }
   const draw = useDrawArea(map, { onKeep: keepArea, onTapArea: tapArea });
-  const [boundaryNotice, setBoundaryNotice] = useState<{ area: string; message: string }>();
   // Drawn from the plant list: only for this drawing, kept or stopped.
   const drafting = !!draw.draft;
   useEffect(() => { if (!drafting) fromList.current = false; }, [drafting]);
@@ -579,7 +578,6 @@ export function CreatePlantingEvent({ initialSite: siteFromAddress, initialPart,
   useEffect(() => {
     if (boundaryToFit && map.current) fitArea(map.current, boundaryToFit);
   }, [map, boundaryToFit]);
-  const savedBoundaryMessage = boundaryNotice && boundaryNotice.area === boundaryTarget?.slug ? boundaryNotice.message : "";
 
   return (
     <div ref={setScreen} className={s.screen} data-full-screen="" data-drawing={draw.draft || placing ? "" : undefined}>
@@ -608,7 +606,7 @@ export function CreatePlantingEvent({ initialSite: siteFromAddress, initialPart,
         />
       )}
       {/* Phones' Find me (the + menu): a short word when it can't, where the placing hint goes. */}
-      {(said || savedBoundaryMessage) && !placing && !draw.draft && <p className={s.hint} role="status">{said || savedBoundaryMessage}</p>}
+      {said && !placing && !draw.draft && <p className={s.hint} role="status">{said}</p>}
       {placing ? (
         <>
           {cross && <span className={s.cross} style={cross} aria-hidden="true" />}
@@ -627,10 +625,7 @@ export function CreatePlantingEvent({ initialSite: siteFromAddress, initialPart,
             <SaveAreaBoundary
               key={saveTarget.slug} site={saveTarget.site} area={saveTarget.slug} name={saveTarget.name}
               editing={!!draftBoundary?.editing} points={draw.draft.pts} onSave={onSaveBoundary}
-              onSaved={() => {
-                draw.stop();
-                setBoundaryNotice({ area: saveTarget.slug, message: `Boundary saved for ${saveTarget.name}.` });
-              }}
+              onSaved={draw.stop}
             />
           )}
           siteName={site?.name} partName={part ? partShort : undefined} part={part} parts={parts}

@@ -13,14 +13,16 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { FormField } from "@/components/forms/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { toast } from "@/components/ui/toast";
 import { Card } from "@/components/wrt/shared/page";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import { INPUT_LIMITS } from "@/lib/forms/limits";
 import {
   userSchema,
@@ -43,6 +45,7 @@ export function UserForm({
       ) => Promise<UserSubmitResult>)
     | undefined;
 }) {
+  const router = useRouter();
   const form = useForm<UserInput>({
     resolver: zodResolver(userSchema),
     defaultValues: { name: user?.name ?? "", email: user?.email ?? "" },
@@ -54,6 +57,7 @@ export function UserForm({
     form.clearErrors("root");
     try {
       const result = await onSubmit(userSchema.parse(input));
+      notifySaveError(result);
       if (result.issues) {
         for (const issue of result.issues)
           form.setError(issue.path as FieldPath<UserInput>, {
@@ -64,15 +68,19 @@ export function UserForm({
           requestAnimationFrame(() =>
             form.setFocus(first.path as FieldPath<UserInput>),
           );
-      } else if (result.error) form.setError("root", { message: result.error });
+      } else if (result.error) {
+        form.setError("root", { message: result.error });
+      } else if (result.href) {
+        toast.add({ type: "success", title: "User saved", data: { destination: result.href } });
+        router.push(result.href);
+      }
       setConfirmation(null);
     } catch (error) {
       unstable_rethrow(error);
       setConfirmation(null);
-      form.setError("root", {
-        message:
-          "The user could not be saved. Your changes are still here. Please try again.",
-      });
+      const message = "The user could not be saved. Your changes are still here. Please try again.";
+      notifySaveError(message);
+      form.setError("root", { message });
     }
   }
 
@@ -222,8 +230,19 @@ export function UserStatusAction({
     formData: FormData,
   ) => Promise<UserSubmitResult>;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [result, action, pending] = useActionState(onAction, {});
+  const [result, action, pending] = useActionState(async (previous: UserSubmitResult, data: FormData) => {
+    const result = await onAction(previous, data);
+    if (result.href) {
+      setOpen(false);
+      toast.add({ type: "success", title: reactivate ? "User reactivated" : "User deactivated", data: { destination: result.href } });
+      router.push(result.href);
+    } else {
+      notifySaveError(result);
+    }
+    return result;
+  }, {});
   if (reactivate) {
     return (
       <AlertDialog

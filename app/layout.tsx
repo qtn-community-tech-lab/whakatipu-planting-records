@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { ViewTransition } from "react";
 import Link from "next/link";
 import "./globals.css";
+import { Toaster } from "@/components/ui/toast";
 import { readLayoutData } from "@/lib/wrt/layout-data";
 import {
   SidebarNav,
@@ -112,6 +113,7 @@ export default async function RootLayout({
         </div>
         <SpeedInsights />
         <ServiceWorker />
+        <Toaster />
       </body>
     </html>
   );

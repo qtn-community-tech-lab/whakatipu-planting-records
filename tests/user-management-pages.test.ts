@@ -88,16 +88,15 @@ describe("user-management actions", () => {
     await expect(onSubmit({
       name: " Alex ", email: " ALEX@Example.org ",
       id: "forged-id", auth_user_id: "forged-auth-id", deactivated_at: "2026-11-14",
-    } as UserInput)).rejects.toThrow("REDIRECT");
+    } as UserInput)).resolves.toEqual({ href: "/users" });
     expect(mocks.create).toHaveBeenCalledWith(values);
     expect(mocks.tag).toHaveBeenCalledWith(SUPABASE_TAG);
     expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-    expect(mocks.redirect).toHaveBeenCalledWith("/users?saved=1");
   });
 
   it("updates the captured target and invalidates only after saving", async () => {
     const { onSubmit } = editor(await page({ edit: user.id }));
-    await expect(onSubmit({ ...values, name: "Updated" })).rejects.toThrow("REDIRECT");
+    await expect(onSubmit({ ...values, name: "Updated" })).resolves.toEqual({ href: "/users" });
     expect(mocks.update).toHaveBeenCalledWith(user.id, { ...values, name: "Updated" });
     expect(mocks.create).not.toHaveBeenCalled();
     expect(mocks.tag.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.update.mock.invocationCallOrder[0]!);
@@ -116,8 +115,7 @@ describe("user-management actions", () => {
     mocks.deactivate.mockRejectedValueOnce(new Error("network"));
     expect(await onDeactivate()).toEqual({ error: "The user could not be deactivated. Please try again." });
     expect(mocks.tag).not.toHaveBeenCalled();
-    await expect(onDeactivate()).rejects.toThrow("REDIRECT");
+    await expect(onDeactivate()).resolves.toEqual({ href: "/users" });
     expect(mocks.deactivate).toHaveBeenLastCalledWith(user.id);
-    expect(mocks.redirect).toHaveBeenCalledWith("/users?saved=deactivated");
   });
 });

@@ -79,7 +79,7 @@ export default async function EditSitePage({
         error:
           "The site and any successful areas were saved. Some areas could not be saved. Your changes are still here; please retry the unsaved areas.",
       };
-    redirect(`/sites/${savedSlug}?saved=1`);
+    return { href: `/sites/${savedSlug}` };
   }
 
   async function onDeactivate(): Promise<SiteSubmitResult> {

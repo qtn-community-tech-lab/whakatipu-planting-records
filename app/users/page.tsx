@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { Button } from "@/components/ui/button";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PageHead, Card, EmptyState } from "@/components/wrt/shared/page";
 import { DataTable } from "@/components/wrt/shared/data-table";
 import { UserForm, UserStatusAction } from "@/components/wrt/users/UserForm";
@@ -66,7 +65,7 @@ export default async function UsersPage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect("/users?saved=1");
+    return { href: "/users" };
   }
 
   async function onDeactivate(): Promise<UserSubmitResult> {
@@ -87,10 +86,9 @@ export default async function UsersPage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect("/users?saved=deactivated");
+    return { href: "/users" };
   }
 
-  const saved = Array.isArray(params.saved) ? params.saved[0] : params.saved;
   return (
     <>
       <PageHead
@@ -102,14 +100,6 @@ export default async function UsersPage({
           </Button>
         }
       />
-      {saved && (
-        <Alert role="status">
-          <AlertTitle>
-            {saved === "deactivated" ? "User deactivated" : saved === "reactivated" ? "User reactivated" : "User saved"}
-          </AlertTitle>
-          <AlertDescription>The change has been saved.</AlertDescription>
-        </Alert>
-      )}
       {(showNew || selected) && (
         <UserForm
           key={selected?.id ?? "new"}
@@ -176,7 +166,7 @@ export default async function UsersPage({
                     }
                     updateTag(SUPABASE_TAG);
                     revalidatePath("/", "layout");
-                    redirect("/users?saved=reactivated");
+                    return { href: "/users" };
                   }
                   return <UserStatusAction name={user.name} reactivate onAction={onReactivate} />;
                 } },

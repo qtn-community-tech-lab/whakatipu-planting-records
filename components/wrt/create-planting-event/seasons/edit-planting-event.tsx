@@ -5,7 +5,7 @@
  */
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, X } from "lucide-react";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch, type FieldPath } from "react-hook-form";
 import { z } from "zod";
@@ -18,6 +18,8 @@ import { FieldError, FieldGroup, FieldSet, FieldLegend } from "@/components/ui/f
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import { SpeciesPicker } from "../form/species-picker";
 import { ListRow } from "@/components/wrt/shared/list-row";
 import { NUMBER_FIELD } from "@/components/wrt/shared/fields";
@@ -113,6 +115,7 @@ export function EditPlantingEvent({ event, season, today, species, locations, he
   /** Whether anything has been changed, so leaving can ask first (false again once the form is gone). */
   onDirty?: ((dirty: boolean) => void) | undefined;
 }) {
+  const router = useRouter();
   const was = event.plantedOn ?? "";
   const schema = useMemo(() => editFormSchema(season.slug, today, was), [season.slug, today, was]);
   const form = useForm<EditFormValues>({ resolver: zodResolver(schema), defaultValues: formValues(event) });
@@ -179,6 +182,7 @@ export function EditPlantingEvent({ event, season, today, species, locations, he
     setBusy(true);
     try {
       const result = await onSave(event.id, editValues(confirming.values));
+      notifySaveError(result);
       if (result.issues) {
         // A problem with a field on the form marks it; any other (e.g. a species no longer in the register) is said at the top.
         const onForm = (path: string) => ["site", "area", "type", "plantedOn", "notes", "lines"].includes(path) || /^lines\.\d+\.quantity$/.test(path);
@@ -189,14 +193,17 @@ export function EditPlantingEvent({ event, season, today, species, locations, he
         focusNext.current = (fields[0]?.path as FieldPath<EditFormValues> | undefined) ?? null;
       } else if (result.error) {
         form.setError("root", { message: result.error });
-      } else {
-        setBusy(false);
+      } else if (result.href) {
+        toast.add({ type: "success", title: "Planting changes saved", data: { destination: result.href } });
+        router.push(result.href);
         onSaved();
         return;
       }
     } catch (error) {
       unstable_rethrow(error);
-      form.setError("root", { message: "The planting event could not be saved. Your changes are still here. Please try again." });
+      const message = "The planting event could not be saved. Your changes are still here. Please try again.";
+      notifySaveError(message);
+      form.setError("root", { message });
     } finally {
       setBusy(false);
     }

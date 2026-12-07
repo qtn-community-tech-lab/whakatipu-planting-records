@@ -8,7 +8,6 @@ import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { FieldSet } from "@/components/ui/field";
-import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { loadSeasonPlantingEvents, type SeasonPlantingEvents as Plantings } from "@/app/events/new/actions";
@@ -55,7 +54,6 @@ export function PastSeason({ canRecord = true, initialEvent, slug, partId, seaso
   /** The start button's words: "Back to your planting event" when one with entries is waiting. */
   startLabel?: string | undefined;
 }) {
-  const searchParams = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   const { loading, failed, data, reload } = useLoad(`${slug}/${partId ?? ""}/${season.slug}/${initialEvent ?? ""}`, () => loadSeasonPlantingEvents(slug, season.slug, partId, initialEvent));
   useEffect(() => heading.current?.focus(), []);
@@ -132,9 +130,6 @@ export function PastSeason({ canRecord = true, initialEvent, slug, partId, seaso
       <div className={panel.scroll} aria-busy={loading}>
         {/* The panel's header says the site and the season. */}
         <h2 ref={heading} tabIndex={-1} className="sr-only">{season.label}</h2>
-        {searchParams.get("saved") === "1" && editing === null && (
-          <Alert role="status"><AlertTitle>Planting event saved</AlertTitle><AlertDescription>Your corrections have been saved.</AlertDescription></Alert>
-        )}
         {firstLoad ? (
           <div className="flex flex-col gap-2">
             <span className="sr-only">Loading this season&apos;s plantings</span>

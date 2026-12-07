@@ -264,7 +264,7 @@ export async function savePlantingEventEdit(id: number, raw: unknown): Promise<P
     return { error: NOT_SAVED };
   }
   refresh();
-  redirect(`/events?event=${savedId}&saved=1`);
+  return { href: `/events?event=${savedId}` };
 }
 
 /** Deactivate the captured event; all actual totals are derived from active history. */

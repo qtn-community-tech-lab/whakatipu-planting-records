@@ -9,10 +9,11 @@ import {
   type FieldPath,
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { unstable_rethrow } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { Card } from "@/components/wrt/shared/page";
+import { notifySaveError } from "@/components/wrt/shared/save-toast";
 import { FormField } from "@/components/forms/form-field";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -29,6 +30,7 @@ import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
 import {
   createSiteSchema,
   editSiteSchema,
@@ -74,6 +76,7 @@ const siteFormSchema = editSiteSchema.extend({
 type SiteFormValues = z.infer<typeof siteFormSchema>;
 
 export function SiteForm(props: SiteFormProps) {
+  const router = useRouter();
   const form = useForm<SiteFormValues>({
     resolver: zodResolver(siteFormSchema),
     defaultValues: props.values
@@ -197,6 +200,12 @@ export function SiteForm(props: SiteFormProps) {
       const result: SiteSubmitResult = props.values
         ? await props.onSubmit(editSiteSchema.parse(values))
         : await props.onSubmit(createSiteSchema.parse(values), savedSiteSlug);
+      if (result.href) {
+        toast.add({ type: "success", title: "Site saved", data: { destination: result.href } });
+        router.push(result.href);
+        return;
+      }
+      notifySaveError(result);
       if (result.savedSiteSlug) setSavedSiteSlug(result.savedSiteSlug);
       const nextSavedAreas = new Map(savedAreas);
       const completed = result.savedAreas ?? [];
@@ -248,10 +257,9 @@ export function SiteForm(props: SiteFormProps) {
       if (result.error) form.setError("root", { message: result.error });
     } catch (error) {
       unstable_rethrow(error);
-      form.setError("root", {
-        message:
-          "The site could not be saved. Your changes are still here. Please try again.",
-      });
+      const message = "The site could not be saved. Your changes are still here. Please try again.";
+      notifySaveError(message);
+      form.setError("root", { message });
     }
   }
 
