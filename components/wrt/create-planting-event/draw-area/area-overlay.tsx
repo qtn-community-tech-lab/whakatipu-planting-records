@@ -22,14 +22,16 @@ export function AreaOverlay({
   map,
   draw,
   shown = null,
+  boundary,
 }: {
   map: RefObject<maplibregl.Map | null>;
   draw: DrawArea;
   /** One kept area to bring forward (its id): the map round it darkens a little and the others fade. */
   shown?: number | null;
+  boundary?: LngLat[] | undefined;
 }) {
   const { areas, draft, trace, cursor } = draw;
-  const visible = areas.length > 0 || !!draft;
+  const visible = areas.length > 0 || !!draft || !!boundary;
 
   // Redraw as the map moves, so the shapes stay on their ground. Subscribed once there's a shape:
   // the map is made in the parent's effect, after this one first runs, so it isn't there on mount.
@@ -124,6 +126,7 @@ export function AreaOverlay({
   const box = m.getContainer();
   return (
     <svg className={s.overlay} aria-hidden="true">
+      {boundary && <path className={s.kept} d={path(boundary, true)} />}
       {focus && (
         <path
           className={s.dim}

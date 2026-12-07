@@ -48,7 +48,7 @@ type DrawOptions = {
   /** A map tap while drawing is idle, with the ID of the kept area under it, if any. */
   onTapArea?: (id: number | null) => void;
   /** Keep a single boundary in the host form. False keeps the draft open for correction. */
-  onSaveBoundary?: (pts: LngLat[]) => boolean;
+  onSaveBoundary?: ((pts: LngLat[]) => boolean) | undefined;
 };
 
 export function useDrawArea(

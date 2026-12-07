@@ -7,11 +7,13 @@ import {
   Pencil,
   X,
 } from "lucide-react";
+import { useId } from "react";
 import { Controller } from "react-hook-form";
 import { DatePicker } from "@/components/ui/date-picker";
 import { AreaShape } from "@/components/wrt/shared/area-shape";
 import { NAME_FIELD } from "@/components/wrt/shared/fields";
 import { Segmented } from "@/components/wrt/shared/segmented";
+import { INPUT_LIMITS } from "@/lib/forms/limits";
 import { formatPlantedOn, seasonFromDate } from "@/lib/wrt/events/season";
 import {
   fromPin,
@@ -114,6 +116,8 @@ export function WhereWhen({
   onRemoveSpot,
   spotInfo,
   onSpotInfo,
+  newSublocation,
+  drawingSublocationBoundary,
   areas,
   onShowArea,
   areasListed,
@@ -125,6 +129,12 @@ export function WhereWhen({
   onLocationOnly?: (() => void) | undefined;
 }) {
   const { errors } = form;
+  const nameProblem = errors.newSublocation?.name?.message;
+  const geometryProblem =
+    errors.newSublocation?.pin?.message ??
+    errors.newSublocation?.boundary?.message;
+  const nameErrorId = useId();
+  const locationLocked = form.saving || !!form.savedSublocation;
   // A new location with no site chosen is a new site of its own; it can still be put at one.
   const newSite = !!spot && !form.site;
   const siteProblem = errors.siteSlug?.message ?? errors.partId?.message;
@@ -294,11 +304,24 @@ export function WhereWhen({
             </span>
             <span className={panel.cardText}>
               <label className={s.spotName}>
-                <span className="sr-only">Label for the new location</span>
+                <span className="sr-only">
+                  {newSublocation
+                    ? "Sublocation name"
+                    : "Label for the new location"}
+                </span>
                 <input
                   name="planting-location-label"
                   value={spotInfo.name}
-                  placeholder="Location label, e.g. Top terrace"
+                  placeholder={
+                    newSublocation
+                      ? "Sublocation name, e.g. Top terrace"
+                      : "Location label, e.g. Top terrace"
+                  }
+                  maxLength={INPUT_LIMITS.shortText}
+                  required={!!newSublocation}
+                  disabled={locationLocked}
+                  aria-invalid={nameProblem ? true : undefined}
+                  aria-describedby={nameProblem ? nameErrorId : undefined}
                   onChange={(e) =>
                     onSpotInfo?.({ ...spotInfo, name: e.target.value })
                   }
@@ -307,6 +330,11 @@ export function WhereWhen({
                 />
                 <Pencil size={16} strokeWidth={2.2} />
               </label>
+              {nameProblem && (
+                <span id={nameErrorId} className={s.problem} role="alert">
+                  {nameProblem}
+                </span>
+              )}
               {/* What it is, and how far from its site's pin (a new site: the nearest pin). */}
               {form.site && spotKm != null ? (
                 <span>
@@ -324,16 +352,19 @@ export function WhereWhen({
             </span>
           </div>
           {/* The kind is a choice only for a plain new location near a site (a sublocation or a new site was asked for). */}
-          {form.site && !spotInfo.decided && (
-            <Segmented
-              label={`What this location is to ${form.site.name}`}
-              options={SPOT_KINDS}
-              value={spotInfo.asPart ? "part" : "near"}
-              onChange={(kind) =>
-                onSpotInfo?.({ ...spotInfo, asPart: kind === "part" })
-              }
-            />
-          )}
+          {form.site &&
+            !spotInfo.decided &&
+            !locationLocked &&
+            !drawingSublocationBoundary && (
+              <Segmented
+                label={`What this location is to ${form.site.name}`}
+                options={SPOT_KINDS}
+                value={spotInfo.asPart ? "part" : "near"}
+                onChange={(kind) =>
+                  onSpotInfo?.({ ...spotInfo, asPart: kind === "part" })
+                }
+              />
+            )}
           {/* Placed far from its site, or a new site right by a known one: said quietly, not blocking. */}
           {far && (
             <p
@@ -353,9 +384,18 @@ export function WhereWhen({
               it?
             </p>
           )}
-          {/* Back out plainly (the form goes back to the site as it was), or say it's at a site we know. One row. */}
+          {drawingSublocationBoundary && (
+            <p className={panel.quiet}>
+              Finish or cancel the boundary drawing to submit.
+            </p>
+          )}
+          {geometryProblem && (
+            <p className={s.problem} role="alert" data-problem="" tabIndex={-1}>
+              {geometryProblem}
+            </p>
+          )}
           <div className="spot-actions flex flex-wrap items-center justify-between gap-2">
-            {onRemoveSpot && (
+            {onRemoveSpot && !locationLocked && (
               <button
                 type="button"
                 className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[var(--radius-pill)] border border-[var(--border-card)] bg-[var(--cn-white)] py-0 pr-[14px] pl-2.5 font-sans text-[14px] leading-[normal] font-semibold text-[var(--text-strong)] hover:bg-[#f3f5ef] max-md:min-h-9 max-md:border-0 max-md:bg-transparent max-md:p-0 max-md:hover:bg-[#f3f5ef]"
@@ -366,18 +406,31 @@ export function WhereWhen({
                 Cancel
               </button>
             )}
-            {(newSite || far) && onChooseSite && (
+            {(newSite || far) &&
+              onChooseSite &&
+              !newSublocation &&
+              !locationLocked && (
+                <button
+                  type="button"
+                  className={panel.link}
+                  onClick={onChooseSite}
+                >
+                  Choose a known site
+                </button>
+              )}
+            {onAddSpot && !locationLocked && (
+              <button type="button" className={panel.link} onClick={onAddSpot}>
+                Move pin
+              </button>
+            )}
+            {newSublocation && boundaryAction && !locationLocked && (
               <button
                 type="button"
                 className={panel.link}
-                onClick={onChooseSite}
+                onClick={boundaryAction.onClick}
+                data-draws=""
               >
-                Choose a known site
-              </button>
-            )}
-            {onAddSpot && (
-              <button type="button" className={panel.link} onClick={onAddSpot}>
-                Move pin
+                {boundaryAction.label}
               </button>
             )}
           </div>

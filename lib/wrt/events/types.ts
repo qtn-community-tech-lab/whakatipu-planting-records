@@ -10,6 +10,10 @@
  * reporting. Until then events are NOT added to any historical total.
  */
 import type * as GeoJSON from "geojson";
+import type {
+  PlantingEventSublocation,
+  PlantingEventSubmitResult,
+} from "@/db/types";
 
 /** All four seasons. The historical SeasonName ("Autumn" | "Spring") is unchanged. */
 export const EVENT_SEASONS = ["Summer", "Autumn", "Winter", "Spring"] as const;
@@ -31,6 +35,8 @@ export interface PlantingEventInput {
   siteSlug: string;
   /** The part of that site (its WRT number, or its area's slug when it has none), or null for the site as a whole. */
   partId: string | null;
+  /** A named area to create at this site before saving the event. */
+  newSublocation?: PlantingEventSublocation | undefined;
   /** Planting date, ISO "YYYY-MM-DD" (a calendar day, no time zone). */
   plantedOn: string;
   contextSeason?: string | undefined;
@@ -46,6 +52,12 @@ export interface PlantingEventInput {
   species: EventSpecies[];
   notes: string | null;
 }
+
+export type SavePlantingEvent = (
+  input: PlantingEventInput,
+  savedPlantingEvent?: number,
+  savedSublocation?: string,
+) => Promise<PlantingEventSubmitResult>;
 
 /** A stored event. */
 export interface PlantingEvent extends PlantingEventInput {

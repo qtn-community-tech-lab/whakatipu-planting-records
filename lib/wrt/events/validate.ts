@@ -13,6 +13,7 @@
  * validateEventInput runs it and keys the errors by field path ("species.2.quantity").
  */
 import { z } from "zod";
+import { plantingEventSublocationSchema } from "@/db/types";
 import { INPUT_LIMITS } from "@/lib/forms/limits";
 import { SLUG } from "../text";
 import { polygonSchema } from "../areas/validate";
@@ -35,6 +36,7 @@ export const eventInputSchema = z.object({
     .min(1, "Choose a named area.")
     .max(INPUT_LIMITS.identifier)
     .nullable(),
+  newSublocation: plantingEventSublocationSchema.optional(),
   plantedOn: z
     .string()
     .refine(isIsoDate, { error: "Enter a valid planting date." }),
@@ -99,7 +101,13 @@ export function eventSchema(lookups: EventLookups, today: string) {
       }
       const site = lookups.places.find((p) => p.slug === v.siteSlug);
       if (!site) add(["siteSlug"], "That site is not in the site list.");
-      else if (v.partId === null) add(["partId"], "Choose a named area.");
+      else if (v.newSublocation) {
+        if (v.partId !== null)
+          add(
+            ["partId"],
+            "Choose either an existing area or a new sublocation.",
+          );
+      } else if (v.partId === null) add(["partId"], "Choose a named area.");
       else if (!site.parcels.some((p) => p.id === v.partId)) {
         add(["partId"], "That part does not belong to the chosen site.");
       }

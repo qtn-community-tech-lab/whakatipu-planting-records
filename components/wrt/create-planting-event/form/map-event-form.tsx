@@ -13,11 +13,15 @@ import {
 } from "react";
 import { Spinner } from "@/components/ui/spinner";
 import { enterStaysInField } from "@/components/wrt/shared/fields";
-import type { PlantingEventSubmitResult } from "@/db/types";
+import type { PlantingEventSublocation } from "@/db/types";
+import type { AreaBoundary } from "@/lib/wrt/areas/geometry";
 import type { EventFormOptions } from "@/lib/wrt/events/form-options";
 import type { SpeciesSuggestion } from "@/lib/wrt/events/site-suggestions";
 import { describeEvent } from "@/lib/wrt/events/summary";
-import type { PlantingEventInput } from "@/lib/wrt/events/types";
+import type {
+  PlantingEventInput,
+  SavePlantingEvent,
+} from "@/lib/wrt/events/types";
 import { partBesideSite, spotKind } from "@/lib/wrt/text";
 import { cn } from "@/lib/utils";
 import { NoteButton } from "./note-button";
@@ -55,6 +59,8 @@ export interface MapEventFormProps {
   /** A picture of where it is (the host's mini map): at the top, and on the receipt. */
   plantedArea?: ReactNode | undefined;
   boundaryAction?: { label: string; onClick: () => void } | undefined;
+  drawingSublocationBoundary?: boolean | undefined;
+  newSublocation?: PlantingEventSublocation | undefined;
   /** Back: out of the form, to what came before it (the site's overview). Entries are kept. */
   onBack?: (() => void) | undefined;
   /** The chosen site's most planted species, for the plant list. */
@@ -113,7 +119,7 @@ export interface MapEventFormProps {
   /** After a save, the receipt's way out beside Start another: e.g. back to the site's page. */
   onFinish?: { label: string; onClick: () => void } | undefined;
   /** Start another was pressed: the form starts over, and the host clears what it holds for the event (its areas). */
-  onReset?: (() => void) | undefined;
+  onReset?: ((value?: PlantingEventInput) => void) | undefined;
   /** The plant list opened from an area's Add plants was closed with Done: the host shows the map again (phones). */
   onPlantClose?: (() => void) | undefined;
   /** Tells the host what the form holds: anything entered (a species, a note), saved, saved without its plants
@@ -122,18 +128,14 @@ export interface MapEventFormProps {
   /** Kept mounted but out of sight, e.g. while the host shows the site first. */
   hidden?: boolean | undefined;
   /** Saves the checked event and its plants (a server action). Without it, Submit shows a "Not saved" receipt. */
-  onSave?:
-    | ((
-        input: PlantingEventInput,
-        savedPlantingEvent?: number,
-      ) => Promise<PlantingEventSubmitResult>)
-    | undefined;
+  onSave?: SavePlantingEvent | undefined;
 }
 
 /** `decided`: started as a sublocation or a new site, so the kind isn't asked again. */
 export interface SpotInfo {
   name: string;
   asPart: boolean;
+  boundary?: AreaBoundary | undefined;
   decided?: boolean | undefined;
 }
 export interface FormEntries {
@@ -160,9 +162,9 @@ export function MapEventForm(props: MapEventFormProps) {
       key={round}
       {...props}
       takePick={takePick}
-      onStartAnother={() => {
+      onStartAnother={(value) => {
         setRound((r) => r + 1);
-        props.onReset?.();
+        props.onReset?.(value);
       }}
     />
   );
@@ -170,7 +172,7 @@ export function MapEventForm(props: MapEventFormProps) {
 
 function Form(
   props: MapEventFormProps & {
-    onStartAnother: () => void;
+    onStartAnother: (value?: PlantingEventInput) => void;
     takePick: (p: MapEventFormProps["picked"]) => boolean;
   },
 ) {
@@ -199,6 +201,7 @@ function Form(
     initialPart: props.initialPart,
     initialSeason: props.initialSeason,
     newSite: !!spot,
+    newSublocation: props.newSublocation,
     save: props.onSave,
   });
   // Phones: the footer gets out of the way while the page scrolls down the plant list.
@@ -220,6 +223,8 @@ function Form(
   // The summary's site: a new site's name, as the site list doesn't have it.
   const describe = (input: Parameters<typeof describeEvent>[0]) => {
     const out = describeEvent(input, options);
+    if (input.newSublocation)
+      return { ...out, part: input.newSublocation.name };
     return input.siteSlug === NEW_SITE
       ? { ...out, site: spotName ? `${spotName} (new site)` : "New site" }
       : out;
@@ -278,6 +283,7 @@ function Form(
           spotName || (spotInfo.asPart ? "New sublocation" : "New location"),
           what,
           input.species,
+          input.newSublocation?.boundary?.coordinates[0].slice(0, -1),
         ),
       ];
     }
@@ -337,10 +343,17 @@ function Form(
     onEntries?.({
       entered,
       saved: form.saved,
-      partly: form.partlySaved,
+      partly: form.partlySaved || (!!form.savedSublocation && !form.saved),
       saving: form.saving,
     });
-  }, [entered, form.saved, form.partlySaved, form.saving, onEntries]);
+  }, [
+    entered,
+    form.saved,
+    form.partlySaved,
+    form.savedSublocation,
+    form.saving,
+    onEntries,
+  ]);
   // Always, even with no site: the host shows the site in the header and title, so it must never keep an old one.
   useEffect(() => {
     onSiteChange?.(form.siteSlug, form.partId);
@@ -383,7 +396,7 @@ function Form(
   }, [plantIn, form]);
 
   const { onSavedAtSpot } = props;
-  const savedAtSpot = form.saved && !!spot;
+  const savedAtSpot = form.saved && !!spot && !form.savedSublocation;
   useEffect(() => {
     if (savedAtSpot) onSavedAtSpot?.();
   }, [savedAtSpot, onSavedAtSpot]);
@@ -400,8 +413,8 @@ function Form(
     setAtSubmit({
       // A new location at a known site: its plants are saved at that site, the location itself not yet.
       unstored:
-        spot && form.site
-          ? `The ${spotInfo.asPart ? "new sublocation" : "new location"} isn’t stored yet: its plants are saved at ${place}.`
+        spot && form.site && !form.savedSublocation
+          ? `The new location isn’t stored yet: its plants are saved at ${place}.`
           : keptHere && form.site
             ? `The new location isn’t stored yet: its plants are saved at ${form.site.name}.`
             : undefined,
@@ -436,7 +449,7 @@ function Form(
         unstored={form.saved ? atSubmit?.unstored : undefined}
         areasDrawn={!!atSubmit?.areas}
         onBack={form.closePreview}
-        onStartAnother={onStartAnother}
+        onStartAnother={() => onStartAnother(form.preview!)}
         onFinish={
           props.onFinish && {
             ...props.onFinish,
@@ -516,7 +529,12 @@ function Form(
           spotInfo={spotInfo}
           areas={areas}
           onLocationOnly={
-            entered || areas.length ? undefined : () => setLocationOnly(true)
+            entered ||
+            areas.length ||
+            props.newSublocation?.boundary ||
+            props.drawingSublocationBoundary
+              ? undefined
+              : () => setLocationOnly(true)
           }
         />
         <WhatPlanted
@@ -562,7 +580,7 @@ function Form(
         <button
           type="submit"
           className={panel.next}
-          disabled={form.saving}
+          disabled={form.saving || props.drawingSublocationBoundary}
           aria-busy={form.saving}
         >
           {form.saving ? (
