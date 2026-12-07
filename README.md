@@ -20,12 +20,12 @@ Copy the local Supabase keys printed at startup into `.env.local`. To see them a
 npx --yes supabase@2.121.0 status
 ```
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Local API: `http://127.0.0.1:54321` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local publishable or anon key |
-| `NEXT_PUBLIC_APP_URL` | App origin: `http://127.0.0.1:3000` |
-| `SUPABASE_SECRET_KEY` | Server-only secret or service-role key for login checks and seeding |
+| Variable                               | Purpose                                                             |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Local API: `http://127.0.0.1:54321`                                 |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Local publishable or anon key                                       |
+| `NEXT_PUBLIC_APP_URL`                  | App origin: `http://127.0.0.1:3000`                                 |
+| `SUPABASE_SECRET_KEY`                  | Server-only secret or service-role key for login checks and seeding |
 
 Keep credentials in the ignored `.env.local`; it overrides `.env`. Restart Next.js after changing variables.
 
@@ -39,11 +39,11 @@ npm run dev
 
 `import-historical-seed-data` is the single seed command for a fresh, migrated database. It reads maintained JSON seeds, with review questions defined in code. It needs no CSVs or original workbook. Existing rows are preserved on retries. See [seed behaviour](supabase/README.md#historical-seed-import) and [data sources](data/README.md).
 
-| Local service | URL |
-| --- | --- |
-| App | http://127.0.0.1:3000 |
+| Local service                | URL                    |
+| ---------------------------- | ---------------------- |
+| App                          | http://127.0.0.1:3000  |
 | Supabase Studio / SQL Editor | http://127.0.0.1:54323 |
-| Sign-in email inbox | http://127.0.0.1:54324 |
+| Sign-in email inbox          | http://127.0.0.1:54324 |
 
 Use `127.0.0.1` consistently for app URLs; `localhost` has separate browser cookies. Sign in at `/login` with an active seeded account, open its link in the local inbox, then manage approved users at `/users`. Public history needs no login. Photos and map tiles require internet access.
 
@@ -51,15 +51,15 @@ AI Chat additionally uses server-side `AI_GATEWAY_API_KEY`; `WRT_CHAT_MODEL` opt
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run supabase:start` | Start local Supabase and apply pending migrations |
-| `npm run supabase:stop` | Stop Supabase, retaining data |
-| `npm run db:migrate` | Apply pending local migrations |
-| `npm run typecheck` | Generate route types and check TypeScript |
-| `npm run lint` | Run ESLint |
-| `npm test` | Run tests; configured live database tests need seeded Supabase |
-| `npm run build` / `npm start` | Build / serve the production app |
+| Command                       | Purpose                                                        |
+| ----------------------------- | -------------------------------------------------------------- |
+| `npm run supabase:start`      | Start local Supabase and apply pending migrations              |
+| `npm run supabase:stop`       | Stop Supabase, retaining data                                  |
+| `npm run db:migrate`          | Apply pending local migrations                                 |
+| `npm run typecheck`           | Generate route types and check TypeScript                      |
+| `npm run lint`                | Run ESLint                                                     |
+| `npm test`                    | Run tests; configured live database tests need seeded Supabase |
+| `npm run build` / `npm start` | Build / serve the production app                               |
 
 Restart Supabase after changing `supabase/config.toml` so Auth settings reload. For generated database types, use the [local generation command](db/README.md#generate-types-after-a-migration).
 
@@ -83,13 +83,13 @@ Use the Next.js preset with `npm run build`. Set all four environment variables 
 
 ## Documentation
 
-| Guide | Contents |
-| --- | --- |
-| [Seed data](data/README.md) | Inputs, relationships and IDs |
-| [Supabase](supabase/README.md) | Migrations, seeding, Auth and deployment |
-| [Database code](db/README.md) | Query conventions and generated types |
-| [Canopy](styles/canopy/README.md) | Design tokens and UI conventions |
-| [Agent instructions](AGENTS.md) | Development and review requirements |
-| [Test fixtures](tests/fixtures/README.md) | Synthetic application test data |
+| Guide                                     | Contents                                 |
+| ----------------------------------------- | ---------------------------------------- |
+| [Seed data](data/README.md)               | Inputs, relationships and IDs            |
+| [Supabase](supabase/README.md)            | Migrations, seeding, Auth and deployment |
+| [Database code](db/README.md)             | Query conventions and generated types    |
+| [Canopy](styles/canopy/README.md)         | Design tokens and UI conventions         |
+| [Agent instructions](AGENTS.md)           | Development and review requirements      |
+| [Test fixtures](tests/fixtures/README.md) | Synthetic application test data          |
 
 Optional client source material belongs in the ignored `docs/` directory. It is not required to seed or run the app.

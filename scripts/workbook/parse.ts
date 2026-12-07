@@ -3,7 +3,9 @@
  * newlines inside quotes. No dependency, because the inputs are small (< 1 MB)
  * and fully known.
  */
-export interface CsvTable<Row extends Record<string, string | undefined> = Record<string, string>> {
+export interface CsvTable<
+  Row extends Record<string, string | undefined> = Record<string, string>,
+> {
   header: string[];
   /** Each row keyed by header name. */
   rows: Row[];
@@ -56,7 +58,10 @@ export function parseCsv(text: string): CsvTable {
       field += c;
     }
   }
-  if (inQuotes) throw new Error(`Unterminated quoted field starting near line ${recordStart}`);
+  if (inQuotes)
+    throw new Error(
+      `Unterminated quoted field starting near line ${recordStart}`,
+    );
   if (field !== "" || record.length > 0) {
     record.push(field);
     records.push(record);

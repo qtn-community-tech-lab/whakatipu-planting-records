@@ -14,7 +14,11 @@ function subscribe(onChange: () => void) {
 
 /** Says when the app is offline, then briefly that it's back online. */
 export function ConnectionStatus() {
-  const online = useSyncExternalStore(subscribe, () => navigator.onLine, () => true);
+  const online = useSyncExternalStore(
+    subscribe,
+    () => navigator.onLine,
+    () => true,
+  );
   const [backOnline, setBackOnline] = useState(false);
 
   useEffect(() => {
@@ -41,11 +45,14 @@ export function ConnectionStatus() {
     <div className="wrt-connection" role="status" aria-live="polite">
       {!online && (
         <p className="wrt-connection__bar wrt-connection__bar--offline">
-          You&apos;re offline. New pages won&apos;t load and changes can&apos;t be saved until you&apos;re back online.
+          You&apos;re offline. New pages won&apos;t load and changes can&apos;t
+          be saved until you&apos;re back online.
         </p>
       )}
       {online && backOnline && (
-        <p className="wrt-connection__bar wrt-connection__bar--online">You&apos;re back online.</p>
+        <p className="wrt-connection__bar wrt-connection__bar--online">
+          You&apos;re back online.
+        </p>
       )}
     </div>
   );

@@ -10,6 +10,11 @@ export interface SpeciesPhoto {
 
 /** Rank recorded quantities; ties use botanical names. */
 export function topPlantedSpecies(rows: readonly SpeciesSummary[]) {
-  return rows.filter((row) => row.split.records > 0).sort((a, b) => b.split.total - a.split.total ||
-    a.item.scientificName.localeCompare(b.item.scientificName));
+  return rows
+    .filter((row) => row.split.records > 0)
+    .sort(
+      (a, b) =>
+        b.split.total - a.split.total ||
+        a.item.scientificName.localeCompare(b.item.scientificName),
+    );
 }

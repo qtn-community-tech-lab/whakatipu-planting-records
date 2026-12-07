@@ -29,7 +29,12 @@ export function ClassBreakdown({ rows }: { rows: Ranked<SiteClass>[] }) {
   const total = rows.reduce((a, r) => a + r.split.total, 0);
   const items: RankedItem[] = rows.map((r) => ({
     key: r.item,
-    label: <Label title={SITE_CLASS_LABELS[r.item]} note={`${CLASS_NOTE[r.item]} · ${formatShare(r.split.total, total)}`} />,
+    label: (
+      <Label
+        title={SITE_CLASS_LABELS[r.item]}
+        note={`${CLASS_NOTE[r.item]} · ${formatShare(r.split.total, total)}`}
+      />
+    ),
     split: r.split,
   }));
   return <RankedBars items={items} aligned />;

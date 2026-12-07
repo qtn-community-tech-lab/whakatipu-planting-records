@@ -18,6 +18,17 @@ const badgeVariants = cva("cn-badge", {
   defaultVariants: { tone: "ok", size: "md" },
 });
 
-export function Badge({ className, tone, size, ...props }: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
-  return <span data-slot="badge" className={cn(badgeVariants({ tone, size }), className)} {...props} />;
+export function Badge({
+  className,
+  tone,
+  size,
+  ...props
+}: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
+  return (
+    <span
+      data-slot="badge"
+      className={cn(badgeVariants({ tone, size }), className)}
+      {...props}
+    />
+  );
 }

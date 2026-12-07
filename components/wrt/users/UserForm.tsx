@@ -71,14 +71,19 @@ export function UserForm({
       } else if (result.error) {
         form.setError("root", { message: result.error });
       } else if (result.href) {
-        toast.add({ type: "success", title: "User saved", data: { destination: result.href } });
+        toast.add({
+          type: "success",
+          title: "User saved",
+          data: { destination: result.href },
+        });
         router.push(result.href);
       }
       setConfirmation(null);
     } catch (error) {
       unstable_rethrow(error);
       setConfirmation(null);
-      const message = "The user could not be saved. Your changes are still here. Please try again.";
+      const message =
+        "The user could not be saved. Your changes are still here. Please try again.";
       notifySaveError(message);
       form.setError("root", { message });
     }
@@ -232,17 +237,24 @@ export function UserStatusAction({
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [result, action, pending] = useActionState(async (previous: UserSubmitResult, data: FormData) => {
-    const result = await onAction(previous, data);
-    if (result.href) {
-      setOpen(false);
-      toast.add({ type: "success", title: reactivate ? "User reactivated" : "User deactivated", data: { destination: result.href } });
-      router.push(result.href);
-    } else {
-      notifySaveError(result);
-    }
-    return result;
-  }, {});
+  const [result, action, pending] = useActionState(
+    async (previous: UserSubmitResult, data: FormData) => {
+      const result = await onAction(previous, data);
+      if (result.href) {
+        setOpen(false);
+        toast.add({
+          type: "success",
+          title: reactivate ? "User reactivated" : "User deactivated",
+          data: { destination: result.href },
+        });
+        router.push(result.href);
+      } else {
+        notifySaveError(result);
+      }
+      return result;
+    },
+    {},
+  );
   if (reactivate) {
     return (
       <AlertDialog

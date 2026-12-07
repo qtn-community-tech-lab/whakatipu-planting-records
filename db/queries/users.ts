@@ -3,7 +3,9 @@ import { currentUserId } from "./auth";
 import type { UserInput } from "@/db/types";
 
 export async function listUsers() {
-  const { data } = await (await db())
+  const { data } = await (
+    await db()
+  )
     .from("users")
     .select("id, name, email, deactivated_at")
     .order("name")
@@ -16,7 +18,13 @@ export async function createUser(values: UserInput) {
   const timestamp = new Date().toISOString();
   return (await db())
     .from("users")
-    .insert({ ...values, created_at: timestamp, created_by: userId, updated_at: timestamp, updated_by: userId })
+    .insert({
+      ...values,
+      created_at: timestamp,
+      created_by: userId,
+      updated_at: timestamp,
+      updated_by: userId,
+    })
     .select("id")
     .single();
 }
@@ -37,7 +45,12 @@ export async function deactivateUser(id: string) {
   const timestamp = new Date().toISOString();
   return (await db())
     .from("users")
-    .update({ deactivated_at: timestamp, deactivated_by: userId, updated_at: timestamp, updated_by: userId })
+    .update({
+      deactivated_at: timestamp,
+      deactivated_by: userId,
+      updated_at: timestamp,
+      updated_by: userId,
+    })
     .eq("id", id)
     .select("id")
     .single();
@@ -48,7 +61,12 @@ export async function reactivateUser(id: string) {
   const timestamp = new Date().toISOString();
   return (await db())
     .from("users")
-    .update({ deactivated_at: null, deactivated_by: null, updated_at: timestamp, updated_by: userId })
+    .update({
+      deactivated_at: null,
+      deactivated_by: null,
+      updated_at: timestamp,
+      updated_by: userId,
+    })
     .eq("id", id)
     .select("id")
     .single();

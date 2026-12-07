@@ -1,6 +1,10 @@
 /** The interface the query layer uses to read planting history from Supabase. */
 import type {
-  PlantingRecord, Place, ReconciliationRow, Season, Species,
+  PlantingRecord,
+  Place,
+  ReconciliationRow,
+  Season,
+  Species,
 } from "./types";
 
 export interface SourceInfo {

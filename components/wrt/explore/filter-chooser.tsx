@@ -27,7 +27,13 @@ const renderItem = (o: FilterOption) => (
 );
 
 export function FilterChooser({
-  name, label, options, value, placeholder, clearLabel, noun,
+  name,
+  label,
+  options,
+  value,
+  placeholder,
+  clearLabel,
+  noun,
 }: {
   /** The form field name, e.g. "place" or "species". */
   name: string;
@@ -60,9 +66,17 @@ export function FilterChooser({
   return (
     <div className="min-w-0">
       <ComboboxInput
-        label={label} items={options} value={current} onChange={choose}
-        getValue={getValue} getLabel={getLabel} rank={rankMatches} renderItem={renderItem}
-        placeholder={placeholder} clearLabel={clearLabel} empty={(q) => `No ${noun} matches “${q}”.`}
+        label={label}
+        items={options}
+        value={current}
+        onChange={choose}
+        getValue={getValue}
+        getLabel={getLabel}
+        rank={rankMatches}
+        renderItem={renderItem}
+        placeholder={placeholder}
+        clearLabel={clearLabel}
+        empty={(q) => `No ${noun} matches “${q}”.`}
       />
       <input ref={field} type="hidden" name={name} value={current} />
     </div>

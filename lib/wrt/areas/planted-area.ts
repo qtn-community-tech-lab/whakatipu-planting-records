@@ -6,7 +6,10 @@
 /** [longitude, latitude] */
 export type LngLat = [number, number];
 /** A point on screen, in px. */
-export interface Px { x: number; y: number }
+export interface Px {
+  x: number;
+  y: number;
+}
 
 const EARTH_RADIUS_M = 6378137;
 const rad = (deg: number) => (deg * Math.PI) / 180;
@@ -17,7 +20,9 @@ export function hectares(ring: readonly (readonly [number, number])[]): number {
   if (n < 3) return 0;
   let total = 0;
   for (let i = 0; i < n; i++) {
-    const before = ring[i]!, here = ring[(i + 1) % n]!, after = ring[(i + 2) % n]!;
+    const before = ring[i]!,
+      here = ring[(i + 1) % n]!,
+      after = ring[(i + 2) % n]!;
     total += (rad(after[0]) - rad(before[0])) * Math.sin(rad(here[1]));
   }
   return Math.abs((total * EARTH_RADIUS_M * EARTH_RADIUS_M) / 2) / 10_000;
@@ -34,8 +39,13 @@ export function formatHectares(ha: number): string {
 export function insideRing(p: Px, ring: readonly Px[]): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i]!, b = ring[j]!;
-    if ((a.y > p.y) !== (b.y > p.y) && p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    const a = ring[i]!,
+      b = ring[j]!;
+    if (
+      a.y > p.y !== b.y > p.y &&
+      p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+    )
+      inside = !inside;
   }
   return inside;
 }
@@ -44,18 +54,33 @@ const dist = (a: Px, b: Px) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** How far `p` is from the segment a–b. */
 function segmentDistance(p: Px, a: Px, b: Px): number {
-  const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+  const dx = b.x - a.x,
+    dy = b.y - a.y,
+    len = dx * dx + dy * dy;
   if (!len) return dist(p, a);
-  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len));
+  const t = Math.max(
+    0,
+    Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len),
+  );
   return dist(p, { x: a.x + t * dx, y: a.y + t * dy });
 }
 
 /** Ramer–Douglas–Peucker: the indexes of the points to keep, ends included. */
-function keep(points: readonly Px[], from: number, to: number, tolerance: number, out: Set<number>) {
-  let far = 0, at = -1;
+function keep(
+  points: readonly Px[],
+  from: number,
+  to: number,
+  tolerance: number,
+  out: Set<number>,
+) {
+  let far = 0,
+    at = -1;
   for (let i = from + 1; i < to; i++) {
     const d = segmentDistance(points[i]!, points[from]!, points[to]!);
-    if (d > far) { far = d; at = i; }
+    if (d > far) {
+      far = d;
+      at = i;
+    }
   }
   out.add(from).add(to);
   if (far > tolerance && at > 0) {
@@ -72,8 +97,15 @@ function keep(points: readonly Px[], from: number, to: number, tolerance: number
 export function simplifyTrace(points: readonly Px[], tolerance = 10): number[] {
   const start = points[0];
   if (!start || points.length < 3) return points.map((_, i) => i);
-  let far = 0, split = 0;
-  points.forEach((p, i) => { const d = dist(p, start); if (d > far) { far = d; split = i; } });
+  let far = 0,
+    split = 0;
+  points.forEach((p, i) => {
+    const d = dist(p, start);
+    if (d > far) {
+      far = d;
+      split = i;
+    }
+  });
   // Close the loop by repeating the start, simplify both halves, then drop the repeat.
   const loop = [...points, start];
   const kept = new Set<number>();

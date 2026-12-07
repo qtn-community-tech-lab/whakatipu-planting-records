@@ -8,7 +8,15 @@ import type { Route } from "next";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useHistoryEntries } from "./use-history-entries";
 
-export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromSeason, formBack, closeSeason }: {
+export function useLeaveGuard({
+  guarded,
+  saving,
+  exitHref,
+  seasonOpen,
+  formFromSeason,
+  formBack,
+  closeSeason,
+}: {
   /** Unsaved work now: a new event's entries, or a drawing with something drawn. */
   guarded: boolean;
   /** A new event saving: the browser's back waits. */
@@ -23,7 +31,10 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
   closeSeason: () => void;
 }) {
   // Leaving unsaved work asks first: where it goes (for the dialog), and how.
-  const [leaving, setLeaving] = useState<{ to: string; run: () => void } | null>(null);
+  const [leaving, setLeaving] = useState<{
+    to: string;
+    run: () => void;
+  } | null>(null);
   // A past planting being edited with changes not saved yet: anything that would close its season asks first.
   // Saving, the browser's back waits (the save's own dialog is up).
   const editDirty = useRef(false);
@@ -31,8 +42,15 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
   const [editing, setEditing] = useState(false);
   // A save of the edit was tried and it's still open: part of it may be saved (Discard says so).
   const [editTried, setEditTried] = useState(false);
-  const onEditDirty = useCallback((dirty: boolean) => { editDirty.current = dirty; setEditing(dirty); if (!dirty) setEditTried(false); }, []);
-  const onEditSaving = useCallback((saving: boolean) => { editSaving.current = saving; if (saving) setEditTried(true); }, []);
+  const onEditDirty = useCallback((dirty: boolean) => {
+    editDirty.current = dirty;
+    setEditing(dirty);
+    if (!dirty) setEditTried(false);
+  }, []);
+  const onEditSaving = useCallback((saving: boolean) => {
+    editSaving.current = saving;
+    if (saving) setEditTried(true);
+  }, []);
   const [discard, setDiscard] = useState<{ run: () => void } | null>(null);
   // Discard remounts the season, so the editor that had the changes goes too.
   const [seasonKey, setSeasonKey] = useState(0);
@@ -53,19 +71,34 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
   const exiting = useRef(false);
   // The tab had no page before this one: leaving goes to the sites list instead of back past it.
   const firstEntry = useRef(false);
-  useEffect(() => { firstEntry.current = window.history.length <= 1; }, []);
+  useEffect(() => {
+    firstEntry.current = window.history.length <= 1;
+  }, []);
   // Leaving with the browser's back: if it doesn't get off the page (nothing before it after all), the sites list.
   // Not once the page has gone (pagehide: off to another document, or into the back-forward cache).
   const leaveTimer = useRef<number | undefined>(undefined);
   useEffect(() => {
     const clear = () => window.clearTimeout(leaveTimer.current);
     window.addEventListener("pagehide", clear);
-    return () => { clear(); window.removeEventListener("pagehide", clear); };
+    return () => {
+      clear();
+      window.removeEventListener("pagehide", clear);
+    };
   }, []);
   // A new callback each render, so it always sees the page as it is now.
-  const { push: pushEntry, drop: dropEntry, has: hasEntry, home: toPageEntry, depth, popped } = useHistoryEntries((kind, again) => {
+  const {
+    push: pushEntry,
+    drop: dropEntry,
+    has: hasEntry,
+    home: toPageEntry,
+    depth,
+    popped,
+  } = useHistoryEntries((kind, again) => {
     // A new event saving: not now (the entry goes back).
-    if (saving) { again.push(kind); return true; }
+    if (saving) {
+      again.push(kind);
+      return true;
+    }
     if (kind === "season") {
       // The form opened from a season ("Add new planting event"): back is the form's Back, to the season.
       if (formFromSeason) {
@@ -90,7 +123,11 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
         again.leave();
         const here = window.location.pathname;
         leaveTimer.current = window.setTimeout(() => {
-          if (document.visibilityState === "visible" && window.location.pathname === here) window.location.replace(exitHref);
+          if (
+            document.visibilityState === "visible" &&
+            window.location.pathname === here
+          )
+            window.location.replace(exitHref);
         }, 600);
       },
     });
@@ -109,7 +146,9 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
   // Closing or reloading the tab with unsaved work: the browser asks. Not once leaving was agreed to.
   useEffect(() => {
     if (!guarded && !editing) return;
-    const ask = (e: BeforeUnloadEvent) => { if (!exiting.current) e.preventDefault(); };
+    const ask = (e: BeforeUnloadEvent) => {
+      if (!exiting.current) e.preventDefault();
+    };
     window.addEventListener("beforeunload", ask);
     return () => window.removeEventListener("beforeunload", ask);
   }, [guarded, editing]);
@@ -120,11 +159,28 @@ export function useLeaveGuard({ guarded, saving, exitHref, seasonOpen, formFromS
   }
   // Off the map (Back from every site): asks first like the rest.
   // Back to the page's own entry first (past ours), then replace it: back from the sites list then goes to the page before this one.
-  const navigate = <T extends string>(to: string, href: Route<T>) => unlessUnsaved(to, () => { exiting.current = true; toPageEntry(() => window.location.replace(href)); });
+  const navigate = <T extends string>(to: string, href: Route<T>) =>
+    unlessUnsaved(to, () => {
+      exiting.current = true;
+      toPageEntry(() => window.location.replace(href));
+    });
   const exit = () => navigate("the originating page", exitHref);
 
   return {
-    leaving, setLeaving, discard, setDiscard, discardEdit, editTried, seasonKey, onEditDirty, onEditSaving,
-    unlessEditing, unlessUnsaved, exit, navigate, depth, popped,
+    leaving,
+    setLeaving,
+    discard,
+    setDiscard,
+    discardEdit,
+    editTried,
+    seasonKey,
+    onEditDirty,
+    onEditSaving,
+    unlessEditing,
+    unlessUnsaved,
+    exit,
+    navigate,
+    depth,
+    popped,
   };
 }

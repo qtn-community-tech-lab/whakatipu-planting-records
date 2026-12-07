@@ -19,18 +19,31 @@ export function useKeyboardFit(el: HTMLElement | null) {
     // The tallest the visible page has been at this width. Android shrinks the window itself for
     // the keyboard, so the window's height is no guide; the browser's own bars move it far less
     // than a keyboard does.
-    let width = 0, tallest = 0, up = false, timer = 0;
+    let width = 0,
+      tallest = 0,
+      up = false,
+      timer = 0;
     const field = () => {
       const a = document.activeElement;
-      return a instanceof HTMLElement && el.contains(a) && a.matches("input, textarea") ? a : null;
+      return a instanceof HTMLElement &&
+        el.contains(a) &&
+        a.matches("input, textarea")
+        ? a
+        : null;
     };
     const centre = (wait: number) => {
       clearTimeout(timer);
-      timer = window.setTimeout(() => { const f = field(); if (f) centreInList(f); }, wait);
+      timer = window.setTimeout(() => {
+        const f = field();
+        if (f) centreInList(f);
+      }, wait);
     };
     const fit = () => {
       if (vv.scale > 1.01) return; // pinch-zoomed, the visible page is small too: leave that alone
-      if (vv.width !== width) { width = vv.width; tallest = 0; }
+      if (vv.width !== width) {
+        width = vv.width;
+        tallest = 0;
+      }
       tallest = Math.max(tallest, vv.height, window.innerHeight); // iOS keeps the window's height under the keyboard
       // It comes up only with a field focused (nothing else that shrinks the page is a keyboard),
       // and goes when the page grows back, not when the field loses focus: a tap on a button
@@ -50,7 +63,10 @@ export function useKeyboardFit(el: HTMLElement | null) {
       delete root.dataset.keyboard;
     };
     // Moving between fields with the keyboard already up.
-    const onFocus = () => { if (up) centre(0); else fit(); };
+    const onFocus = () => {
+      if (up) centre(0);
+      else fit();
+    };
     vv.addEventListener("resize", fit);
     vv.addEventListener("scroll", fit);
     el.addEventListener("focusin", onFocus);
@@ -69,13 +85,19 @@ export function useKeyboardFit(el: HTMLElement | null) {
     pinned to its top; the page itself never scrolls. */
 function centreInList(field: HTMLElement) {
   let box = field.parentElement;
-  while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  while (box && !/(auto|scroll)/.test(getComputedStyle(box).overflowY))
+    box = box.parentElement;
   if (!box) return;
-  const f = field.getBoundingClientRect(), b = box.getBoundingClientRect();
+  const f = field.getBoundingClientRect(),
+    b = box.getBoundingClientRect();
   let top = b.top;
   for (const pinned of box.querySelectorAll<HTMLElement>("[data-pinned]")) {
-    if (!pinned.contains(field)) top = Math.max(top, pinned.getBoundingClientRect().bottom);
+    if (!pinned.contains(field))
+      top = Math.max(top, pinned.getBoundingClientRect().bottom);
   }
   if (top >= b.bottom) return;
-  box.scrollBy({ top: f.top + f.height / 2 - (top + b.bottom) / 2, behavior: "smooth" });
+  box.scrollBy({
+    top: f.top + f.height / 2 - (top + b.bottom) / 2,
+    behavior: "smooth",
+  });
 }

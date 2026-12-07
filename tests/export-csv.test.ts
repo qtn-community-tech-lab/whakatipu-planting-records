@@ -32,6 +32,8 @@ describe("export CSV text", () => {
 describe("exportName", () => {
   it("uses the New Zealand date and hyphens", () => {
     // 11:30 UTC on 15 Nov is already 16 Nov in New Zealand.
-    expect(exportName("planting_lines", new Date("2026-11-15T11:30:00Z"))).toBe("wrt-planting-lines-2026-11-16");
+    expect(exportName("planting_lines", new Date("2026-11-15T11:30:00Z"))).toBe(
+      "wrt-planting-lines-2026-11-16",
+    );
   });
 });

@@ -25,22 +25,49 @@ export const NOTES_MAX = INPUT_LIMITS.longText;
 const MAX_QUANTITY = 100_000;
 
 export const eventInputSchema = z.object({
-  contextSeason: z.string().regex(/^(autumn|spring)-\d{4}$/).optional(),
+  contextSeason: z
+    .string()
+    .regex(/^(autumn|spring)-\d{4}$/)
+    .optional(),
   siteSlug: z.string().regex(SLUG, { error: "Choose a site." }),
-  partId: z.string().min(1, "Choose a named area.").max(INPUT_LIMITS.identifier).nullable(),
-  plantedOn: z.string().refine(isIsoDate, { error: "Enter a valid planting date." }),
+  partId: z
+    .string()
+    .min(1, "Choose a named area.")
+    .max(INPUT_LIMITS.identifier)
+    .nullable(),
+  plantedOn: z
+    .string()
+    .refine(isIsoDate, { error: "Enter a valid planting date." }),
   season: z.enum(EVENT_SEASONS, { error: "Choose a season." }),
-  seasonYear: z.number({ error: "Enter the season's year." }).int().min(2015, { error: "The year must be 2015 or later." }).max(2100),
+  seasonYear: z
+    .number({ error: "Enter the season's year." })
+    .int()
+    .min(2015, { error: "The year must be 2015 or later." })
+    .max(2100),
   polygon: polygonSchema.nullable(),
-  species: z.array(z.object({
-    speciesId: z.string().min(1, { error: "Choose a species." }).max(INPUT_LIMITS.identifier),
-    quantity: z.number({ error: "Enter how many were planted." })
-      .int({ error: "Use a whole number." })
-      .positive({ error: "Must be at least 1." })
-      .max(MAX_QUANTITY, { error: `At most ${MAX_QUANTITY.toLocaleString("en-NZ")} per species.` }),
-    area: z.number().int().nonnegative().optional(),
-  })).min(1, { error: "Add at least one species." }).max(200),
-  notes: z.string().max(NOTES_MAX, { error: `Keep notes under ${NOTES_MAX} characters.` }).nullable(),
+  species: z
+    .array(
+      z.object({
+        speciesId: z
+          .string()
+          .min(1, { error: "Choose a species." })
+          .max(INPUT_LIMITS.identifier),
+        quantity: z
+          .number({ error: "Enter how many were planted." })
+          .int({ error: "Use a whole number." })
+          .positive({ error: "Must be at least 1." })
+          .max(MAX_QUANTITY, {
+            error: `At most ${MAX_QUANTITY.toLocaleString("en-NZ")} per species.`,
+          }),
+        area: z.number().int().nonnegative().optional(),
+      }),
+    )
+    .min(1, { error: "Add at least one species." })
+    .max(200),
+  notes: z
+    .string()
+    .max(NOTES_MAX, { error: `Keep notes under ${NOTES_MAX} characters.` })
+    .nullable(),
 });
 
 /** The minimum the reference checks need: works with the server's Lookups or a client-side copy. */
@@ -53,49 +80,73 @@ export interface EventLookups {
 export type FieldErrors = Record<string, string>;
 
 export type ValidationResult =
-  | { ok: true; value: PlantingEventInput }
-  | { ok: false; errors: FieldErrors };
+  { ok: true; value: PlantingEventInput } | { ok: false; errors: FieldErrors };
 
 /** eventInputSchema plus the reference checks, giving the event as stored (trimmed notes, no altitude). */
 export function eventSchema(lookups: EventLookups, today: string) {
   const known = new Set(lookups.species.map((s) => s.id));
-  return eventInputSchema.superRefine((v, ctx) => {
-    const add = (path: (string | number)[], message: string) => ctx.addIssue({ code: "custom", path, message });
-    // ISO dates compare correctly as strings.
-    if (v.plantedOn > today) add(["plantedOn"], "The planting date can't be in the future.");
+  return eventInputSchema
+    .superRefine((v, ctx) => {
+      const add = (path: (string | number)[], message: string) =>
+        ctx.addIssue({ code: "custom", path, message });
+      // ISO dates compare correctly as strings.
+      if (v.plantedOn > today)
+        add(["plantedOn"], "The planting date can't be in the future.");
 
-    if (v.contextSeason) { const problem = plantedOnProblem(v.plantedOn, v.contextSeason, today); if (problem) add(["plantedOn"], problem); }
-    const site = lookups.places.find((p) => p.slug === v.siteSlug);
-    if (!site) add(["siteSlug"], "That site is not in the site list.");
-    else if (v.partId === null) add(["partId"], "Choose a named area.");
-    else if (!site.parcels.some((p) => p.id === v.partId)) {
-      add(["partId"], "That part does not belong to the chosen site.");
-    }
+      if (v.contextSeason) {
+        const problem = plantedOnProblem(v.plantedOn, v.contextSeason, today);
+        if (problem) add(["plantedOn"], problem);
+      }
+      const site = lookups.places.find((p) => p.slug === v.siteSlug);
+      if (!site) add(["siteSlug"], "That site is not in the site list.");
+      else if (v.partId === null) add(["partId"], "Choose a named area.");
+      else if (!site.parcels.some((p) => p.id === v.partId)) {
+        add(["partId"], "That part does not belong to the chosen site.");
+      }
 
-    const seen = new Set<string>();
-    // A species once per event, or once per drawn area when it has areas.
-    v.species.forEach((line, i) => {
-      const key = `${line.area ?? ""}:${line.speciesId}`;
-      if (!known.has(line.speciesId)) add(["species", i, "speciesId"], "That species is not in the register.");
-      else if (seen.has(key)) add(["species", i, "speciesId"], "This species is already listed; add the quantities together.");
-      seen.add(key);
-    });
-  }).transform((v): PlantingEventInput => ({
-    ...v,
-    // Drop any altitude so stored shapes are always [lon, lat].
-    polygon: v.polygon && { type: "Polygon", coordinates: v.polygon.coordinates.map((ring) => ring.map((p) => [p[0], p[1]])) },
-    notes: v.notes?.trim() || null,
-  }));
+      const seen = new Set<string>();
+      // A species once per event, or once per drawn area when it has areas.
+      v.species.forEach((line, i) => {
+        const key = `${line.area ?? ""}:${line.speciesId}`;
+        if (!known.has(line.speciesId))
+          add(
+            ["species", i, "speciesId"],
+            "That species is not in the register.",
+          );
+        else if (seen.has(key))
+          add(
+            ["species", i, "speciesId"],
+            "This species is already listed; add the quantities together.",
+          );
+        seen.add(key);
+      });
+    })
+    .transform((v): PlantingEventInput => ({
+      ...v,
+      // Drop any altitude so stored shapes are always [lon, lat].
+      polygon: v.polygon && {
+        type: "Polygon",
+        coordinates: v.polygon.coordinates.map((ring) =>
+          ring.map((p) => [p[0], p[1]]),
+        ),
+      },
+      notes: v.notes?.trim() || null,
+    }));
 }
 
 /**
  * Validate an event from the browser: the first problem for each field.
  * @param today "YYYY-MM-DD" in NZ (see todayInNz); planting dates after it are rejected.
  */
-export function validateEventInput(raw: unknown, lookups: EventLookups, today: string): ValidationResult {
+export function validateEventInput(
+  raw: unknown,
+  lookups: EventLookups,
+  today: string,
+): ValidationResult {
   const parsed = eventSchema(lookups, today).safeParse(raw);
   if (parsed.success) return { ok: true, value: parsed.data };
   const errors: FieldErrors = {};
-  for (const issue of parsed.error.issues) errors[issue.path.join(".") || "form"] ??= issue.message;
+  for (const issue of parsed.error.issues)
+    errors[issue.path.join(".") || "form"] ??= issue.message;
   return { ok: false, errors };
 }

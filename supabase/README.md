@@ -38,12 +38,12 @@ The importer validates seed references before connecting, inserts parent rows fi
 
 Reruns match rows as follows:
 
-| Table | Match |
-| --- | --- |
-| Sites, areas, species, questions, seasons | Slug |
-| Workbook events | Source + area + season |
-| Planting lines | `legacy_code` |
-| Review notes | Line ID + question |
+| Table                                     | Match                  |
+| ----------------------------------------- | ---------------------- |
+| Sites, areas, species, questions, seasons | Slug                   |
+| Workbook events                           | Source + area + season |
+| Planting lines                            | `legacy_code`          |
+| Review notes                              | Line ID + question     |
 
 Existing rows are skipped; rows absent from the seed are kept. This command prepares fresh databases and supports retries after partial imports. Writes run in batches, so an error leaves completed batches in place. After writing, season totals are compared with non-null `workbook_total` values in `seasons.json`; a mismatch fails the command.
 
@@ -82,12 +82,12 @@ Locally, sign-in email is captured at http://127.0.0.1:54324. A development app 
 
 Configure the hosted Supabase project's custom SMTP settings:
 
-| Setting | Value |
-| --- | --- |
-| Sender | `Whakatipu Reforestation Trust <noreply@wrtqt.org.nz>` |
-| Host / port | `smtp.resend.com` / `465` (TLS) |
-| Username | `resend` |
-| Password | Dedicated Resend sending API key for the verified `wrtqt.org.nz` domain |
+| Setting     | Value                                                                   |
+| ----------- | ----------------------------------------------------------------------- |
+| Sender      | `Whakatipu Reforestation Trust <noreply@wrtqt.org.nz>`                  |
+| Host / port | `smtp.resend.com` / `465` (TLS)                                         |
+| Username    | `resend`                                                                |
+| Password    | Dedicated Resend sending API key for the verified `wrtqt.org.nz` domain |
 
 Keep the key in Supabase; the app needs no Resend SDK or environment variable. Verify the sending domain before using this address.
 

@@ -28,18 +28,30 @@ export function DeactivatePlantingEvent({
         const result = await onDeactivate();
         if (result.href) {
           setOpen(false);
-          toast.add({ type: "success", title: "Planting event deactivated", data: { destination: result.href } });
+          toast.add({
+            type: "success",
+            title: "Planting event deactivated",
+            data: { destination: result.href },
+          });
           router.push(result.href);
         } else {
           toast.add({
             type: "error",
             title: "Unable to deactivate planting event",
-            description: result.error ?? result.issues?.[0]?.message ?? "Please try again.",
+            description:
+              result.error ??
+              result.issues?.[0]?.message ??
+              "Please try again.",
           });
         }
       } catch (error) {
         unstable_rethrow(error);
-        toast.add({ type: "error", title: "Unable to deactivate planting event", description: "The planting event could not be deactivated. Please try again." });
+        toast.add({
+          type: "error",
+          title: "Unable to deactivate planting event",
+          description:
+            "The planting event could not be deactivated. Please try again.",
+        });
       } finally {
         onPendingChange?.(false);
       }

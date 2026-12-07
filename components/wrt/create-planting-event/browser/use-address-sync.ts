@@ -5,7 +5,18 @@
  */
 import { useEffect, useRef } from "react";
 
-export function useAddressSync({ siteSlug, part, unsavedSite, keptPart, season, depth, popped, totals, eventId, recordingSeason }: {
+export function useAddressSync({
+  siteSlug,
+  part,
+  unsavedSite,
+  keptPart,
+  season,
+  depth,
+  popped,
+  totals,
+  eventId,
+  recordingSeason,
+}: {
   recordingSeason?: string | undefined;
   eventId?: number | undefined;
   siteSlug: string;
@@ -34,25 +45,57 @@ export function useAddressSync({ siteSlug, part, unsavedSite, keptPart, season, 
       const q = new URLSearchParams(window.location.search);
       // Places kept on the map aren't stored, so they aren't bookmarked.
       const shownPart = wholeSite || keptPart ? null : part;
-      for (const [key, value] of [["site", unsavedSite ? "" : siteSlug], ["part", shownPart], ["season", seasonSlug], ["event", seasonSlug && eventId ? String(eventId) : null]] as const) if (value) q.set(key, value); else q.delete(key);
+      for (const [key, value] of [
+        ["site", unsavedSite ? "" : siteSlug],
+        ["part", shownPart],
+        ["season", seasonSlug],
+        ["event", seasonSlug && eventId ? String(eventId) : null],
+      ] as const)
+        if (value) q.set(key, value);
+        else q.delete(key);
       const url = `${window.location.pathname}${q.size ? `?${q}` : ""}`;
-      if (url === `${window.location.pathname}${window.location.search}` && (window.history.state as { wrtDepth?: unknown } | null)?.wrtDepth === d) return;
+      if (
+        url === `${window.location.pathname}${window.location.search}` &&
+        (window.history.state as { wrtDepth?: unknown } | null)?.wrtDepth === d
+      )
+        return;
       // In a background tab, keep Next's state and leave its router alone: a router update there starts a view
       // transition (the layout's ViewTransition), which a hidden document aborts with an error. Told once it shows.
       if (document.hidden) {
         unsynced.current = true;
-        return window.history.replaceState({ ...window.history.state, wrtDepth: d }, "", url);
+        return window.history.replaceState(
+          { ...window.history.state, wrtDepth: d },
+          "",
+          url,
+        );
       }
       window.history.replaceState({ wrtDepth: d }, "", url);
     });
     return () => clearTimeout(id);
-  }, [siteSlug, part, unsavedSite, keptPart, seasonSlug, wholeSite, popped, depth, totals, eventId]);
+  }, [
+    siteSlug,
+    part,
+    unsavedSite,
+    keptPart,
+    seasonSlug,
+    wholeSite,
+    popped,
+    depth,
+    totals,
+    eventId,
+  ]);
   useEffect(() => {
     const show = () => {
       if (document.hidden || !unsynced.current) return;
       unsynced.current = false;
-      const { wrtDepth } = (window.history.state ?? {}) as { wrtDepth?: number };
-      window.history.replaceState({ wrtDepth }, "", `${window.location.pathname}${window.location.search}`);
+      const { wrtDepth } = (window.history.state ?? {}) as {
+        wrtDepth?: number;
+      };
+      window.history.replaceState(
+        { wrtDepth },
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      );
     };
     document.addEventListener("visibilitychange", show);
     return () => document.removeEventListener("visibilitychange", show);

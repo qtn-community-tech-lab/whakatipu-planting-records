@@ -4,18 +4,34 @@ import { expectCoherentSplit, q, repo } from "./helpers";
 import { splitOf } from "@/lib/wrt/queries";
 import type { QuantitySplit } from "@/lib/wrt/types";
 
-const SPLIT_KEYS = ["total", "resolved", "needsReview", "records", "recordsNeedingReview"];
+const SPLIT_KEYS = [
+  "total",
+  "resolved",
+  "needsReview",
+  "records",
+  "recordsNeedingReview",
+];
 
 /** Find every QuantitySplit inside a query result, with its path. */
-function findSplits(value: unknown, path = "$", out: [string, QuantitySplit][] = [], seen = new Set<object>()) {
-  if (!value || typeof value !== "object" || seen.has(value as object)) return out;
+function findSplits(
+  value: unknown,
+  path = "$",
+  out: [string, QuantitySplit][] = [],
+  seen = new Set<object>(),
+) {
+  if (!value || typeof value !== "object" || seen.has(value as object))
+    return out;
   seen.add(value as object);
   const o = value as Record<string, unknown>;
-  if (!Array.isArray(value) && SPLIT_KEYS.every((k) => typeof o[k] === "number")) {
+  if (
+    !Array.isArray(value) &&
+    SPLIT_KEYS.every((k) => typeof o[k] === "number")
+  ) {
     out.push([path, value as QuantitySplit]);
     return out;
   }
-  for (const [k, v] of Object.entries(o)) findSplits(v, `${path}.${k}`, out, seen);
+  for (const [k, v] of Object.entries(o))
+    findSplits(v, `${path}.${k}`, out, seen);
   return out;
 }
 
@@ -29,7 +45,13 @@ describe("overview", () => {
   it("reports non-empty totals and counts consistent with its lists", async () => {
     const o = await q.overview();
     expectCoherentSplit(o.split);
-    expect(o.split).toEqual({ total: 370, resolved: 290, needsReview: 80, records: 16, recordsNeedingReview: 6 });
+    expect(o.split).toEqual({
+      total: 370,
+      resolved: 290,
+      needsReview: 80,
+      records: 16,
+      recordsNeedingReview: 6,
+    });
     expect(o.seasons.length).toBeGreaterThan(0);
     expect(o.firstSeason?.label).toBe("Autumn 2015");
     expect(o.lastSeason?.order).toBe(o.seasons.length - 1);
@@ -46,33 +68,47 @@ describe("overview", () => {
 
   it("every breakdown adds back to the grand total", async () => {
     const o = await q.overview();
-    const sum = (rows: { split: QuantitySplit }[]) => rows.reduce((a, r) => a + r.split.total, 0);
-    const sumRecords = (rows: { split: QuantitySplit }[]) => rows.reduce((a, r) => a + r.split.records, 0);
+    const sum = (rows: { split: QuantitySplit }[]) =>
+      rows.reduce((a, r) => a + r.split.total, 0);
+    const sumRecords = (rows: { split: QuantitySplit }[]) =>
+      rows.reduce((a, r) => a + r.split.records, 0);
     for (const [name, rows] of [
-      ["places", o.places], ["species", o.species], ["seasons", o.seasons], ["byClass", o.byClass],
-      ["byConfidence", o.byConfidence], ["byPrecision", o.byPrecision],
+      ["places", o.places],
+      ["species", o.species],
+      ["seasons", o.seasons],
+      ["byClass", o.byClass],
+      ["byConfidence", o.byConfidence],
+      ["byPrecision", o.byPrecision],
     ] as const) {
       expect(sum(rows as { split: QuantitySplit }[]), name).toBe(o.split.total);
-      expect(sumRecords(rows as { split: QuantitySplit }[]), `${name} records`).toBe(o.split.records);
+      expect(
+        sumRecords(rows as { split: QuantitySplit }[]),
+        `${name} records`,
+      ).toBe(o.split.records);
     }
   });
 
   it("lists places and species largest first", async () => {
     const o = await q.overview();
     for (const rows of [o.places, o.species]) {
-      for (let i = 1; i < rows.length; i++) expect(defined(rows[i - 1]).split.total).toBeGreaterThanOrEqual(defined(rows[i]).split.total);
+      for (let i = 1; i < rows.length; i++)
+        expect(defined(rows[i - 1]).split.total).toBeGreaterThanOrEqual(
+          defined(rows[i]).split.total,
+        );
     }
   });
-
-
 });
 
 describe("places", () => {
   it("sum of place totals equals the grand total", async () => {
     const places = await q.places();
     const overview = await q.overview();
-    expect(places.reduce((a, p) => a + p.split.total, 0)).toBe(overview.split.total);
-    expect(places.reduce((a, p) => a + p.split.records, 0)).toBe(overview.split.records);
+    expect(places.reduce((a, p) => a + p.split.total, 0)).toBe(
+      overview.split.total,
+    );
+    expect(places.reduce((a, p) => a + p.split.records, 0)).toBe(
+      overview.split.records,
+    );
     expectAllCoherent(places, "places");
   });
 
@@ -81,10 +117,22 @@ describe("places", () => {
       const d = await q.place(p.item.slug);
       expect(d, p.item.slug).not.toBeNull();
       expect(d!.split).toEqual(p.split);
-      expect(d!.parcels.reduce((a, x) => a + x.split.total, 0), `${p.item.slug} parcels`).toBe(d!.split.total);
-      expect(d!.species.reduce((a, x) => a + x.split.total, 0), `${p.item.slug} species`).toBe(d!.split.total);
-      expect(d!.seasons.reduce((a, x) => a + x.split.total, 0), `${p.item.slug} seasons`).toBe(d!.split.total);
-      expect(d!.years.at(-1)?.runningTotal.total, `${p.item.slug} running`).toBe(d!.split.total);
+      expect(
+        d!.parcels.reduce((a, x) => a + x.split.total, 0),
+        `${p.item.slug} parcels`,
+      ).toBe(d!.split.total);
+      expect(
+        d!.species.reduce((a, x) => a + x.split.total, 0),
+        `${p.item.slug} species`,
+      ).toBe(d!.split.total);
+      expect(
+        d!.seasons.reduce((a, x) => a + x.split.total, 0),
+        `${p.item.slug} seasons`,
+      ).toBe(d!.split.total);
+      expect(
+        d!.years.at(-1)?.runningTotal.total,
+        `${p.item.slug} running`,
+      ).toBe(d!.split.total);
       expect(d!.records).toHaveLength(d!.split.records);
       expectAllCoherent(d, `place:${p.item.slug}`);
     }
@@ -102,12 +150,16 @@ describe("species", () => {
     expect(unplanted.length).toBeGreaterThan(0);
     for (const row of unplanted) {
       expect(row.span).toBeNull();
-      expect((await q.species(row.item.slug))?.species.slug).toBe(row.item.slug);
+      expect((await q.species(row.item.slug))?.species.slug).toBe(
+        row.item.slug,
+      );
     }
   });
   it("sum of species totals equals the grand total", async () => {
     const list = await q.speciesList();
-    expect(list.reduce((a, s) => a + s.split.total, 0)).toBe((await q.overview()).split.total);
+    expect(list.reduce((a, s) => a + s.split.total, 0)).toBe(
+      (await q.overview()).split.total,
+    );
     expectAllCoherent(list, "speciesList");
   });
 
@@ -116,8 +168,14 @@ describe("species", () => {
       const d = await q.species(s.item.slug);
       expect(d, s.item.slug).not.toBeNull();
       expect(d!.split).toEqual(s.split);
-      expect(d!.places.reduce((a, x) => a + x.split.total, 0), `${s.item.slug} places`).toBe(d!.split.total);
-      expect(d!.seasons.reduce((a, x) => a + x.split.total, 0), `${s.item.slug} seasons`).toBe(d!.split.total);
+      expect(
+        d!.places.reduce((a, x) => a + x.split.total, 0),
+        `${s.item.slug} places`,
+      ).toBe(d!.split.total);
+      expect(
+        d!.seasons.reduce((a, x) => a + x.split.total, 0),
+        `${s.item.slug} seasons`,
+      ).toBe(d!.split.total);
     }
   });
 
@@ -136,7 +194,9 @@ describe("seasons", () => {
   it("sum of season totals equals the grand total", async () => {
     const seasons = await q.seasons();
     expect(seasons.length).toBeGreaterThan(0);
-    expect(seasons.reduce((a, s) => a + s.split.total, 0)).toBe((await q.overview()).split.total);
+    expect(seasons.reduce((a, s) => a + s.split.total, 0)).toBe(
+      (await q.overview()).split.total,
+    );
     expectAllCoherent(seasons, "seasons");
   });
 
@@ -146,10 +206,18 @@ describe("seasons", () => {
       const d = await q.season(s.season.slug);
       expect(d, s.season.slug).not.toBeNull();
       expect(d!.split).toEqual(s.split);
-      expect(d!.places.reduce((a, x) => a + x.split.total, 0)).toBe(d!.split.total);
-      expect(d!.species.reduce((a, x) => a + x.split.total, 0)).toBe(d!.split.total);
-      expect(d!.previous?.order ?? -1).toBe(s.season.order - 1 < 0 ? -1 : s.season.order - 1);
-      expect(d!.next?.order ?? -1).toBe(s.season.order + 1 >= all.length ? -1 : s.season.order + 1);
+      expect(d!.places.reduce((a, x) => a + x.split.total, 0)).toBe(
+        d!.split.total,
+      );
+      expect(d!.species.reduce((a, x) => a + x.split.total, 0)).toBe(
+        d!.split.total,
+      );
+      expect(d!.previous?.order ?? -1).toBe(
+        s.season.order - 1 < 0 ? -1 : s.season.order - 1,
+      );
+      expect(d!.next?.order ?? -1).toBe(
+        s.season.order + 1 >= all.length ? -1 : s.season.order + 1,
+      );
       expectAllCoherent(d, `season:${s.season.slug}`);
     }
   });
@@ -169,25 +237,39 @@ describe("records()", () => {
   it("filters records by Whitechapel and year", async () => {
     const r = await q.records({ place: "whitechapel", year: 2019 });
     expect(r.rows.length).toBeGreaterThan(0);
-    expect(r.rows.every((row) => row.record.placeSlug === "whitechapel" && row.record.year === 2019)).toBe(true);
+    expect(
+      r.rows.every(
+        (row) =>
+          row.record.placeSlug === "whitechapel" && row.record.year === 2019,
+      ),
+    ).toBe(true);
     expect(r.split).toEqual(splitOf(r.rows.map((v) => v.record)));
   });
 
   it("the split always describes exactly the rows returned", async () => {
-    for (const f of [{ place: "whitechapel" }, { year: 2024 }, { q: "manuka" }]) {
+    for (const f of [
+      { place: "whitechapel" },
+      { year: 2024 },
+      { q: "manuka" },
+    ]) {
       const r = await q.records(f);
       expect(r.split).toEqual(splitOf(r.rows.map((v) => v.record)));
     }
   });
 
   it("filters compose as an intersection", async () => {
-    const ids = async (f: Parameters<typeof q.records>[0]) => new Set((await q.records(f)).rows.map((r) => r.record.id));
+    const ids = async (f: Parameters<typeof q.records>[0]) =>
+      new Set((await q.records(f)).rows.map((r) => r.record.id));
     const place = await ids({ place: "whitechapel" });
     const year = await ids({ year: 2019 });
     const season = await ids({ season: "Spring" });
     const both = await ids({ place: "whitechapel", year: 2019 });
     expect(both).toEqual(new Set([...place].filter((x) => year.has(x))));
-    const three = await ids({ place: "whitechapel", year: 2019, season: "Spring" });
+    const three = await ids({
+      place: "whitechapel",
+      year: 2019,
+      season: "Spring",
+    });
     expect(three).toEqual(new Set([...both].filter((x) => season.has(x))));
     expect(three.size).toBeLessThanOrEqual(both.size);
   });
@@ -217,12 +299,21 @@ describe("records()", () => {
     const b = await q.records({ q: "Mānuka" });
     expect(a.split).toEqual(b.split);
     expect(a.rows.length).toBeGreaterThan(0);
-    expect((await q.records({ q: "whitechapel" })).split.records).toBeGreaterThan(0);
+    expect(
+      (await q.records({ q: "whitechapel" })).split.records,
+    ).toBeGreaterThan(0);
   }, 15_000);
 
   it("an empty result is a coherent zero split", async () => {
     const r = await q.records({ place: "whitechapel", year: 2015 });
-    if (r.rows.length === 0) expect(r.split).toEqual({ total: 0, resolved: 0, needsReview: 0, records: 0, recordsNeedingReview: 0 });
+    if (r.rows.length === 0)
+      expect(r.split).toEqual({
+        total: 0,
+        resolved: 0,
+        needsReview: 0,
+        records: 0,
+        recordsNeedingReview: 0,
+      });
     expectCoherentSplit(r.split);
   });
 
@@ -241,8 +332,12 @@ describe("dataQuality()", () => {
     expect(dq.split).toEqual(o.split);
     expectAllCoherent(dq.byConfidence, "byConfidence");
     expectAllCoherent(dq.byPrecision, "byPrecision");
-    expect(dq.byPrecision.reduce((a, r) => a + r.split.total, 0)).toBe(o.split.total);
-    expect(dq.byConfidence.reduce((a, r) => a + r.split.total, 0)).toBe(o.split.total);
+    expect(dq.byPrecision.reduce((a, r) => a + r.split.total, 0)).toBe(
+      o.split.total,
+    );
+    expect(dq.byConfidence.reduce((a, r) => a + r.split.total, 0)).toBe(
+      o.split.total,
+    );
   });
 
   it("reports the repository source without inventing reconciliation rows", async () => {
@@ -261,7 +356,11 @@ describe("lookups()", () => {
     expect(l.years.at(-1)).toBe(seasons.at(-1)?.season.year);
     expect(l.species.length).toBeGreaterThan(0);
     for (let i = 1; i < l.species.length; i++) {
-      expect(defined(l.species[i - 1]).displayName.localeCompare(defined(l.species[i]).displayName)).toBeLessThanOrEqual(0);
+      expect(
+        defined(l.species[i - 1]).displayName.localeCompare(
+          defined(l.species[i]).displayName,
+        ),
+      ).toBeLessThanOrEqual(0);
     }
   });
 });
@@ -269,7 +368,8 @@ describe("lookups()", () => {
 describe("the query layer reads through the repository only", () => {
   it("records returned are the repository's records", async () => {
     const repoIds = new Set((await repo.listRecords()).map((r) => r.id));
-    for (const v of (await q.records()).rows) expect(repoIds.has(v.record.id)).toBe(true);
+    for (const v of (await q.records()).rows)
+      expect(repoIds.has(v.record.id)).toBe(true);
   });
 });
 
@@ -285,13 +385,17 @@ describe("chat golden questions", () => {
   it("mānuka, all seasons", async () => {
     const r = await q.records({ species: "leptospermum-scoparium" });
     expect(r.rows.length).toBeGreaterThan(0);
-    expect(r.rows.every((row) => row.species.slug === "leptospermum-scoparium")).toBe(true);
+    expect(
+      r.rows.every((row) => row.species.slug === "leptospermum-scoparium"),
+    ).toBe(true);
     expect(r.split).toEqual(splitOf(r.rows.map((v) => v.record)));
   });
 
   it("kanuka never returns mānuka", async () => {
     const r = await q.search("kanuka");
-    expect(r.species.map((s) => s.item.slug)).not.toContain("leptospermum-scoparium");
+    expect(r.species.map((s) => s.item.slug)).not.toContain(
+      "leptospermum-scoparium",
+    );
   });
 
   it("a site that doesn't exist finds nothing", async () => {
@@ -312,7 +416,9 @@ describe("chat golden questions", () => {
   it("keeps informational notes out of the review queue", async () => {
     const result = await q.records({ place: "slope-hill", year: 2024 });
     expect(result.split.total).toBe(60);
-    expect(result.rows.some((v) => v.record.notes.some((n) => n.kind === "fyi"))).toBe(true);
+    expect(
+      result.rows.some((v) => v.record.notes.some((n) => n.kind === "fyi")),
+    ).toBe(true);
     expect(result.rows.every((v) => !v.record.needsReview)).toBe(true);
   });
 });

@@ -32,7 +32,11 @@ export const metadata: Metadata = { title: "Records" };
 
 export default async function RecordsPage({ searchParams }: Props) {
   const raw = await searchParams;
-  const next = hrefs.records(Object.fromEntries(Object.entries(raw).map(([key, value]) => [key, first(value)])));
+  const next = hrefs.records(
+    Object.fromEntries(
+      Object.entries(raw).map(([key, value]) => [key, first(value)]),
+    ),
+  );
   await requireAuthenticated(next);
   const queries = createRecordsQueries();
   const { lookups, places } = await queries.context();
@@ -60,9 +64,10 @@ export default async function RecordsPage({ searchParams }: Props) {
   const siteCount = result.siteCount;
   const filtered = hasFilters(filter);
   const selectedPlace = lookups.places.find((p) => p.slug === filter.place);
-  const selectedPart = filter.parcel && selectedPlace && selectedPlace.parcels.length > 1
-    ? selectedPlace.parcels.find((p) => p.id === filter.parcel)
-    : undefined;
+  const selectedPart =
+    filter.parcel && selectedPlace && selectedPlace.parcels.length > 1
+      ? selectedPlace.parcels.find((p) => p.id === filter.parcel)
+      : undefined;
 
   const hide: ("season" | "site" | "species")[] = [];
   if (filter.place) hide.push("site");
@@ -71,22 +76,58 @@ export default async function RecordsPage({ searchParams }: Props) {
 
   // Pages that tell the bigger story behind this filter.
   const contextLinks: { href: AppRoute; kind: string; label: string }[] = [];
-  if (selectedPart && selectedPlace) contextLinks.push({ href: partHref(selectedPlace.slug, selectedPart.slug), kind: "Part of site", label: selectedPart.name });
-  if (selectedPlace) contextLinks.push({ href: `/sites/${selectedPlace.slug}${filter.year ? `?year=${filter.year}#year-view` : ""}`, kind: "Site", label: selectedPlace.name });
-  if (filter.year && filter.season) contextLinks.push({ href: `/seasons/${filter.season.toLowerCase()}-${filter.year}`, kind: "Season", label: `${filter.season} ${filter.year}` });
-  const selectedSpecies = filter.species ? lookups.species.find((s) => s.slug === filter.species) : undefined;
-  if (selectedSpecies) contextLinks.push({ href: `/species/${selectedSpecies.slug}`, kind: "Species", label: selectedSpecies.displayName });
+  if (selectedPart && selectedPlace)
+    contextLinks.push({
+      href: partHref(selectedPlace.slug, selectedPart.slug),
+      kind: "Part of site",
+      label: selectedPart.name,
+    });
+  if (selectedPlace)
+    contextLinks.push({
+      href: `/sites/${selectedPlace.slug}${filter.year ? `?year=${filter.year}#year-view` : ""}`,
+      kind: "Site",
+      label: selectedPlace.name,
+    });
+  if (filter.year && filter.season)
+    contextLinks.push({
+      href: `/seasons/${filter.season.toLowerCase()}-${filter.year}`,
+      kind: "Season",
+      label: `${filter.season} ${filter.year}`,
+    });
+  const selectedSpecies = filter.species
+    ? lookups.species.find((s) => s.slug === filter.species)
+    : undefined;
+  if (selectedSpecies)
+    contextLinks.push({
+      href: `/species/${selectedSpecies.slug}`,
+      kind: "Species",
+      label: selectedSpecies.displayName,
+    });
 
   const returnTo = recordsHref(view);
-  const context = { site: filter.place, part: filter.parcel, season: filter.year && filter.season ? `${filter.season.toLowerCase()}-${filter.year}` : undefined, returnTo };
+  const context = {
+    site: filter.place,
+    part: filter.parcel,
+    season:
+      filter.year && filter.season
+        ? `${filter.season.toLowerCase()}-${filter.year}`
+        : undefined,
+    returnTo,
+  };
   return (
     <>
       <PageHead
         back={
           selectedPart && selectedPlace
-            ? { href: partHref(selectedPlace.slug, selectedPart.slug), label: selectedPart.name }
+            ? {
+                href: partHref(selectedPlace.slug, selectedPart.slug),
+                label: selectedPart.name,
+              }
             : selectedPlace
-              ? { href: `/sites/${selectedPlace.slug}`, label: selectedPlace.name }
+              ? {
+                  href: `/sites/${selectedPlace.slug}`,
+                  label: selectedPlace.name,
+                }
               : undefined
         }
         eyebrow="Records"
@@ -96,7 +137,10 @@ export default async function RecordsPage({ searchParams }: Props) {
             <Link className="cn-btn cn-btn--soft" href={hrefs.events(context)}>
               View on map
             </Link>
-            <Link className="cn-btn cn-btn--primary" href={hrefs.newEvent(context)}>
+            <Link
+              className="cn-btn cn-btn--primary"
+              href={hrefs.newEvent(context)}
+            >
               Record a planting
             </Link>
           </div>
@@ -109,7 +153,9 @@ export default async function RecordsPage({ searchParams }: Props) {
             <SplitBar split={split} className="wrt-rhead__bar" />
             <SplitLine split={split} />
             <p className="wrt-muted m-0">
-              {formatNumber(total)} record{total === 1 ? "" : "s"} · {formatNumber(speciesCount)} species · {formatNumber(siteCount)} site{siteCount === 1 ? "" : "s"}
+              {formatNumber(total)} record{total === 1 ? "" : "s"} ·{" "}
+              {formatNumber(speciesCount)} species · {formatNumber(siteCount)}{" "}
+              site{siteCount === 1 ? "" : "s"}
             </p>
           </div>
           {contextLinks.length > 0 && (
@@ -126,10 +172,16 @@ export default async function RecordsPage({ searchParams }: Props) {
       )}
 
       {parsed.ignored.length > 0 && (
-        <p className="cn-callout cn-callout--risk cn-callout--sm m-0" role="alert">
+        <p
+          className="cn-callout cn-callout--risk cn-callout--sm m-0"
+          role="alert"
+        >
           <span>
-            <b>Some filters in this link were not recognised and are not applied:</b>{" "}
-            {parsed.ignored.map((i) => `${i.param} “${i.value}”`).join(", ")}. The figures below are for the remaining filters.
+            <b>
+              Some filters in this link were not recognised and are not applied:
+            </b>{" "}
+            {parsed.ignored.map((i) => `${i.param} “${i.value}”`).join(", ")}.
+            The figures below are for the remaining filters.
           </span>
         </p>
       )}
@@ -139,7 +191,13 @@ export default async function RecordsPage({ searchParams }: Props) {
           {filtered ? (
             <ActiveFilters view={view} lookups={lookups} />
           ) : (
-            <span className="rx-bar__none">All {formatNumber(total)} records<span className="rx-bar__hint"> · select anything below to narrow them</span></span>
+            <span className="rx-bar__none">
+              All {formatNumber(total)} records
+              <span className="rx-bar__hint">
+                {" "}
+                · select anything below to narrow them
+              </span>
+            </span>
           )}
         </div>
 
@@ -147,7 +205,10 @@ export default async function RecordsPage({ searchParams }: Props) {
           <summary>{filtered ? "Change filters" : "Filter"}</summary>
           <div className="rx-bar__form">
             <RecordsFilter view={view} lookups={lookups} places={places} />
-            <p className="wrt-rule m-0">Every filter is in the page address, so any view can be copied and shared.</p>
+            <p className="wrt-rule m-0">
+              Every filter is in the page address, so any view can be copied and
+              shared.
+            </p>
           </div>
         </details>
       </section>
@@ -164,14 +225,22 @@ export default async function RecordsPage({ searchParams }: Props) {
 
           <Card
             id="records"
-            title={<span className="rx-records-title">Records <small>{formatNumber(total)} · {from}–{to} shown</small></span>}
+            title={
+              <span className="rx-records-title">
+                Records{" "}
+                <small>
+                  {formatNumber(total)} · {from}–{to} shown
+                </small>
+              </span>
+            }
             variant="table"
             foot="Open Source on any row to see the original spreadsheet cell and the words as typed."
           >
             <div className="px-2.5 pb-2">
               <SortLinks view={view} />
             </div>
-            <RecordsTable returnTo={returnTo}
+            <RecordsTable
+              returnTo={returnTo}
               rows={pageRows}
               hide={hide}
 
@@ -184,7 +253,9 @@ export default async function RecordsPage({ searchParams }: Props) {
                 from={from}
                 to={to}
                 total={total}
-                hrefFor={(p) => `${recordsHref(view, { page: p > 1 ? p : undefined })}#records`}
+                hrefFor={(p) =>
+                  `${recordsHref(view, { page: p > 1 ? p : undefined })}#records`
+                }
               />
             </div>
           </Card>

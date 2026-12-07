@@ -26,7 +26,10 @@ describe("magic-link sign-in", () => {
   });
 
   it("accepts an email at the shared 255-character limit", () => {
-    const email = "x".repeat(64) + "@" + ["a".repeat(63), "b".repeat(63), "c".repeat(62)].join(".");
+    const email =
+      "x".repeat(64) +
+      "@" +
+      ["a".repeat(63), "b".repeat(63), "c".repeat(62)].join(".");
     expect(email).toHaveLength(255);
     expect(loginEmailSchema.safeParse(email).success).toBe(true);
   });
@@ -36,7 +39,10 @@ describe("magic-link sign-in", () => {
     const invalid = await requestMagicLink(initial, form("not-an-email"));
     expect(invalid.fieldError).toBe("Enter a valid email address.");
 
-    const overlong = await requestMagicLink(initial, form("x".repeat(250) + "@a.com"));
+    const overlong = await requestMagicLink(
+      initial,
+      form("x".repeat(250) + "@a.com"),
+    );
     expect(overlong.fieldError).toBe("Use at most 255 characters.");
     expect(sendMagicLink).not.toHaveBeenCalled();
   });
@@ -77,24 +83,36 @@ describe("magic-link sign-in", () => {
     expect(sendMagicLink).not.toHaveBeenCalled();
   });
 
-  it.each(["production", "test"])("requires an explicit callback origin in %s", async (environment) => {
-    vi.stubEnv("NODE_ENV", environment);
-    vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
-    vi.stubEnv("VERCEL_URL", "preview.example.vercel.app");
-    const result = await requestMagicLink({ status: "idle", email: "", next: "/" }, form("staff@example.org"));
-    expect(result.status).toBe("error");
-    expect(result.message).toContain("Sign-in is not configured");
-    expect(sendMagicLink).not.toHaveBeenCalled();
-  });
+  it.each(["production", "test"])(
+    "requires an explicit callback origin in %s",
+    async (environment) => {
+      vi.stubEnv("NODE_ENV", environment);
+      vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
+      vi.stubEnv("VERCEL_URL", "preview.example.vercel.app");
+      const result = await requestMagicLink(
+        { status: "idle", email: "", next: "/" },
+        form("staff@example.org"),
+      );
+      expect(result.status).toBe("error");
+      expect(result.message).toContain("Sign-in is not configured");
+      expect(sendMagicLink).not.toHaveBeenCalled();
+    },
+  );
 
   it("uses loopback only in local development", async () => {
     vi.stubEnv("NODE_ENV", "development");
     vi.stubEnv("NEXT_PUBLIC_APP_URL", undefined);
     vi.stubEnv("VERCEL_URL", "preview.example.vercel.app");
     sendMagicLink.mockResolvedValue({ error: null });
-    const result = await requestMagicLink({ status: "idle", email: "", next: "/" }, form("staff@example.org"));
+    const result = await requestMagicLink(
+      { status: "idle", email: "", next: "/" },
+      form("staff@example.org"),
+    );
     expect(result.status).toBe("sent");
-    expect(sendMagicLink).toHaveBeenCalledWith("staff@example.org", "http://127.0.0.1:3000/auth/confirm?next=%2F");
+    expect(sendMagicLink).toHaveBeenCalledWith(
+      "staff@example.org",
+      "http://127.0.0.1:3000/auth/confirm?next=%2F",
+    );
   });
 
   it("shows a retryable error for rate limits and delivery failures", async () => {
@@ -116,12 +134,15 @@ describe("magic-link sign-in", () => {
   });
 
   it.each(["https://example.com", "//example.com", "/\\example.com"])(
-    "rejects an external return path: %s", (value) => {
+    "rejects an external return path: %s",
+    (value) => {
       expect(safeReturnPath(value)).toBe("/");
     },
   );
 
   it("keeps a valid relative return path", () => {
-    expect(safeReturnPath("/sites/lake-hayes?year=2025")).toBe("/sites/lake-hayes?year=2025");
+    expect(safeReturnPath("/sites/lake-hayes?year=2025")).toBe(
+      "/sites/lake-hayes?year=2025",
+    );
   });
 });

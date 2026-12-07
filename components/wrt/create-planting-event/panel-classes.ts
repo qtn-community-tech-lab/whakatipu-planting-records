@@ -39,10 +39,12 @@ export const inlineLink =
   "min-h-8 cursor-pointer border-0 bg-transparent px-0.5 py-1 font-sans text-[13.5px] leading-[normal] font-semibold text-[var(--text-brand)] underline underline-offset-[3px]";
 
 /** A list of plant rows. */
-export const rows = "m-0 flex list-none flex-col border-t border-[var(--border-card)] p-0";
+export const rows =
+  "m-0 flex list-none flex-col border-t border-[var(--border-card)] p-0";
 
 /** A row's problem, under its quantity. */
-export const rowError = "block pt-1 text-right font-sans text-[12px] leading-[1.3] font-semibold text-[var(--text-risk)]";
+export const rowError =
+  "block pt-1 text-right font-sans text-[12px] leading-[1.3] font-semibold text-[var(--text-risk)]";
 
 /** A screen's footer of buttons. Phones: it slides away while the plant list scrolls down, and goes while typing. */
 export const foot =
@@ -57,10 +59,13 @@ export const next =
   "inline-flex min-h-[52px] flex-1 cursor-pointer items-center justify-center gap-2.5 rounded-[var(--radius-pill)] border-0 bg-[var(--cn-green-800)] px-[22px] py-0 font-sans text-[15.5px] leading-[normal] font-bold text-[var(--cn-white)] [transition:transform_420ms_cubic-bezier(.34,1.4,.5,1)] active:[transform:scale(0.97)] active:duration-[90ms] disabled:cursor-disabled disabled:opacity-75";
 
 /** One quiet line under a title. */
-export const context = "m-0 font-sans text-[13.5px] leading-[1.4] font-medium text-[var(--text-muted)] [.panel-head>&]:-mt-2";
+export const context =
+  "m-0 font-sans text-[13.5px] leading-[1.4] font-medium text-[var(--text-muted)] [.panel-head>&]:-mt-2";
 
 /** What a list says when it has nothing. */
-export const empty = "m-0 px-0 py-3 font-sans text-[14px] leading-[normal] font-normal text-[var(--text-muted)]";
+export const empty =
+  "m-0 px-0 py-3 font-sans text-[14px] leading-[normal] font-normal text-[var(--text-muted)]";
 
 /** One quiet line of explanation. */
-export const quiet = "m-0 font-sans text-[13px] leading-[1.4] font-normal text-[var(--text-muted)]";
+export const quiet =
+  "m-0 font-sans text-[13px] leading-[1.4] font-normal text-[var(--text-muted)]";

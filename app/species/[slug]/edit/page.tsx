@@ -3,10 +3,18 @@ import { notFound } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import Link from "next/link";
 import { isAuthenticated, requireAuthenticated } from "@/db/queries/auth";
-import { readSpeciesForEdit, updateSpecies, deactivateSpecies } from "@/db/queries/species";
+import {
+  readSpeciesForEdit,
+  updateSpecies,
+  deactivateSpecies,
+} from "@/db/queries/species";
 import { SUPABASE_TAG } from "@/db/cache";
 import { SpeciesForm } from "@/components/wrt/species/SpeciesForm";
-import { speciesSchema, type SpeciesInput, type SpeciesSubmitResult } from "@/db/types";
+import {
+  speciesSchema,
+  type SpeciesInput,
+  type SpeciesSubmitResult,
+} from "@/db/types";
 import { PageHead } from "@/components/wrt/shared/page";
 import { Button } from "@/components/ui/button";
 import { DeactivateSpecies } from "@/components/wrt/species/deactivate-species";
@@ -36,7 +44,12 @@ export default async function EditSpeciesPage({
       };
     if (parsed.data.slug !== slug)
       return {
-        issues: [{ path: "slug", message: "The slug cannot be changed after the species is created." }],
+        issues: [
+          {
+            path: "slug",
+            message: "The slug cannot be changed after the species is created.",
+          },
+        ],
       };
     let savedSlug: string;
     try {
@@ -54,12 +67,18 @@ export default async function EditSpeciesPage({
 
   async function onDeactivate(): Promise<SpeciesSubmitResult> {
     "use server";
-    if (!(await isAuthenticated())) return { error: "Sign in to deactivate species." };
+    if (!(await isAuthenticated()))
+      return { error: "Sign in to deactivate species." };
     try {
       const { error } = await deactivateSpecies(slug);
-      if (error) return { error: "The species could not be deactivated. Please try again." };
+      if (error)
+        return {
+          error: "The species could not be deactivated. Please try again.",
+        };
     } catch {
-      return { error: "The species could not be deactivated. Please try again." };
+      return {
+        error: "The species could not be deactivated. Please try again.",
+      };
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
@@ -76,7 +95,14 @@ export default async function EditSpeciesPage({
             <Button asChild variant="secondary">
               <Link href={speciesHref}>View species</Link>
             </Button>
-            <DeactivateSpecies name={species.maori_name ?? species.common_name ?? species.scientific_name} onDeactivate={onDeactivate} />
+            <DeactivateSpecies
+              name={
+                species.maori_name ??
+                species.common_name ??
+                species.scientific_name
+              }
+              onDeactivate={onDeactivate}
+            />
           </div>
         }
       />

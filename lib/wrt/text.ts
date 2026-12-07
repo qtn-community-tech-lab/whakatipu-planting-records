@@ -4,8 +4,16 @@
  */
 
 const MACRON_MAP: Record<string, string> = {
-  ā: "a", ē: "e", ī: "i", ō: "o", ū: "u",
-  Ā: "A", Ē: "E", Ī: "I", Ō: "O", Ū: "U",
+  ā: "a",
+  ē: "e",
+  ī: "i",
+  ō: "o",
+  ū: "u",
+  Ā: "A",
+  Ē: "E",
+  Ī: "I",
+  Ō: "O",
+  Ū: "U",
 };
 
 /** "Mānuka" → "Manuka". */
@@ -52,7 +60,11 @@ export function editDistance(a: string, b: string, max = 2): number {
     let rowMin = Infinity;
     for (let j = 1; j <= b.length; j++) {
       const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let v = Math.min((previous[j] ?? Infinity) + 1, (row[j - 1] ?? Infinity) + 1, (previous[j - 1] ?? Infinity) + cost);
+      let v = Math.min(
+        (previous[j] ?? Infinity) + 1,
+        (row[j - 1] ?? Infinity) + 1,
+        (previous[j - 1] ?? Infinity) + cost,
+      );
       if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
         v = Math.min(v, (beforePrevious[j - 2] ?? Infinity) + 1);
       }
@@ -79,7 +91,10 @@ function wordMatches(qw: string, kw: string): boolean {
   if (lookAlike(qw, kw)) return false;
   const tol = typoTolerance(qw.length);
   if (!tol) return false;
-  return editDistance(qw, kw, tol) <= tol || editDistance(qw, kw.slice(0, qw.length), tol) <= tol;
+  return (
+    editDistance(qw, kw, tol) <= tol ||
+    editDistance(qw, kw.slice(0, qw.length), tol) <= tol
+  );
 }
 
 /**
@@ -98,14 +113,21 @@ export function matchScore(query: string, keys: string[]): number {
     const kc = key.replace(/ /g, "");
     if (key === q || kc === qc) return 100;
     if (key.startsWith(q) || kc.startsWith(qc)) best = Math.max(best, 80);
-    else if (key.split(" ").some((w) => w.startsWith(q))) best = Math.max(best, 70);
-    else if (key.includes(q) || (qc.length >= 3 && kc.includes(qc))) best = Math.max(best, 55);
+    else if (key.split(" ").some((w) => w.startsWith(q)))
+      best = Math.max(best, 70);
+    else if (key.includes(q) || (qc.length >= 3 && kc.includes(qc)))
+      best = Math.max(best, 55);
     else {
       const kWords = key.split(" ");
-      if (qWords.every((qw) => kWords.some((kw) => wordMatches(qw, kw)))) best = Math.max(best, 35);
+      if (qWords.every((qw) => kWords.some((kw) => wordMatches(qw, kw))))
+        best = Math.max(best, 35);
       else {
         const tol = typoTolerance(qc.length);
-        if (tol && !lookAlike(qc, kc.slice(0, qc.length)) && editDistance(qc, kc.slice(0, qc.length + 1), tol) <= tol) {
+        if (
+          tol &&
+          !lookAlike(qc, kc.slice(0, qc.length)) &&
+          editDistance(qc, kc.slice(0, qc.length + 1), tol) <= tol
+        ) {
           best = Math.max(best, 30);
         }
       }
@@ -118,7 +140,10 @@ export function matchScore(query: string, keys: string[]): number {
  * Items matching a query, best match first (ties by name). With nothing typed,
  * the whole list in its given order. Used by the form's searchable choosers.
  */
-export function rankMatches<T extends { name: string; keys: string[] }>(items: readonly T[], query: string): T[] {
+export function rankMatches<T extends { name: string; keys: string[] }>(
+  items: readonly T[],
+  query: string,
+): T[] {
   const q = query.trim();
   if (!q) return [...items];
   return items
@@ -130,8 +155,13 @@ export function rankMatches<T extends { name: string; keys: string[] }>(items: r
 
 /** en-NZ number formatting: 7,020. */
 /** "Autumn 2019 → Spring 2024", or just the one season when first and last are the same. */
-export function spanLabel(span: { first: { slug: string; label: string }; last: { slug: string; label: string } }): string {
-  return span.first.slug === span.last.slug ? span.first.label : `${span.first.label} → ${span.last.label}`;
+export function spanLabel(span: {
+  first: { slug: string; label: string };
+  last: { slug: string; label: string };
+}): string {
+  return span.first.slug === span.last.slug
+    ? span.first.label
+    : `${span.first.label} → ${span.last.label}`;
 }
 
 /**
@@ -139,7 +169,9 @@ export function spanLabel(span: { first: { slug: string; label: string }; last: 
  * ("Arthurs Point - Morning Star Reserve" at Arthurs Point reads "Morning Star Reserve").
  */
 export function partBesideSite(part: string, site: string): string {
-  const rest = part.startsWith(site) ? part.slice(site.length).replace(/^\s*[-–—:/]\s*/, "") : part;
+  const rest = part.startsWith(site)
+    ? part.slice(site.length).replace(/^\s*[-–—:/]\s*/, "")
+    : part;
   return rest && rest.length < part.length - site.length ? rest : part;
 }
 

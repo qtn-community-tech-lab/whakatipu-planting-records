@@ -39,12 +39,12 @@ Use the species create, edit and deactivate flows as the CRUD reference. `CLAUDE
 
 Reuse `lib/forms/limits.ts` in server Zod schemas, client schemas and HTML `maxLength`:
 
-| Field | Maximum |
-| --- | --- |
-| Slugs and identifiers | 80 |
-| Names, short text, photo attribution | 255 |
-| URLs | 2,048 |
-| Notes and long text | 2,000 |
+| Field                                | Maximum |
+| ------------------------------------ | ------- |
+| Slugs and identifiers                | 80      |
+| Names, short text, photo attribution | 255     |
+| URLs                                 | 2,048   |
+| Notes and long text                  | 2,000   |
 
 Reject overlong values with field errors; never truncate. Unwrap nullable server fields instead of replacing them with unbounded strings. Test the limit and one character over. Species forms already follow this convention; apply it to other forms when touched, without widening scope. PostgreSQL species `text` columns do not enforce these limits.
 

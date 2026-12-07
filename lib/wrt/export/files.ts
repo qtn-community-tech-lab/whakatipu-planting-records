@@ -1,7 +1,12 @@
 /** The six files of the staff data export, in page order, each with its columns listed once. */
 import type { Json } from "@/db/database.types";
 import {
-  exportAreas, exportNotes, exportPlantingEvents, exportPlantingLines, exportSites, exportSpecies,
+  exportAreas,
+  exportNotes,
+  exportPlantingEvents,
+  exportPlantingLines,
+  exportSites,
+  exportSpecies,
   type ExportTable,
 } from "@/db/queries/export";
 import { toCsv, type Cell } from "./csv";
@@ -30,7 +35,11 @@ function defineFile<Row>(
 ): ExportFile {
   return {
     ...file,
-    csv: async () => toCsv(columns.map((c) => c.header), (await read()).map((row) => columns.map((c) => c.value(row)))),
+    csv: async () =>
+      toCsv(
+        columns.map((c) => c.header),
+        (await read()).map((row) => columns.map((c) => c.value(row))),
+      ),
   };
 }
 
@@ -38,13 +47,27 @@ function defineFile<Row>(
 function photoUrls(photos: Json): string {
   if (!Array.isArray(photos)) return "";
   return photos
-    .flatMap((photo) => (photo && typeof photo === "object" && !Array.isArray(photo) && typeof photo.src === "string" ? [photo.src] : []))
+    .flatMap((photo) =>
+      photo &&
+      typeof photo === "object" &&
+      !Array.isArray(photo) &&
+      typeof photo.src === "string"
+        ? [photo.src]
+        : [],
+    )
     .join(" | ");
 }
 
 export const EXPORT_FILES: readonly ExportFile[] = [
   defineFile(
-    { name: "planting_lines", table: "planting_lines", label: "Planting lines", rowPer: "species in one planting event, with its site, season, type and quantity", group: "Plantings" },
+    {
+      name: "planting_lines",
+      table: "planting_lines",
+      label: "Planting lines",
+      rowPer:
+        "species in one planting event, with its site, season, type and quantity",
+      group: "Plantings",
+    },
     exportPlantingLines,
     [
       { header: "line_id", value: (r) => r.id },
@@ -55,7 +78,10 @@ export const EXPORT_FILES: readonly ExportFile[] = [
       { header: "planted_on", value: (r) => r.event?.planted_on },
       { header: "planting_type", value: (r) => r.event?.type },
       { header: "species_slug", value: (r) => r.species },
-      { header: "scientific_name", value: (r) => r.species_row?.scientific_name },
+      {
+        header: "scientific_name",
+        value: (r) => r.species_row?.scientific_name,
+      },
       { header: "quantity", value: (r) => r.quantity },
       { header: "legacy_code", value: (r) => r.legacy_code },
       { header: "source_file", value: (r) => r.source_file },
@@ -66,7 +92,13 @@ export const EXPORT_FILES: readonly ExportFile[] = [
     ],
   ),
   defineFile(
-    { name: "planting_events", table: "planting_events", label: "Planting events", rowPer: "site area planted in one season", group: "Plantings" },
+    {
+      name: "planting_events",
+      table: "planting_events",
+      label: "Planting events",
+      rowPer: "site area planted in one season",
+      group: "Plantings",
+    },
     exportPlantingEvents,
     [
       { header: "event_id", value: (r) => r.id },
@@ -81,7 +113,13 @@ export const EXPORT_FILES: readonly ExportFile[] = [
     ],
   ),
   defineFile(
-    { name: "notes", table: "notes", label: "Review notes", rowPer: "review note on a species line", group: "Plantings" },
+    {
+      name: "notes",
+      table: "notes",
+      label: "Review notes",
+      rowPer: "review note on a species line",
+      group: "Plantings",
+    },
     exportNotes,
     [
       { header: "note_id", value: (r) => r.id },
@@ -96,7 +134,13 @@ export const EXPORT_FILES: readonly ExportFile[] = [
     ],
   ),
   defineFile(
-    { name: "sites", table: "sites", label: "Sites", rowPer: "site", group: "Places and species" },
+    {
+      name: "sites",
+      table: "sites",
+      label: "Sites",
+      rowPer: "site",
+      group: "Places and species",
+    },
     exportSites,
     [
       { header: "site_slug", value: (r) => r.slug },
@@ -106,7 +150,13 @@ export const EXPORT_FILES: readonly ExportFile[] = [
     ],
   ),
   defineFile(
-    { name: "site_areas", table: "areas", label: "Site areas", rowPer: "part of a site, with its map pin", group: "Places and species" },
+    {
+      name: "site_areas",
+      table: "areas",
+      label: "Site areas",
+      rowPer: "part of a site, with its map pin",
+      group: "Places and species",
+    },
     exportAreas,
     [
       { header: "site_area_slug", value: (r) => r.slug },
@@ -124,7 +174,13 @@ export const EXPORT_FILES: readonly ExportFile[] = [
     ],
   ),
   defineFile(
-    { name: "species", table: "species", label: "Species", rowPer: "species, with threatened marks and image links", group: "Places and species" },
+    {
+      name: "species",
+      table: "species",
+      label: "Species",
+      rowPer: "species, with threatened marks and image links",
+      group: "Places and species",
+    },
     exportSpecies,
     [
       { header: "species_slug", value: (r) => r.slug },

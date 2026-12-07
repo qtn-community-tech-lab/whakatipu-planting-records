@@ -4,7 +4,11 @@
 import Link from "next/link";
 import { Pin } from "@/components/wrt/shared/pin";
 import { SpeciesAvatar } from "@/components/wrt/shared/species-avatar";
-import type { QuantitySplit, ReconciliationRow, Species } from "@/lib/wrt/types";
+import type {
+  QuantitySplit,
+  ReconciliationRow,
+  Species,
+} from "@/lib/wrt/types";
 import type { SeasonSummary } from "@/lib/wrt/queries";
 import { formatNumber } from "@/lib/wrt/text";
 import { Badge } from "@/components/ui/badge";
@@ -21,19 +25,27 @@ export function reconSentence(r: ReconciliationRow) {
 export function ReconBadge({ recon }: { recon: ReconciliationRow | null }) {
   if (!recon) return <Badge tone="soft">No workbook total to check</Badge>;
   if (recon.difference === 0) {
-    return <Badge tone="ok" title={reconSentence(recon)}>✓ Matches workbook total</Badge>;
+    return (
+      <Badge tone="ok" title={reconSentence(recon)}>
+        ✓ Matches workbook total
+      </Badge>
+    );
   }
   const d = recon.difference;
   return (
     <Badge tone="review" title={reconSentence(recon)}>
-      Differs from workbook by {d < 0 ? "−" : "+"}{formatNumber(Math.abs(d))}
+      Differs from workbook by {d < 0 ? "−" : "+"}
+      {formatNumber(Math.abs(d))}
     </Badge>
   );
 }
 
 /** Median site count, used to flag seasons that recorded far fewer sites than usual. */
 export function medianSites(seasons: SeasonSummary[]) {
-  const counts = seasons.filter((s) => s.split.records > 0).map((s) => s.placeCount).sort((a, b) => a - b);
+  const counts = seasons
+    .filter((s) => s.split.records > 0)
+    .map((s) => s.placeCount)
+    .sort((a, b) => a - b);
   return counts[Math.floor(counts.length / 2)] ?? 0;
 }
 
@@ -45,7 +57,15 @@ export interface TopSite {
 
 /** A season's top species: just what the row shows. */
 export interface TopSpecies {
-  species: Pick<Species, "photos" | "id" | "slug" | "scientificName" | "displayName" | "displayIsScientific">;
+  species: Pick<
+    Species,
+    | "photos"
+    | "id"
+    | "slug"
+    | "scientificName"
+    | "displayName"
+    | "displayIsScientific"
+  >;
   split: Pick<QuantitySplit, "total">;
 }
 
@@ -55,8 +75,16 @@ export interface TopSpecies {
  * for each season. The season name opens the season.
  */
 export function SeasonRow({
-  s, fewSites, trees = [], sites = [],
-}: { s: SeasonSummary; fewSites: boolean; trees?: TopSpecies[]; sites?: TopSite[] }) {
+  s,
+  fewSites,
+  trees = [],
+  sites = [],
+}: {
+  s: SeasonSummary;
+  fewSites: boolean;
+  trees?: TopSpecies[];
+  sites?: TopSite[];
+}) {
   const recon = s.reconciliation;
   const q = { year: s.season.year, season: s.season.name };
   return (
@@ -70,8 +98,14 @@ export function SeasonRow({
           <span>recorded plants</span>
         </div>
         <dl className="wrt-scard__facts">
-          <div><dt>Sites</dt><dd>{formatNumber(s.placeCount)}</dd></div>
-          <div><dt>Species</dt><dd>{formatNumber(s.speciesCount)}</dd></div>
+          <div>
+            <dt>Sites</dt>
+            <dd>{formatNumber(s.placeCount)}</dd>
+          </div>
+          <div>
+            <dt>Species</dt>
+            <dd>{formatNumber(s.speciesCount)}</dd>
+          </div>
           {recon && recon.difference !== 0 && (
             <div title={reconSentence(recon)}>
               <dt>Workbook</dt>
@@ -79,7 +113,11 @@ export function SeasonRow({
             </div>
           )}
         </dl>
-        {fewSites && <span className="wrt-scard2__note">Only {s.placeCount} site{s.placeCount === 1 ? "" : "s"} recorded</span>}
+        {fewSites && (
+          <span className="wrt-scard2__note">
+            Only {s.placeCount} site{s.placeCount === 1 ? "" : "s"} recorded
+          </span>
+        )}
       </div>
 
       <div className="wrt-srow__col">
@@ -92,7 +130,13 @@ export function SeasonRow({
                 className="wrt-scard2__sp"
               >
                 <SpeciesAvatar species={t.species} />
-                <span className={t.species.displayIsScientific ? "wrt-scard2__spname italic" : "wrt-scard2__spname"}>
+                <span
+                  className={
+                    t.species.displayIsScientific
+                      ? "wrt-scard2__spname italic"
+                      : "wrt-scard2__spname"
+                  }
+                >
                   {t.species.displayName}
                 </span>
                 <b className="tabular-nums">{formatNumber(t.split.total)}</b>
@@ -101,7 +145,9 @@ export function SeasonRow({
           ))}
         </ol>
         {s.speciesCount > trees.length && (
-          <Link href={hrefs.season(s.season.slug)} className="wrt-srow__more">All {formatNumber(s.speciesCount)} species →</Link>
+          <Link href={hrefs.season(s.season.slug)} className="wrt-srow__more">
+            All {formatNumber(s.speciesCount)} species →
+          </Link>
         )}
       </div>
 
@@ -122,7 +168,9 @@ export function SeasonRow({
           ))}
         </ol>
         {s.placeCount > sites.length && (
-          <Link href={hrefs.season(s.season.slug)} className="wrt-srow__more">All {formatNumber(s.placeCount)} sites →</Link>
+          <Link href={hrefs.season(s.season.slug)} className="wrt-srow__more">
+            All {formatNumber(s.placeCount)} sites →
+          </Link>
         )}
       </div>
     </li>

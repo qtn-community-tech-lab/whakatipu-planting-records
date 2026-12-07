@@ -3,7 +3,7 @@ import { csvField } from "@/lib/wrt/export/csv";
 
 describe("csvField", () => {
   it("quotes commas, quotes and line breaks", () => {
-    expect(csvField('a,b')).toBe('"a,b"');
+    expect(csvField("a,b")).toBe('"a,b"');
     expect(csvField('say "hi"')).toBe('"say ""hi"""');
     expect(csvField("two\nlines")).toBe('"two\nlines"');
   });

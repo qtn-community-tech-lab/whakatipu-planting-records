@@ -14,7 +14,13 @@ interface ChipLink {
   count?: number;
 }
 
-export function ChipLinks({ label, chips }: { label: string; chips: ChipLink[] }) {
+export function ChipLinks({
+  label,
+  chips,
+}: {
+  label: string;
+  chips: ChipLink[];
+}) {
   return (
     <nav aria-label={label} className="cn-chips">
       {chips.map((c) => (
@@ -25,11 +31,14 @@ export function ChipLinks({ label, chips }: { label: string; chips: ChipLink[] }
           aria-current={c.active ? "true" : undefined}
           className={cn(
             "cn-chip no-underline",
-            c.active && "!bg-[var(--action-primary)] !border-[var(--action-primary)] !text-white",
+            c.active &&
+              "!bg-[var(--action-primary)] !border-[var(--action-primary)] !text-white",
           )}
         >
           {c.label}
-          {c.count !== undefined && <span className="cn-chip__count">{c.count}</span>}
+          {c.count !== undefined && (
+            <span className="cn-chip__count">{c.count}</span>
+          )}
         </Link>
       ))}
     </nav>

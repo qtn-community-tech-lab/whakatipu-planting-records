@@ -201,12 +201,17 @@ export function SpeciesForm<T extends string>({
       } else if (result?.error) {
         form.setError("root", { message: result.error });
       } else if (result?.href) {
-        toast.add({ type: "success", title: "Species saved", data: { destination: result.href } });
+        toast.add({
+          type: "success",
+          title: "Species saved",
+          data: { destination: result.href },
+        });
         router.push(result.href);
       }
     } catch (error) {
       unstable_rethrow(error);
-      const message = "The species could not be saved. Your changes are still here. Please try again.";
+      const message =
+        "The species could not be saved. Your changes are still here. Please try again.";
       notifySaveError(message);
       form.setError("root", { message });
     }

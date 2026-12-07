@@ -19,7 +19,11 @@ export function Provenance({ record }: { record: PlantingRecord }) {
       <summary>Source</summary>
       <dl>
         <dt>Cell</dt>
-        <dd><code>{p.sourceSheet}!{p.sourceCell}</code></dd>
+        <dd>
+          <code>
+            {p.sourceSheet}!{p.sourceCell}
+          </code>
+        </dd>
         <dt>Workbook</dt>
         <dd title={p.sourceFile}>{fileName}</dd>
         <dt>Season as typed</dt>
@@ -36,13 +40,12 @@ export function Provenance({ record }: { record: PlantingRecord }) {
             <dd>Cell held text, not a number. Counted as 0.</dd>
           </>
         )}
-        {record.notes
-          .map((n, i) => (
-            <div key={i} className="contents">
-              <dt>Note</dt>
-              <dd>{n.text}</dd>
-            </div>
-          ))}
+        {record.notes.map((n, i) => (
+          <div key={i} className="contents">
+            <dt>Note</dt>
+            <dd>{n.text}</dd>
+          </div>
+        ))}
       </dl>
     </details>
   );
@@ -53,7 +56,10 @@ export function Provenance({ record }: { record: PlantingRecord }) {
  * (e.g. hide "site" on a site page).
  */
 export function RecordsTable({
-  rows, hide = [], caption, returnTo,
+  rows,
+  hide = [],
+  caption,
+  returnTo,
 }: {
   returnTo?: string | undefined;
   rows: RecordView[];
@@ -79,20 +85,57 @@ export function RecordsTable({
           {rows.map(({ record, species, place, season }) => (
             <tr key={record.id}>
               {show("season") && (
-                <td className="whitespace-nowrap"><Link href={hrefs.season(season.slug)}>{season.label}</Link></td>
+                <td className="whitespace-nowrap">
+                  <Link href={hrefs.season(season.slug)}>{season.label}</Link>
+                </td>
               )}
               {show("site") && (
                 <td>
                   <span className="cn-species">
-                    <Link href={hrefs.place(place.slug)} className="cn-species__common">{place.name}</Link>
-                    {record.parcelName !== place.name && <span className="cn-species__latin is-plain">{record.parcelName}</span>}
+                    <Link
+                      href={hrefs.place(place.slug)}
+                      className="cn-species__common"
+                    >
+                      {place.name}
+                    </Link>
+                    {record.parcelName !== place.name && (
+                      <span className="cn-species__latin is-plain">
+                        {record.parcelName}
+                      </span>
+                    )}
                   </span>
                 </td>
               )}
-              {show("species") && <td><span className="wrt-tcell-sp"><SpeciesAvatar species={species} /><SpeciesName species={species} link /></span></td>}
-              <td className="cn-num font-extrabold">{record.hasQuantity ? formatNumber(record.quantity) : <span className="cn-num--empty">–</span>}</td>
-              <td><Provenance record={record} /></td>
-              <td>{record.plantingEventId && <Link href={hrefs.events({ event: record.plantingEventId, returnTo })}>View/edit planting event</Link>}</td>
+              {show("species") && (
+                <td>
+                  <span className="wrt-tcell-sp">
+                    <SpeciesAvatar species={species} />
+                    <SpeciesName species={species} link />
+                  </span>
+                </td>
+              )}
+              <td className="cn-num font-extrabold">
+                {record.hasQuantity ? (
+                  formatNumber(record.quantity)
+                ) : (
+                  <span className="cn-num--empty">–</span>
+                )}
+              </td>
+              <td>
+                <Provenance record={record} />
+              </td>
+              <td>
+                {record.plantingEventId && (
+                  <Link
+                    href={hrefs.events({
+                      event: record.plantingEventId,
+                      returnTo,
+                    })}
+                  >
+                    View/edit planting event
+                  </Link>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

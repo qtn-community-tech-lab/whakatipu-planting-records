@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
 
 /** What one of our history entries is for: an open season (the browser's back closes it), or unsaved work (back asks first). */
 type EntryKind = "season" | "guard";
@@ -25,7 +31,16 @@ type EntryKind = "season" | "guard";
  * and a popstate between two entries holding the same router state restores nothing from the server.
  */
 /** `onBack` gets each of ours the browser's back popped; true when it did something (it may push the entry back first). */
-export function useHistoryEntries(onBack: (kind: EntryKind, again: { push: (kind: EntryKind) => void; leave: () => void; has: (kind: EntryKind) => boolean }) => boolean) {
+export function useHistoryEntries(
+  onBack: (
+    kind: EntryKind,
+    again: {
+      push: (kind: EntryKind) => void;
+      leave: () => void;
+      has: (kind: EntryKind) => boolean;
+    },
+  ) => boolean,
+) {
   const entries = useRef<(EntryKind | "dead")[]>([]);
   // Backs asked for and not yet landed, and pushes waiting on them (pushed before the back lands, it would be the one popped).
   const backs = useRef(0);
@@ -49,18 +64,27 @@ export function useHistoryEntries(onBack: (kind: EntryKind, again: { push: (kind
   const push = useCallback((kind: EntryKind) => {
     if (backs.current) return void queued.current.push(kind);
     entries.current.push(kind);
-    window.history.pushState({ ...window.history.state, wrtDepth: entries.current.length }, "");
+    window.history.pushState(
+      { ...window.history.state, wrtDepth: entries.current.length },
+      "",
+    );
   }, []);
-  const drop = useCallback((kind: EntryKind) => {
-    const list = entries.current;
-    const i = list.lastIndexOf(kind);
-    if (i < 0) return;
-    if (i === list.length - 1 && !backs.current) {
-      list.pop();
-      back();
-    } else list[i] = "dead";
-  }, [back]);
-  const has = useCallback((kind: EntryKind) => entries.current.includes(kind), []);
+  const drop = useCallback(
+    (kind: EntryKind) => {
+      const list = entries.current;
+      const i = list.lastIndexOf(kind);
+      if (i < 0) return;
+      if (i === list.length - 1 && !backs.current) {
+        list.pop();
+        back();
+      } else list[i] = "dead";
+    },
+    [back],
+  );
+  const has = useCallback(
+    (kind: EntryKind) => entries.current.includes(kind),
+    [],
+  );
   /** Off the page altogether: past all of ours, to the page before. */
   const leave = useCallback(() => {
     const by = entries.current.length + 1;
@@ -69,16 +93,22 @@ export function useHistoryEntries(onBack: (kind: EntryKind, again: { push: (kind
   }, [back]);
   /** Back to the page's own entry (past all of ours), then `then` (e.g. replace it with another page). */
   const landed = useRef<(() => void) | null>(null);
-  const home = useCallback((then: () => void) => {
-    const by = entries.current.length;
-    entries.current = [];
-    // A back already on its way (e.g. a season just closed) lands on the page's entry too: wait for it, or it undoes `then`.
-    if (!by && !backs.current) return then();
-    landed.current = then;
-    if (by) back(by);
-  }, [back]);
+  const home = useCallback(
+    (then: () => void) => {
+      const by = entries.current.length;
+      entries.current = [];
+      // A back already on its way (e.g. a season just closed) lands on the page's entry too: wait for it, or it undoes `then`.
+      if (!by && !backs.current) return then();
+      landed.current = then;
+      if (by) back(by);
+    },
+    [back],
+  );
   /** How many of ours are under the current entry, for the address's replaceState; null while a back is landing. */
-  const depth = useCallback(() => (backs.current ? null : entries.current.length), []);
+  const depth = useCallback(
+    () => (backs.current ? null : entries.current.length),
+    [],
+  );
 
   // The page's own entry is depth 0, so a back to it is one of ours. (Before the host's effects, which may push.)
   // Keeps the state already there: this can run before Next patches history, and an entry without its router state makes Next reload the page on back.
@@ -106,14 +136,17 @@ export function useHistoryEntries(onBack: (kind: EntryKind, again: { push: (kind
         const gone = list.splice(d).reverse();
         // Only skipped entries (or nothing left to keep): back again, as if they weren't there.
         // At the page's own entry with no page before it, there's nowhere further to go.
-        const handled = gone.some((kind) => kind !== "dead" && handler(kind, { push, leave, has }));
+        const handled = gone.some(
+          (kind) => kind !== "dead" && handler(kind, { push, leave, has }),
+        );
         if (gone.length && !handled && (d > 0 || pageBefore.current)) back();
       }
       flush();
     }
     // Backs settled (landed, or given up on): pushes that waited go in, and the host writes the address again.
     function flush() {
-      if (!backs.current) for (const kind of queued.current.splice(0)) push(kind);
+      if (!backs.current)
+        for (const kind of queued.current.splice(0)) push(kind);
       setPopped((n) => n + 1);
     }
     settle.current = () => {

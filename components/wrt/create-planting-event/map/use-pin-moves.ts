@@ -10,12 +10,22 @@ const keyOf = (p: SitePin) => `${p.slug}/${p.partId ?? ""}`;
 
 export function usePinMoves(basePins: SitePin[]) {
   const [moved, setMoved] = useState<Record<string, LngLat>>({});
-  const pins = useMemo(() => basePins.map((p) => { const to = moved[keyOf(p)]; return to ? { ...p, at: to } : p; }), [basePins, moved]);
+  const pins = useMemo(
+    () =>
+      basePins.map((p) => {
+        const to = moved[keyOf(p)];
+        return to ? { ...p, at: to } : p;
+      }),
+    [basePins, moved],
+  );
 
-  const pinAt = useCallback((slug: string, partId: string | null) => {
-    const pin = pinOf(basePins, slug, partId);
-    return pin ? moved[keyOf(pin)] ?? pin.at : null;
-  }, [basePins, moved]);
+  const pinAt = useCallback(
+    (slug: string, partId: string | null) => {
+      const pin = pinOf(basePins, slug, partId);
+      return pin ? (moved[keyOf(pin)] ?? pin.at) : null;
+    },
+    [basePins, moved],
+  );
 
   const isMoved = (slug: string, partId: string | null) => {
     const pin = pinOf(basePins, slug, partId);

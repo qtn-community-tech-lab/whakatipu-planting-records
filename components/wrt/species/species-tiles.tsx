@@ -12,7 +12,10 @@ import { SplitBar } from "@/components/wrt/shared/quantity";
 import { SpeciesAvatar } from "@/components/wrt/shared/species-avatar";
 
 export function SpeciesTiles({
-  rows, hrefFor, spread, cap = 18,
+  rows,
+  hrefFor,
+  spread,
+  cap = 18,
 }: {
   rows: SpeciesTileRow[];
   /** Where a tile goes: usually the records behind its number. */
@@ -29,10 +32,19 @@ export function SpeciesTiles({
       <span className="wrt-tile__rank">{i + 1}</span>
       <SpeciesAvatar species={r.species} />
       <span className="wrt-tile__names">
-        <Link href={hrefFor(r.species)} className={r.species.displayIsScientific ? "wrt-tile__name italic" : "wrt-tile__name"}>
+        <Link
+          href={hrefFor(r.species)}
+          className={
+            r.species.displayIsScientific
+              ? "wrt-tile__name italic"
+              : "wrt-tile__name"
+          }
+        >
           {r.species.displayName}
         </Link>
-        {!r.species.displayIsScientific && <span className="wrt-tile__latin">{r.species.scientificName}</span>}
+        {!r.species.displayIsScientific && (
+          <span className="wrt-tile__latin">{r.species.scientificName}</span>
+        )}
       </span>
       <span className="wrt-tile__num">
         <b className="tabular-nums">{formatNumber(r.split.total)}</b>
@@ -55,10 +67,14 @@ export function SpeciesTiles({
       {rest.length > 0 && (
         <details className="wrt-tmore">
           <summary>
-            <span className="wrt-tmore__open">Show all {formatNumber(rows.length)} species</span>
+            <span className="wrt-tmore__open">
+              Show all {formatNumber(rows.length)} species
+            </span>
             <span className="wrt-tmore__close">Show the top {cap} only</span>
           </summary>
-          <ol className="wrt-tgrid" start={cap + 1}>{rest.map((r, i) => tile(r, i + cap))}</ol>
+          <ol className="wrt-tgrid" start={cap + 1}>
+            {rest.map((r, i) => tile(r, i + cap))}
+          </ol>
         </details>
       )}
     </div>

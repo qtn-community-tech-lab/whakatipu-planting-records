@@ -70,7 +70,12 @@ export async function eventFormOptions(): Promise<EventFormOptions> {
     species: species
       .map((s) => {
         const name = s.maori_name ?? s.common_name ?? s.scientific_name;
-        const keys = [s.scientific_name, s.suggested_spelling, s.common_name, s.maori_name]
+        const keys = [
+          s.scientific_name,
+          s.suggested_spelling,
+          s.common_name,
+          s.maori_name,
+        ]
           .filter((value): value is string => !!value)
           .map(searchKey);
         return {

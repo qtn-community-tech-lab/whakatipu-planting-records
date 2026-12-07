@@ -7,7 +7,11 @@
  */
 import { Check, ChevronDown, Plus } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { ListRow } from "./list-row";
 
@@ -20,9 +24,18 @@ interface PickerOption {
 }
 
 // A row as a button: the picture, then the name and its line, then a chevron or tick (full strength, not ListRow's faded icons).
-const rowButton = "text-[var(--cn-green-800)] [&>svg:last-child]:opacity-100 [&_[data-slot=title]]:font-bold";
+const rowButton =
+  "text-[var(--cn-green-800)] [&>svg:last-child]:opacity-100 [&_[data-slot=title]]:font-bold";
 
-export function AreaPicker({ options, value, onChange, label, buttonLabel, footer, className }: {
+export function AreaPicker({
+  options,
+  value,
+  onChange,
+  label,
+  buttonLabel,
+  footer,
+  className,
+}: {
   options: readonly PickerOption[];
   /** The chosen option's key. */
   value: string;
@@ -32,21 +45,31 @@ export function AreaPicker({ options, value, onChange, label, buttonLabel, foote
   /** The button's name for screen readers; by default "{title}, {subtitle}: change". */
   buttonLabel?: string | undefined;
   /** A last row that does something rather than picks, e.g. { label: "Draw area", onClick }; a + unless given an icon. */
-  footer?: { label: string; onClick: () => void; icon?: ReactNode | undefined } | undefined;
+  footer?:
+    | { label: string; onClick: () => void; icon?: ReactNode | undefined }
+    | undefined;
   /** On the button, e.g. a margin. */
   className?: string | undefined;
 }) {
   const [open, setOpen] = useState(false);
   const chosen = options.find((o) => o.key === value) ?? options[0];
   if (!chosen) return null;
-  const close = (fn: () => void) => () => { setOpen(false); fn(); };
+  const close = (fn: () => void) => () => {
+    setOpen(false);
+    fn();
+  };
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <ListRow
-          lead={chosen.lead(56)} title={chosen.title} subtitle={chosen.subtitle}
+          lead={chosen.lead(56)}
+          title={chosen.title}
+          subtitle={chosen.subtitle}
           end={<ChevronDown size={20} strokeWidth={2.4} aria-hidden="true" />}
-          aria-label={buttonLabel ?? `${chosen.title}${chosen.subtitle ? `, ${chosen.subtitle}` : ""}: change`}
+          aria-label={
+            buttonLabel ??
+            `${chosen.title}${chosen.subtitle ? `, ${chosen.subtitle}` : ""}: change`
+          }
           className={cn(
             rowButton,
             "min-h-[72px] gap-3.5 rounded-[var(--radius-stat)] border-[1.5px] border-solid border-[var(--cn-green-800)] bg-[var(--surface-picked)] py-2.5 pl-3 pr-4",
@@ -65,8 +88,16 @@ export function AreaPicker({ options, value, onChange, label, buttonLabel, foote
       >
         {options.map((o) => (
           <ListRow
-            key={o.key} lead={o.lead(52)} title={o.title} subtitle={o.subtitle} aria-pressed={o.key === chosen.key}
-            end={o.key === chosen.key ? <Check size={18} strokeWidth={2.6} aria-hidden="true" /> : undefined}
+            key={o.key}
+            lead={o.lead(52)}
+            title={o.title}
+            subtitle={o.subtitle}
+            aria-pressed={o.key === chosen.key}
+            end={
+              o.key === chosen.key ? (
+                <Check size={18} strokeWidth={2.6} aria-hidden="true" />
+              ) : undefined
+            }
             onClick={close(() => onChange(o.key))}
             className={cn(
               rowButton,
@@ -77,10 +108,14 @@ export function AreaPicker({ options, value, onChange, label, buttonLabel, foote
         ))}
         {footer && (
           <button
-            type="button" onClick={close(footer.onClick)}
+            type="button"
+            onClick={close(footer.onClick)}
             className="mt-1 flex min-h-[52px] w-full cursor-pointer items-center gap-2.5 rounded-b-[var(--radius-field)] border-0 border-t border-solid border-[var(--border-card)] bg-transparent pl-4 pr-3 text-left font-sans text-[15px] font-bold text-[var(--cn-green-800)] hover:bg-[var(--surface-hover)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--cn-green-800)]"
           >
-            {footer.icon ?? <Plus size={18} strokeWidth={2.6} aria-hidden="true" />}{footer.label}
+            {footer.icon ?? (
+              <Plus size={18} strokeWidth={2.6} aria-hidden="true" />
+            )}
+            {footer.label}
           </button>
         )}
       </PopoverContent>

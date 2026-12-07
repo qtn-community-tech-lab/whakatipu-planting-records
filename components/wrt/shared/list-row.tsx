@@ -12,7 +12,14 @@ type Props = Omit<ComponentProps<"button">, "title"> & {
   title: ReactNode;
   subtitle?: ReactNode | undefined;
   /** A round photo before the title; null shows `initial` instead. Leave out for neither. */
-  photo?: { src: string; credit?: string | undefined; focalPoint?: string | undefined } | null | undefined;
+  photo?:
+    | {
+        src: string;
+        credit?: string | undefined;
+        focalPoint?: string | undefined;
+      }
+    | null
+    | undefined;
   /** The letter shown when there's no photo. Defaults to the title's first letter. */
   initial?: string | undefined;
   /** With no photo, the letter's disc takes a soft colour picked from this (e.g. a species id), the same each time. Without it, grey. */
@@ -43,10 +50,25 @@ function tintFor(key: string) {
   return TINTS[h % TINTS.length];
 }
 
-const row = "flex min-h-[52px] items-center gap-3 py-1.5 font-sans text-[var(--text-strong)] [&>svg]:shrink-0 [&>svg]:opacity-60";
-const button = "w-full cursor-pointer border-0 bg-transparent text-left focus-visible:rounded-[var(--radius-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn-green-800)]";
+const row =
+  "flex min-h-[52px] items-center gap-3 py-1.5 font-sans text-[var(--text-strong)] [&>svg]:shrink-0 [&>svg]:opacity-60";
+const button =
+  "w-full cursor-pointer border-0 bg-transparent text-left focus-visible:rounded-[var(--radius-inset)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cn-green-800)]";
 
-export function ListRow({ title, subtitle, photo, initial, tintKey, lead, size = "sm", figure, end, className, onClick, ...rest }: Props) {
+export function ListRow({
+  title,
+  subtitle,
+  photo,
+  initial,
+  tintKey,
+  lead,
+  size = "sm",
+  figure,
+  end,
+  className,
+  onClick,
+  ...rest
+}: Props) {
   const letter = initial ?? (typeof title === "string" ? title.charAt(0) : "");
   const inner = (
     <>
@@ -56,27 +78,66 @@ export function ListRow({ title, subtitle, photo, initial, tintKey, lead, size =
           aria-hidden="true"
           className={cn(
             "relative grid shrink-0 place-items-center overflow-hidden rounded-full font-extrabold leading-none",
-            !photo && tintKey ? tintFor(tintKey) : "bg-[var(--surface-soft)] text-[rgba(21,38,28,0.5)]",
+            !photo && tintKey
+              ? tintFor(tintKey)
+              : "bg-[var(--surface-soft)] text-[rgba(21,38,28,0.5)]",
             size === "md" ? "size-11 text-[17px]" : "size-8 text-[13px]",
           )}
         >
-          {photo
-            ? <Image src={photo.src} alt="" fill sizes={size === "md" ? "44px" : "32px"} unoptimized title={photo.credit}
-                style={{ objectFit: "cover", objectPosition: photo.focalPoint }} />
-            : letter}
+          {photo ? (
+            <Image
+              src={photo.src}
+              alt=""
+              fill
+              sizes={size === "md" ? "44px" : "32px"}
+              unoptimized
+              title={photo.credit}
+              style={{ objectFit: "cover", objectPosition: photo.focalPoint }}
+            />
+          ) : (
+            letter
+          )}
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span data-slot="title" className="truncate text-[15px] font-bold leading-tight">{title}</span>
-        {subtitle && <span data-slot="subtitle" className="truncate text-[13px] leading-snug text-[var(--text-muted)]">{subtitle}</span>}
+        <span
+          data-slot="title"
+          className="truncate text-[15px] font-bold leading-tight"
+        >
+          {title}
+        </span>
+        {subtitle && (
+          <span
+            data-slot="subtitle"
+            className="truncate text-[13px] leading-snug text-[var(--text-muted)]"
+          >
+            {subtitle}
+          </span>
+        )}
       </span>
       {figure !== undefined && (
-        <span data-slot="figure" className="shrink-0 text-right text-[15px] font-bold tabular-nums">{figure}</span>
+        <span
+          data-slot="figure"
+          className="shrink-0 text-right text-[15px] font-bold tabular-nums"
+        >
+          {figure}
+        </span>
       )}
       {end}
     </>
   );
-  return onClick
-    ? <button type="button" className={cn(row, button, className)} onClick={onClick} {...rest}>{inner}</button>
-    : <div className={cn(row, className)} {...(rest as ComponentProps<"div">)}>{inner}</div>;
+  return onClick ? (
+    <button
+      type="button"
+      className={cn(row, button, className)}
+      onClick={onClick}
+      {...rest}
+    >
+      {inner}
+    </button>
+  ) : (
+    <div className={cn(row, className)} {...(rest as ComponentProps<"div">)}>
+      {inner}
+    </div>
+  );
 }

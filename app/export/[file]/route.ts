@@ -5,10 +5,15 @@ import { exportName } from "@/lib/wrt/export/csv";
 import { findExportFile } from "@/lib/wrt/export/files";
 
 /** GET /export/<table>.csv: one file of the staff data export. Signed-out visitors go to sign-in. */
-export async function GET(_request: NextRequest, ctx: RouteContext<"/export/[file]">) {
+export async function GET(
+  _request: NextRequest,
+  ctx: RouteContext<"/export/[file]">,
+) {
   await requireAuthenticated("/export");
   const { file: requested } = await ctx.params;
-  const file = requested.endsWith(".csv") ? findExportFile(requested.slice(0, -".csv".length)) : undefined;
+  const file = requested.endsWith(".csv")
+    ? findExportFile(requested.slice(0, -".csv".length))
+    : undefined;
   if (!file) notFound();
 
   return new Response(await file.csv(), {

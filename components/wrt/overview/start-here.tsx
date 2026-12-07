@@ -17,13 +17,20 @@ export function StartHere({ questions }: { questions: StartQuestion[] }) {
   return (
     <div className="wrt-start">
       {questions.map((q, i) => (
-        <Link key={q.href} href={q.href} className="wrt-start__card" data-tone={i % 3}>
+        <Link
+          key={q.href}
+          href={q.href}
+          className="wrt-start__card"
+          data-tone={i % 3}
+        >
           <span className="wrt-start__icon">
             <NavGlyph name={q.icon ?? "overview"} />
           </span>
           <span className="wrt-start__q">{q.question}</span>
           <span className="wrt-start__a">{q.answer}</span>
-          <span className="wrt-start__go" aria-hidden="true">→</span>
+          <span className="wrt-start__go" aria-hidden="true">
+            →
+          </span>
         </Link>
       ))}
     </div>

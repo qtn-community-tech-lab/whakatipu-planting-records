@@ -2,7 +2,12 @@ import type { Route } from "next";
 
 /** Keep callback and login return destinations on this app's origin. */
 export function safeReturnPath(value: unknown): string {
-  if (typeof value !== "string" || !value.startsWith("/") || value.startsWith("//") || value.includes("\\"))
+  if (
+    typeof value !== "string" ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  )
     return "/";
 
   try {

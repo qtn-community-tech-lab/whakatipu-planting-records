@@ -82,7 +82,9 @@ describe("parseCsv", () => {
   });
 
   it("does not flag rows with the right field count", () => {
-    expect(defined(parseCsv("a,b\n1,2\n").rows[0]).__fieldCount).toBeUndefined();
+    expect(
+      defined(parseCsv("a,b\n1,2\n").rows[0]).__fieldCount,
+    ).toBeUndefined();
   });
 
   it("throws on an unterminated quote", () => {

@@ -33,7 +33,15 @@ export interface SiteRowData {
   speciesHref: (s: Species) => AppRoute;
 }
 
-export function SiteRows({ rows, max, top: perSite = TOP_PER_SITE }: { rows: SiteRowData[]; max: number; top?: number }) {
+export function SiteRows({
+  rows,
+  max,
+  top: perSite = TOP_PER_SITE,
+}: {
+  rows: SiteRowData[];
+  max: number;
+  top?: number;
+}) {
   return (
     <div className="wrt-sitesp">
       {rows.map((r) => {
@@ -43,12 +51,19 @@ export function SiteRows({ rows, max, top: perSite = TOP_PER_SITE }: { rows: Sit
           <div key={r.key} className="wrt-sitesp__site">
             <div className="wrt-sitesp__head">
               <span className="wrt-sitesp__title">
-                <Link href={r.href} className="wrt-sitesp__name">{r.name}</Link>
+                <Link href={r.href} className="wrt-sitesp__name">
+                  {r.name}
+                </Link>
                 <span className="wrt-sitesp__meta">
                   {r.meta ?? <>{r.species.length} species</>}
                 </span>
               </span>
-              <SplitBar split={r.split} max={max} size="sm" className="wrt-sitesp__bar" />
+              <SplitBar
+                split={r.split}
+                max={max}
+                size="sm"
+                className="wrt-sitesp__bar"
+              />
               <Link href={r.totalHref} className="wrt-sitesp__total">
                 <b className="tabular-nums">{formatNumber(r.split.total)}</b>
               </Link>
@@ -63,8 +78,16 @@ export function SiteRows({ rows, max, top: perSite = TOP_PER_SITE }: { rows: Sit
                     className="wrt-mini"
                   >
                     <SpeciesAvatar species={s.species} />
-                    <span className={s.species.displayIsScientific ? "italic" : undefined}>{s.species.displayName}</span>
-                    <b className="tabular-nums">{formatNumber(s.split.total)}</b>
+                    <span
+                      className={
+                        s.species.displayIsScientific ? "italic" : undefined
+                      }
+                    >
+                      {s.species.displayName}
+                    </span>
+                    <b className="tabular-nums">
+                      {formatNumber(s.split.total)}
+                    </b>
                   </Link>
                 ))}
                 {more > 0 && (

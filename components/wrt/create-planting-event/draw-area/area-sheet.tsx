@@ -9,7 +9,13 @@ import { plantsOrNone } from "@/lib/wrt/text";
 import type { Area } from "./use-draw-area";
 import * as panel from "../panel-classes";
 
-export function AreaSheet({ area, plants, onPlant, onWholeSite, onClose }: {
+export function AreaSheet({
+  area,
+  plants,
+  onPlant,
+  onWholeSite,
+  onClose,
+}: {
   area: Area;
   plants: number;
   /** Both left out once the event is saved. */
@@ -24,11 +30,15 @@ export function AreaSheet({ area, plants, onPlant, onWholeSite, onClose }: {
         <AreaShape pts={area.pts} size={56} onMap />
         <span className={panel.cardText}>
           <b>Planting in this area</b>
-          <span>{formatHectares(hectares(area.pts))} · {plantsOrNone(plants)}</span>
+          <span>
+            {formatHectares(hectares(area.pts))} · {plantsOrNone(plants)}
+          </span>
         </span>
       </div>
       <div className="flex items-center gap-2.5">
-        <button type="button" className={panel.back} onClick={onClose}>Close</button>
+        <button type="button" className={panel.back} onClick={onClose}>
+          Close
+        </button>
         {onPlant && (
           <button type="button" className={panel.next} onClick={onPlant}>
             <Sprout size={18} strokeWidth={2.4} aria-hidden="true" />
@@ -38,7 +48,11 @@ export function AreaSheet({ area, plants, onPlant, onWholeSite, onClose }: {
         )}
       </div>
       {onWholeSite && (
-        <button type="button" className={`${panel.inlineLink} justify-self-center`} onClick={onWholeSite}>
+        <button
+          type="button"
+          className={`${panel.inlineLink} justify-self-center`}
+          onClick={onWholeSite}
+        >
           Record plants outside the drawn areas
         </button>
       )}
