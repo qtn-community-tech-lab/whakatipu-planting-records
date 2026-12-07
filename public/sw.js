@@ -2,7 +2,7 @@
 // It never caches pages, data, form posts or server actions, so nothing can go stale.
 // VERSION is the first 8 hex digits of sha256(offline.html + icons/icon-192.png), so changing either
 // file changes this worker and refreshes the cache. tests/pwa.test.ts fails until it is updated.
-const VERSION = "7636b93c";
+const VERSION = "bc1bfb41";
 const CACHE = `wrt-offline-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];

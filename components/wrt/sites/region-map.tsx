@@ -21,7 +21,6 @@ import {
 import { formatNumber, rankMatches, searchKey } from "@/lib/wrt/text";
 import { ComboboxInput } from "@/components/ui/inputs";
 import type { RegionMapOptions } from "@/lib/wrt/map-region";
-import { SplitLine } from "@/components/wrt/shared/quantity";
 import { SATELLITE_STYLES } from "@/components/wrt/shared/satellite";
 import {
   boundaryFeatures,

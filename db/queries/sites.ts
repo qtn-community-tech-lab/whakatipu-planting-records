@@ -31,9 +31,7 @@ export async function listSites(state: "active" | "deactivated" = "active") {
 }
 
 export async function readSite(slug: string) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("sites")
     .select("slug, name, description, deactivated_at, updated_at")
     .eq("slug", slug)
@@ -98,9 +96,7 @@ export async function updateSite(slug: string, values: EditSiteInput) {
 
 /** A site's active areas, by name: to list and edit them, and (by WRT number) to save a planting event against one. */
 export async function listPlantingAreas(site: string) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("areas")
     .select(
       "slug, site, name, description, updated_at, wrt_number, lat, lng, boundary",
@@ -116,9 +112,7 @@ export async function listPlantingAreas(site: string) {
 }
 
 export async function readPlantingArea(site: string, slug: string) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("areas")
     .select("slug, site, name, description, updated_at")
     .eq("site", site)

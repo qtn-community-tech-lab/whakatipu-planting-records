@@ -71,8 +71,6 @@ export function MiniMap({
   const Box = onOpen ? "button" : "div";
   // Built once per change of areas: the host re-renders often (every corner dragged on the big map), and a
   // new object here would make the map redo its shapes each time, slower with every area added.
-  const key = JSON.stringify(areas);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- key is what the areas say
   const data = useMemo(
     () => ({
       type: "MultiPolygon" as const,
@@ -80,15 +78,14 @@ export function MiniMap({
         [...a, ...a.slice(0, 1)],
       ]) /* closed: the first corner again */,
     }),
-    [key],
+    [areas],
   );
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- key and the pin's position
   const viewport = useMemo(
     () =>
       areas.length
         ? fitAreas(areas, compact ? FIT_COMPACT : FIT)
         : { center: at, zoom: 15 },
-    [key, at[0], at[1], compact],
+    [areas, compact, at],
   );
   return (
     <Box

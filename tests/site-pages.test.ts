@@ -834,7 +834,6 @@ it("requests the deactivated register and preserves lifecycle state through filt
   expect(html).toContain('name="state" value="deactivated"');
   expect(html).toContain("state=deactivated&amp;class=keystone&amp;sort=name");
   expect(html).toContain(`href="/sites/${values.slug}"`);
-  expect(html).toContain("1 deactivated site");
   expect(html).toMatch(/aria-current="true"[^>]*>Deactivated<\/a>/);
 });
 

@@ -68,9 +68,7 @@ export async function listSiteSeasonPlantingLines(
 
 /** Event details for the season reader/editor; line_details' notes are line review notes. */
 export async function listPlantingEvents(ids: number[]) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("planting_events")
     .select(
       "id, notes, type, updated_at, deactivated_at, areas(slug, site, sites(name))",
@@ -82,9 +80,7 @@ export async function listPlantingEvents(ids: number[]) {
 
 /** Active locations for corrections; retained historical locations come from the event. */
 export async function listPlantingEventLocations() {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("sites")
     .select("slug, name, areas(slug, name, deactivated_at)")
     .is("deactivated_at", null)
@@ -114,9 +110,7 @@ export async function listSeasonLeaders(limit = 3) {
 
 /** A season's id by slug, e.g. "autumn-2026". Null when there is no such season. */
 export async function readSeason(slug: string) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("seasons")
     .select("id")
     .eq("slug", slug)
@@ -154,25 +148,21 @@ export async function createPlantingLines(
 ) {
   const userId = await currentUserId();
   const timestamp = new Date().toISOString();
-  return (await db())
-    .from("planting_lines")
-    .insert(
-      lines.map((line) => ({
-        ...line,
-        planting_event: plantingEvent,
-        created_at: timestamp,
-        created_by: userId,
-        updated_at: timestamp,
-        updated_by: userId,
-      })),
-    );
+  return (await db()).from("planting_lines").insert(
+    lines.map((line) => ({
+      ...line,
+      planting_event: plantingEvent,
+      created_at: timestamp,
+      created_by: userId,
+      updated_at: timestamp,
+      updated_by: userId,
+    })),
+  );
 }
 
 /** A planting event's season slug (e.g. "autumn-2021") and stored date, to check an edited date against. Null when there is no such event. */
 export async function readPlantingEventSeason(id: number) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("planting_events")
     .select("planted_on, seasons(slug)")
     .eq("id", id)
@@ -185,9 +175,7 @@ export async function readPlantingEventSeason(id: number) {
 
 /** A planting event's active lines: each one's id, species slug and quantity. */
 export async function listPlantingEventLines(plantingEvent: number) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("planting_lines")
     .select(
       "id, species, quantity, species_info:species(scientific_name, common_name, maori_name, register_code)",
@@ -273,9 +261,7 @@ export async function deactivatePlantingLines(
 
 /** Resolve a planting event's location and season for a deep link. */
 export async function readPlantingEvent(id: number) {
-  const { data } = await (
-    await db()
-  )
+  const { data } = await (await db())
     .from("planting_events")
     .select(
       "id, updated_at, deactivated_at, planted_on, source, areas(slug, site, name, wrt_number), seasons(slug, label)",
