@@ -21,10 +21,12 @@ import {
   readPlantingEvent,
 } from "@/db/queries/plantings";
 import {
+  createPlantingArea,
   listPlantingAreaSeasons,
   listPlantingAreas,
   listSiteSeasons,
   listSiteSpecies,
+  readPlantingArea,
   updatePlantingAreaBoundary,
 } from "@/db/queries/sites";
 import { listSpecies, listSpeciesForPlanting } from "@/db/queries/species";
@@ -38,7 +40,6 @@ import {
 import { wholeSiteAreaSlug } from "@/lib/wrt/areas/whole-site";
 import { eventFormOptions } from "@/lib/wrt/events/form-options";
 import { plantedOnProblem, todayInNz } from "@/lib/wrt/events/season";
-import type { PlantingEventInput } from "@/lib/wrt/events/types";
 import { validateEventInput } from "@/lib/wrt/events/validate";
 import { SLUG } from "@/lib/wrt/text";
 import { isAuthenticated, requireAuthenticated } from "@/db/queries/auth";
@@ -260,6 +261,8 @@ export async function loadSeasonPlantingEvents(
 }
 
 const NOT_RECORDED = "The planting event could not be saved. Please try again.";
+const NO_EVENT =
+  "The sublocation was saved. Submit again to save the planting event.";
 const NO_PLANTS =
   "The planting event was saved but its plants were not. Your entries are still here; please try again.";
 
@@ -304,15 +307,15 @@ export async function savePlantingAreaBoundary(
 }
 
 /**
- * Save a new planting event and its plants (not drawn areas, new locations or moved pins): the event, then all its lines in one insert. They're separate writes, so
- * if the lines fail the event's id comes back as `savedPlantingEvent`; the form sends it on retry and only the lines go in.
+ * Save a planting event in an existing area or a new sublocation, then insert its plants.
+ * Return completed writes so a retry can continue from the saved sublocation or event.
  */
 export async function savePlantingEvent(
-  raw: PlantingEventInput,
+  raw: unknown,
   savedPlantingEvent?: number,
+  savedSublocation?: string,
 ): Promise<PlantingEventSubmitResult> {
   await requireAuthenticated("/events/new");
-  // Trust boundary: the values and the retry id come from the browser.
   if (
     savedPlantingEvent !== undefined &&
     !(Number.isSafeInteger(savedPlantingEvent) && savedPlantingEvent > 0)
@@ -333,13 +336,26 @@ export async function savePlantingEvent(
       })),
     };
   const event = checked.value;
+  const { newSublocation } = event;
+  if (
+    savedSublocation !== undefined &&
+    (!newSublocation ||
+      typeof savedSublocation !== "string" ||
+      !SLUG.test(savedSublocation) ||
+      savedSublocation === wholeSiteAreaSlug(event.siteSlug))
+  )
+    return { error: NOT_RECORDED };
+  if (newSublocation && savedPlantingEvent !== undefined && !savedSublocation)
+    return { error: NOT_RECORDED };
 
   let id = savedPlantingEvent;
+  let sublocation = savedSublocation;
+  const seasonSlug = `${event.season.toLowerCase()}-${event.seasonYear}`;
   try {
     // The seasons table has Autumn and Spring only, so Summer and Winter find nothing.
     const [areas, season, slugOf] = await Promise.all([
-      listPlantingAreas(event.siteSlug),
-      readSeason(`${event.season.toLowerCase()}-${event.seasonYear}`),
+      newSublocation ? [] : listPlantingAreas(event.siteSlug),
+      readSeason(seasonSlug),
       speciesSlugs(),
     ]);
     if (!season)
@@ -351,9 +367,32 @@ export async function savePlantingEvent(
           },
         ],
       };
-    const area = areas.find(
+    let area = areas.find(
       (entry) => (entry.wrt_number ?? entry.slug) === event.partId,
     )?.slug;
+    if (newSublocation) {
+      if (sublocation) {
+        if (!(await readPlantingArea(event.siteSlug, sublocation)))
+          return { error: "This sublocation is no longer available." };
+        if (id !== undefined) {
+          const stored = await readPlantingEvent(id);
+          if (
+            stored?.areas?.slug !== sublocation ||
+            stored.seasons?.slug !== seasonSlug
+          )
+            return { error: NOT_RECORDED };
+        }
+      } else {
+        const { data, error } = await createPlantingArea(event.siteSlug, {
+          ...newSublocation,
+          slug: `sublocation-${crypto.randomUUID()}`,
+          description: "",
+        });
+        if (error) throw error;
+        sublocation = data.slug;
+      }
+      area = sublocation;
+    }
     if (!area)
       return {
         issues: [
@@ -387,12 +426,19 @@ export async function savePlantingEvent(
     if (error) throw error;
   } catch (error) {
     console.error("Failed to save planting event:", error);
-    return id === undefined
-      ? { error: NOT_RECORDED }
-      : { savedPlantingEvent: id, error: NO_PLANTS };
+    if (sublocation && !savedSublocation) refresh();
+    return {
+      ...(sublocation ? { savedSublocation: sublocation } : {}),
+      ...(id !== undefined ? { savedPlantingEvent: id } : {}),
+      error:
+        id !== undefined ? NO_PLANTS : sublocation ? NO_EVENT : NOT_RECORDED,
+    };
   }
   refresh();
-  return { savedPlantingEvent: id };
+  return {
+    savedPlantingEvent: id,
+    ...(sublocation ? { savedSublocation: sublocation } : {}),
+  };
 }
 
 /** The register's species slugs by the form's species id: the register code, or the slug when it has none. */

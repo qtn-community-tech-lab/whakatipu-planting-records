@@ -29,6 +29,7 @@ import type {
   PlantingAreaBoundarySubmitResult,
   SavePlantingAreaBoundaryInput,
 } from "@/db/types";
+import { boundaryFromCorners } from "@/lib/wrt/areas/geometry";
 import { fromPin, partBesideSite, spotKind } from "@/lib/wrt/text";
 import {
   FormPanel,
@@ -385,6 +386,15 @@ export function CreatePlantingEvent({
     name: "",
     asPart: false,
   });
+  const sublocationBoundary = spotInfo.asPart ? spotInfo.boundary : undefined;
+  const isSublocation = !!site && !site.unsaved && spotInfo.asPart;
+  const newSublocation = useMemo(
+    () =>
+      isSublocation && spot
+        ? { name: spotInfo.name, pin: spot, boundary: sublocationBoundary }
+        : undefined,
+    [isSublocation, spot, spotInfo.name, sublocationBoundary],
+  );
   // Where the last kept area is, so the camera stays on it when the site changes to match.
   const [areaAt, setAreaAt] = useState<LngLat | null>(null);
   // An area drawn at another site than the event's: asked about before it's kept (the draft stays open).
@@ -428,7 +438,19 @@ export function CreatePlantingEvent({
     closeSheet();
     setShownArea(id);
   }
-  const draw = useDrawArea(map, { onKeep: keepArea, onTapArea: tapArea });
+  const draw = useDrawArea(map, {
+    onKeep: keepArea,
+    onTapArea: tapArea,
+    onSaveBoundary: newSublocation
+      ? (points) => {
+          setSpotInfo((info) => ({
+            ...info,
+            boundary: boundaryFromCorners(points),
+          }));
+          return true;
+        }
+      : undefined,
+  });
   // Drawn from the plant list: only for this drawing, kept or stopped.
   const drafting = !!draw.draft;
   useEffect(() => {
@@ -443,6 +465,7 @@ export function CreatePlantingEvent({
   // The form's Cancel new location: back to the site and part from before it was dropped. With nothing entered,
   // back to where you were too (its page or season, if the form wasn't open); with entries, the form stays open.
   function cancelSpot() {
+    if (newSublocation) draw.stop();
     removeSpot();
     const b = page.spotFrom;
     const back = b.slug !== siteSlug || b.part !== part;
@@ -510,7 +533,8 @@ export function CreatePlantingEvent({
   const guarded = eventUnsaved || (!!draw.draft && draw.canUndo);
   // The same, not counting a dropped location (it can be kept): what leaving one asks about.
   const entriesUnsaved =
-    (!entry.saved && (entry.entered || draw.areas.length > 0)) ||
+    (!entry.saved &&
+      (entry.entered || draw.areas.length > 0 || !!sublocationBoundary)) ||
     (!!draw.draft && draw.canUndo);
   const {
     leaving,
@@ -606,7 +630,8 @@ export function CreatePlantingEvent({
   // What the header, the title and the mini map call this site or location. While a new location is being
   // added, that's what it is: never just the site's name, so it can't be mistaken for the site itself.
   const spotTitle =
-    spotInfo.name.trim() || (site ? "New location" : "New site");
+    spotInfo.name.trim() ||
+    (newSublocation ? "New sublocation" : site ? "New location" : "New site");
   const where = spot
     ? {
         title: spotTitle,
@@ -715,11 +740,25 @@ export function CreatePlantingEvent({
   };
   // From the plant list (`list`), keeping the area goes back there.
   const newArea = () => beginArea(false);
-  const mapDraw =
-    boundaryAction ??
-    (site && part === null && !spot
-      ? undefined
-      : { label: "Draw planting sketch", onClick: newArea });
+  const sublocationAction =
+    newSublocation && !entry.saving && !entry.partly && !entry.saved
+      ? {
+          label: sublocationBoundary ? "Edit boundary" : "Draw boundary",
+          onClick: () => {
+            if (draw.draft || placing) return;
+            setSnap("peek");
+            draw.startBoundary(
+              sublocationBoundary?.coordinates[0].slice(0, -1) ?? [],
+            );
+          },
+        }
+      : undefined;
+  const mapDraw = newSublocation
+    ? sublocationAction
+    : (boundaryAction ??
+      (site && part === null && !spot
+        ? undefined
+        : { label: "Draw planting sketch", onClick: newArea }));
   function beginArea(list: boolean) {
     unlessEditing(() => {
       afterSave();
@@ -949,11 +988,16 @@ export function CreatePlantingEvent({
 
   // A mini map at the top of the site's page and of the form: always on desktop (a slim strip), and on phones when the
   // sheet is full screen. A chosen site is named by the page's own header, so the map leaves its label off.
-  const previewAreas = draw.areas.length
-    ? draw.areas.map((area) => area.pts)
-    : selectedArea?.boundary
-      ? [selectedArea.boundary.coordinates[0].slice(0, -1)]
-      : [];
+  const shownBoundary = newSublocation
+    ? sublocationBoundary
+    : selectedArea?.boundary;
+  const previewAreas =
+    !newSublocation && draw.areas.length
+      ? draw.areas.map((area) => area.pts)
+      : shownBoundary
+        ? [shownBoundary.coordinates[0].slice(0, -1)]
+        : [];
+  const drawingSublocationBoundary = !!newSublocation && drafting;
   const miniMap =
     focus && (wide || snap === "full") ? (
       <MiniMap
@@ -1046,7 +1090,16 @@ export function CreatePlantingEvent({
       <PinTooltip map={mapEl} />
       {/* Phones: a see-through green band behind the header; Safari tints its top bar from it. */}
       <div className={s.topBand} aria-hidden="true" />
-      <AreaOverlay map={map} draw={draw} shown={shownArea} />
+      <AreaOverlay
+        map={map}
+        draw={draw}
+        shown={shownArea}
+        boundary={
+          newSublocation && !drafting
+            ? sublocationBoundary?.coordinates[0]
+            : undefined
+        }
+      />
       <TopBar
         siteName={spot || site ? where.title : undefined}
         hint={hint}
@@ -1124,6 +1177,7 @@ export function CreatePlantingEvent({
             onPlant={plantIfOpen}
             plants={areaPlants}
             shown={shownArea}
+            sublocationBoundary={drawingSublocationBoundary}
             boundaryAction={
               saveTarget &&
               onSaveBoundary &&
@@ -1370,7 +1424,13 @@ export function CreatePlantingEvent({
           }
           options={formOptions} // A site that isn't stored (a new one, or kept from earlier) can't be saved to yet: the receipt says "Not saved".
           onSave={onSave && site && !site.unsaved ? onSave : undefined}
-          boundaryAction={draw.draft || placing ? undefined : boundaryAction}
+          boundaryAction={
+            draw.draft || placing
+              ? undefined
+              : (sublocationAction ?? boundaryAction)
+          }
+          newSublocation={newSublocation}
+          drawingSublocationBoundary={drawingSublocationBoundary}
           onKeepLocation={() => leaveFor("all", keepSpot())}
           onSavedAtSpot={keepSpot}
           today={today}
@@ -1428,6 +1488,11 @@ export function CreatePlantingEvent({
           spotInfo={spotInfo}
           onSpotInfo={setSpotInfo}
           onSavedEvent={(id, value) => {
+            if (id && value.newSublocation)
+              return navigate(
+                "the saved planting event",
+                hrefs.events({ event: id }),
+              );
             clearEvent();
             dispatch({ type: "afterSave" });
             dispatch({
@@ -1446,7 +1511,9 @@ export function CreatePlantingEvent({
           areas={draw.areas}
           areasListed={wide}
           plantIn={plantIn}
-          onDrawArea={draw.draft ? undefined : () => beginArea(true)}
+          onDrawArea={
+            draw.draft || newSublocation ? undefined : () => beginArea(true)
+          }
           onShowArea={showAreaFromForm}
           onPlantClose={() => {
             backTo.current = lastPlanted.current;
@@ -1454,8 +1521,10 @@ export function CreatePlantingEvent({
           }}
           onAreaPlants={setAreaPlants}
           onAreaFocus={focusArea}
-          onReset={() => {
-            keepSpot();
+          onReset={(value) => {
+            if (value?.newSublocation && value.partId)
+              setPicked({ slug: value.siteSlug, partId: value.partId });
+            else keepSpot();
             clearEvent();
             if (!wide) setSnap("mid");
           }}

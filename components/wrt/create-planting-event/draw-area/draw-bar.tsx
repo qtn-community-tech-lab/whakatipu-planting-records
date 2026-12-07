@@ -54,6 +54,7 @@ export function DrawBar({
   dock = true,
   style,
   boundaryAction,
+  sublocationBoundary = false,
 }: {
   draw: DrawArea;
   /** The area brought forward on the map (its id): the bar steps through the areas from it. */
@@ -86,6 +87,7 @@ export function DrawBar({
   dock?: boolean | undefined;
   style?: CSSProperties | undefined;
   boundaryAction?: ReactNode;
+  sublocationBoundary?: boolean;
 }) {
   const { areas, draft } = draw;
   const site = siteName && partName ? `${siteName} · ${partName}` : siteName;
@@ -164,16 +166,23 @@ export function DrawBar({
             onStop={onStop}
             canSaveBoundary={!!boundaryAction}
             label={
-              draft.boundary
-                ? draft.boundary.editing
-                  ? "Editing saved boundary"
-                  : "Drawing a boundary"
-                : draft.editing === null
-                  ? "Drawing an area"
-                  : `Changing ${label(areas[draft.editing], draft.editing)}`
+              sublocationBoundary
+                ? "Drawing the sublocation boundary"
+                : draft.boundary
+                  ? draft.boundary.editing
+                    ? "Editing saved boundary"
+                    : "Drawing a boundary"
+                  : draft.editing === null
+                    ? "Drawing an area"
+                    : `Changing ${label(areas[draft.editing], draft.editing)}`
             }
-            requireName={!draft.boundary}
-            subject={draft.boundary ? "boundary" : "planted area"}
+            requireName={!draft.boundary && !sublocationBoundary}
+            subject={
+              draft.boundary || sublocationBoundary
+                ? "boundary"
+                : "planted area"
+            }
+            doneLabel={sublocationBoundary ? "Keep boundary" : "Done"}
             onRemove={
               draft.editing === null
                 ? undefined

@@ -174,6 +174,14 @@ export const createPlantingAreaSchema = editPlantingAreaSchema.extend({
   ),
 });
 
+export const plantingEventSublocationSchema = editPlantingAreaSchema
+  .pick({ name: true, boundary: true })
+  .extend({ pin: plantingAreaPinSchema });
+
+export type PlantingEventSublocation = z.infer<
+  typeof plantingEventSublocationSchema
+>;
+
 export const savePlantingAreaBoundarySchema = z.object({
   site: createPlantingAreaSchema.shape.slug,
   area: createPlantingAreaSchema.shape.slug,
@@ -262,6 +270,7 @@ export type PlantingEventSubmitResult = {
   error?: string;
   issues?: { path: string; message: string }[];
   savedPlantingEvent?: number;
+  savedSublocation?: string;
 };
 
 /**

@@ -23,11 +23,17 @@ import {
 import { z } from "zod";
 import { toast } from "@/components/ui/toast";
 import { notifySaveError } from "@/components/wrt/shared/save-toast";
-import type { PlantingEventSubmitResult } from "@/db/types";
+import type {
+  PlantingEventSublocation,
+  PlantingEventSubmitResult,
+} from "@/db/types";
 import { formatHectares, hectares } from "@/lib/wrt/areas/planted-area";
 import type { EventFormOptions } from "@/lib/wrt/events/form-options";
 import { seasonFromDate } from "@/lib/wrt/events/season";
-import type { PlantingEventInput } from "@/lib/wrt/events/types";
+import type {
+  PlantingEventInput,
+  SavePlantingEvent,
+} from "@/lib/wrt/events/types";
 import { eventSchema, type EventLookups } from "@/lib/wrt/events/validate";
 
 /** Stands in for a new site (a new location not at any site) while the event is checked. Not saved. */
@@ -39,6 +45,7 @@ const formSchema = (lookups: EventLookups, today: string, newSite: boolean) =>
     .object({
       siteSlug: z.string(),
       partId: z.string().nullable(),
+      newSublocation: z.custom<PlantingEventSublocation>().optional(),
       plantedOn: z.string(),
       species: z.array(
         z.object({
@@ -54,6 +61,7 @@ const formSchema = (lookups: EventLookups, today: string, newSite: boolean) =>
       ...v,
       // A new location with no site chosen is a new site of its own.
       siteSlug: newSite && !v.siteSlug ? NEW_SITE : v.siteSlug,
+      partId: v.newSublocation ? null : v.partId,
       season: seasonFromDate(v.plantedOn)?.season,
       seasonYear: seasonFromDate(v.plantedOn)?.seasonYear ?? null,
       polygon: null, // drawn areas aren't stored yet
@@ -100,6 +108,7 @@ export function useEventForm({
   initialPart = null,
   initialSeason,
   newSite = false,
+  newSublocation,
   save,
 }: {
   options: EventFormOptions;
@@ -116,13 +125,9 @@ export function useEventForm({
   initialPart?: string | null | undefined;
   /** A new location has been dropped: with no site chosen, it is a new site of its own (NEW_SITE). */
   newSite?: boolean;
-  /** Saves the checked event (a server action); `savedPlantingEvent` is passed back on a retry. Without it, Submit only previews. */
-  save?:
-    | ((
-        input: PlantingEventInput,
-        savedPlantingEvent?: number,
-      ) => Promise<PlantingEventSubmitResult>)
-    | undefined;
+  newSublocation?: PlantingEventSublocation | undefined;
+  /** Without a server action Submit only previews. */
+  save?: SavePlantingEvent | undefined;
 }) {
   // Reference data for the check: the same shape the server validates against.
   const lookups: EventLookups = useMemo(
@@ -150,6 +155,7 @@ export function useEventForm({
     defaultValues: {
       siteSlug: initialSite,
       partId: initialPart,
+      newSublocation,
       plantedOn:
         !initialSeason ||
         `${seasonFromDate(today)?.season.toLowerCase()}-${seasonFromDate(today)?.seasonYear}` ===
@@ -176,12 +182,18 @@ export function useEventForm({
   const [savedPlantingEvent, setSavedPlantingEvent] = useState<
     number | undefined
   >(undefined);
+  const [savedSublocation, setSavedSublocation] = useState<string>();
   // Goes up each time problems are shown (Submit, or the server's), so the view can bring the first into sight.
   const [problemAsk, setProblemAsk] = useState(0);
   // A new location dropped or taken off changes whether no site is a problem.
   useEffect(() => {
     if (form.formState.isSubmitted) void form.trigger("siteSlug");
   }, [newSite, form]);
+  useEffect(() => {
+    form.setValue("newSublocation", newSublocation);
+    if (form.formState.isSubmitted)
+      void form.trigger(["newSublocation", "partId"]);
+  }, [newSublocation, form]);
   // The species rows aren't inputs the form knows, so once submitted a change to the lines checks them all again (errors stay live).
   const thenCheck =
     <A extends unknown[]>(change: (...a: A) => void) =>
@@ -206,7 +218,7 @@ export function useEventForm({
     setSaveError(null);
     let outcome: PlantingEventSubmitResult;
     try {
-      outcome = await save(value, savedPlantingEvent);
+      outcome = await save(value, savedPlantingEvent, savedSublocation);
     } catch (error) {
       unstable_rethrow(error);
       outcome = {
@@ -217,6 +229,8 @@ export function useEventForm({
     notifySaveError(outcome);
     if (outcome.savedPlantingEvent !== undefined)
       setSavedPlantingEvent(outcome.savedPlantingEvent);
+    if (outcome.savedSublocation !== undefined)
+      setSavedSublocation(outcome.savedSublocation);
     if (outcome.issues?.length) {
       // The season comes from the date, so its problem is the date's.
       for (const { path, message } of outcome.issues)
@@ -231,7 +245,11 @@ export function useEventForm({
     if (outcome.error) return setSaveError(outcome.error);
     if (outcome.savedPlantingEvent !== undefined)
       toast.add({ type: "success", title: "Planting event saved" });
-    setPreview(value);
+    setPreview(
+      outcome.savedSublocation
+        ? { ...value, partId: outcome.savedSublocation }
+        : value,
+    );
   }
 
   return {
@@ -240,6 +258,7 @@ export function useEventForm({
       form.setValue("contextSeason", undefined);
     },
     savedPlantingEvent,
+    savedSublocation,
     control,
     errors: formState.errors,
     problemAsk,
@@ -293,6 +312,7 @@ export function useEventForm({
       schema.safeParse({
         siteSlug,
         partId,
+        newSublocation,
         plantedOn,
         species,
         notes,
