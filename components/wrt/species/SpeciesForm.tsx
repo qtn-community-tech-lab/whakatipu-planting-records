@@ -75,7 +75,6 @@ export const emptySpecies: SpeciesFormValues = {
   look_for: "",
   over_5m: "unknown",
   threatened: "no",
-  threatened_te_kakano: false,
   needs_decision: false,
   contested_group: "",
   photos: [],
@@ -97,7 +96,6 @@ export function speciesFormValues(row: SpeciesEdit): SpeciesFormValues {
     over_5m: row.over_5m === null ? "unknown" : row.over_5m ? "yes" : "no",
     threatened:
       row.threatened === null ? "unknown" : row.threatened ? "yes" : "no",
-    threatened_te_kakano: row.threatened_te_kakano,
     needs_decision: row.needs_decision,
     contested_group: row.contested_group ?? "",
     photos: Array.isArray(row.photos)
@@ -375,7 +373,7 @@ export function SpeciesForm<T extends string>({
               <FormField
                 control={form.control}
                 name="threatened"
-                label="Marked threatened in Plants Out Master"
+                label="Marked threatened"
                 render={(field, accessibility) => (
                   <Select
                     name={field.name}
@@ -396,32 +394,6 @@ export function SpeciesForm<T extends string>({
                             {title}
                           </SelectItem>
                         ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="threatened_te_kakano"
-                label="Marked threatened by Te Kākano"
-                render={(field, accessibility) => (
-                  <Select
-                    name={field.name}
-                    value={field.value ? "yes" : "no"}
-                    onValueChange={(value) => field.onChange(value === "yes")}
-                  >
-                    <SelectTrigger
-                      {...accessibility}
-                      ref={field.ref}
-                      onBlur={field.onBlur}
-                    >
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        <SelectItem value="yes">Yes</SelectItem>
-                        <SelectItem value="no">No</SelectItem>
                       </SelectGroup>
                     </SelectContent>
                   </Select>

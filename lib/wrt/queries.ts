@@ -217,17 +217,11 @@ export interface DataQuality {
   byPrecision: Ranked<Precision>[];
   reconciliation: ReconciliationRow[];
   source: { description: string; tables: { name: string; rows: number }[] };
-  /**
-   * Every species WRT marks threatened in either of its two lists, with recorded
-   * plants. Raised on About the data because the basis of the mark is unknown
-   * and the two lists disagree.
-   */
+  /** Species marked threatened by WRT, with recorded planting quantities. */
   threatened: ThreatenedSpeciesRow[];
 }
 
 export interface ThreatenedSpeciesRow extends Ranked<Species> {
-  /** Both lists mark it. */
-  agreed: boolean;
   /** Sites where it was recorded. */
   placeCount: number;
 }
@@ -504,17 +498,16 @@ export function createQueries(repo: WrtRepository) {
         reconciliation,
         source: info,
         threatened: c.species
-          .filter((sp) => sp.threatenedMarks.plantsOutMaster || sp.threatenedMarks.teKakano)
+          .filter((sp) => sp.threatened === true)
           .map((sp) => {
             const recs = c.records.filter((r) => r.speciesId === sp.id);
             return {
               item: sp,
               split: splitOf(recs),
-              agreed: sp.threatenedMarks.plantsOutMaster && sp.threatenedMarks.teKakano,
               placeCount: new Set(recs.map((r) => r.placeSlug)).size,
             };
           })
-          .sort((a, b) => Number(b.agreed) - Number(a.agreed) || b.split.total - a.split.total),
+          .sort((a, b) => b.split.total - a.split.total),
       };
     },
 

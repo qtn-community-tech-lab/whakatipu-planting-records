@@ -44,7 +44,7 @@ export async function exportSpecies() {
   return readAllPages((from, to) =>
     client
       .from("species")
-      .select("slug, scientific_name, suggested_spelling, status, threatened, threatened_te_kakano, over_5m, register_code, register_note, photos, deactivated_at")
+      .select("slug, scientific_name, suggested_spelling, status, threatened, over_5m, register_code, register_note, photos, deactivated_at")
       .order("slug")
       .range(from, to)
       .throwOnError(),

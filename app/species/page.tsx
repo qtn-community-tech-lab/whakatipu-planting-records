@@ -30,7 +30,7 @@ function pick<T extends { key: string }>(list: readonly T[], v: string | undefin
 function matches(show: ShowKey, r: SpeciesSummary) {
   const s = r.item;
   if (show === "over5m") return s.over5m === true;
-  if (show === "threatened") return s.threatenedMarks.plantsOutMaster || s.threatenedMarks.teKakano;
+  if (show === "threatened") return s.threatened === true;
   return true;
 }
 

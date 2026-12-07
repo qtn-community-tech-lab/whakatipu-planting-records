@@ -79,7 +79,7 @@ export const siteAreaSeasons = (db: Db) =>
 export const lines = (db: Db) =>
   db
     .from("line_details")
-    .select("line_id, planting_id, legacy_code, season, season_label, season_order, year, planted_on, site, site_name, area, area_name, class, species, scientific_name, common_name, maori_name, threatened, threatened_te_kakano, contested_group, register_code, quantity, needs_review, notes, source_cell, precision, confidence, source_file, source_sheet, season_original, site_original, species_original")
+    .select("line_id, planting_id, legacy_code, season, season_label, season_order, year, planted_on, site, site_name, area, area_name, class, species, scientific_name, common_name, maori_name, threatened, contested_group, register_code, quantity, needs_review, notes, source_cell, precision, confidence, source_file, source_sheet, season_original, site_original, species_original")
     .order("season_order")
     .order("area_name")
     .order("scientific_name")

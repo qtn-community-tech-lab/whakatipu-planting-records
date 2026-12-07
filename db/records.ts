@@ -46,7 +46,6 @@ export function toRecordView(r: LineRow, reference?: Partial<Pick<Species, "phot
     id: r.register_code ?? r.species!, slug: r.species!, scientificName, suggestedSpelling: null,
     commonName: r.common_name, maoriName: r.maori_name, displayName, displayIsScientific: displayName === scientificName,
     status: "unknown", over5m: null, threatened: r.threatened,
-    threatenedMarks: { plantsOutMaster: r.threatened === true, teKakano: r.threatened_te_kakano === true },
     needsDecision: r.contested_group !== null, contestedWith: [], aliases: [], searchKeys: [], note: null,
   };
   const place: Place = {

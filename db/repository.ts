@@ -51,7 +51,7 @@ async function load(db: Db): Promise<Loaded> {
   const [seasonRows, speciesRows, siteRows, areaRows, lines, seasonTotals] = await Promise.all([
     db.from("seasons").select("slug, label, year, half").order("id").throwOnError(),
     db.from("species")
-      .select("slug, scientific_name, suggested_spelling, common_name, maori_name, status, over_5m, threatened, threatened_te_kakano, contested_group, needs_decision, register_code, register_note, maori_name_alternatives, summary, look_for, sources, checked_at, photos, deactivated_at")
+      .select("slug, scientific_name, suggested_spelling, common_name, maori_name, status, over_5m, threatened, contested_group, needs_decision, register_code, register_note, maori_name_alternatives, summary, look_for, sources, checked_at, photos, deactivated_at")
       .throwOnError(),
     db.from("sites").select("slug, name, description, deactivated_at").throwOnError(),
     db.from("areas").select("slug, site, name, wrt_number, class, deactivated_at").throwOnError(),
@@ -106,7 +106,6 @@ async function load(db: Db): Promise<Loaded> {
       status: s.status ?? "unknown",
       over5m: s.over_5m,
       threatened: s.threatened,
-      threatenedMarks: { plantsOutMaster: s.threatened === true, teKakano: s.threatened_te_kakano },
       needsDecision: s.needs_decision,
       contestedWith: s.contested_group
         ? speciesRows.data.filter((o) => o.contested_group === s.contested_group && o.slug !== s.slug).map((o) => idOf(o.slug, o.register_code))

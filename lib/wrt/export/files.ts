@@ -132,7 +132,6 @@ export const EXPORT_FILES: readonly ExportFile[] = [
       { header: "suggested_spelling", value: (r) => r.suggested_spelling },
       { header: "status", value: (r) => r.status },
       { header: "threatened", value: (r) => r.threatened },
-      { header: "threatened_te_kakano", value: (r) => r.threatened_te_kakano },
       { header: "over_5m", value: (r) => r.over_5m },
       { header: "register_code", value: (r) => r.register_code },
       { header: "register_note", value: (r) => r.register_note },
