@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { QuantitySplit, Species } from "@/lib/wrt/types";
 import type { Ranked } from "@/lib/wrt/queries";
 import { formatNumber } from "@/lib/wrt/text";
-import { SplitBar } from "@/components/wrt/shared/quantity";
 import { NavGlyph } from "@/components/wrt/shell/nav-icons";
 import type { NavIcon } from "@/components/wrt/shell/nav";
 import { hrefs } from "@/components/wrt/shared/names";

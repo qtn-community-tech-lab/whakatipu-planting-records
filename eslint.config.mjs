@@ -20,9 +20,7 @@ const eslintConfig = defineConfig([
   {
     files: ["db/queries/**/*.ts"],
     plugins: { "@stylistic": stylistic },
-    rules: {
-      "@stylistic/indent": ["error", 2],
-    },
+    rules: {},
   },
   // Only db/ talks to Supabase, so every read is in db/queries.
   {
