@@ -6,7 +6,6 @@
  * planting event; and saving one of those events once edited.
  */
 import { revalidatePath, updateTag } from "next/cache";
-import { redirect } from "next/navigation";
 import { SUPABASE_TAG } from "@/db/cache";
 import {
   createPlantingEvent, createPlantingLines, listPlantingEvents, listPlantingEventLines, listPlantingEventLocations,
@@ -281,7 +280,7 @@ export async function deactivatePlantingEventAction(id: number): Promise<Plantin
     return failure;
   }
   refresh();
-  redirect(`/events?event=${savedId}`);
+  return { href: `/events?event=${savedId}` };
 }
 
 /** After a write: every page reading the planting data reads it again. */

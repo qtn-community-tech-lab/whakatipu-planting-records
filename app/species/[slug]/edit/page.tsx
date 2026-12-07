@@ -1,5 +1,5 @@
 import type { Metadata, Route } from "next";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import Link from "next/link";
 import { isAuthenticated, requireAuthenticated } from "@/db/queries/auth";
@@ -63,7 +63,7 @@ export default async function EditSpeciesPage({
     }
     updateTag(SUPABASE_TAG);
     revalidatePath("/", "layout");
-    redirect(`/species/${slug}`);
+    return { href: `/species/${slug}` };
   }
 
   return (

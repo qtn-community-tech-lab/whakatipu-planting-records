@@ -4,7 +4,9 @@ import { useActionState, useId, useRef, useState } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 import type { SiteSubmitResult } from "@/db/types";
+import { useRouter } from "next/navigation";
 
 export function DeactivateSite({
   name,
@@ -16,6 +18,7 @@ export function DeactivateSite({
   const [confirming, setConfirming] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const confirmationId = useId();
+  const router = useRouter();
 
   return (
     <>
@@ -33,7 +36,20 @@ export function DeactivateSite({
         <div id={confirmationId} className="w-full">
           <DeactivationConfirmation
             name={name}
-            onDeactivate={onDeactivate}
+            onDeactivate={async () => {
+              const result = await onDeactivate();
+              if (result.href) {
+                toast.add({ type: "success", title: "Site deactivated", data: { destination: result.href } });
+                router.push(result.href);
+              } else {
+                toast.add({
+                  type: "error",
+                  title: "Unable to deactivate site",
+                  description: result.error ?? result.issues?.[0]?.message ?? "Please try again.",
+                });
+              }
+              return result;
+            }}
             onCancel={() => {
               setConfirming(false);
               trigger.current?.focus();
@@ -54,7 +70,7 @@ function DeactivationConfirmation({
   onDeactivate: () => Promise<SiteSubmitResult>;
   onCancel: () => void;
 }) {
-  const [result, action, pending] = useActionState(onDeactivate, {});
+  const [, action, pending] = useActionState(onDeactivate, {});
   return (
     <form action={action} aria-label={`Deactivate ${name}`} aria-busy={pending}>
       <Alert role="region" aria-label="Confirm site deactivation">
@@ -69,7 +85,6 @@ function DeactivationConfirmation({
             totals will stay the same.
           </p>
           <p>Deactivated sites can be found in the Deactivated register.</p>
-          {result.error && <p role="alert">{result.error}</p>}
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"

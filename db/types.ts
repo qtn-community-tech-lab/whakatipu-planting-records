@@ -55,7 +55,7 @@ export const speciesSchema = z.object({
 
 export type SpeciesInput = z.infer<typeof speciesSchema>;
 export type SpeciesEdit = Pick<Tables<"species">, keyof SpeciesInput | "updated_at">;
-export type SpeciesSubmitResult = { href?: `/species/${string}/edit`; error?: string; issues?: { path: string; message: string }[] };
+export type SpeciesSubmitResult = { href?: `/species/${string}` | `/species/${string}/edit`; error?: string; issues?: { path: string; message: string }[] };
 
 export const plantingAreaPinSchema = z.custom<LngLat>(
   (value) => mapPositionSchema.safeParse(value).success,

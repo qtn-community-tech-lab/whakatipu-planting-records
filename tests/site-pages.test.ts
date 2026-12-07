@@ -30,6 +30,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidate, updateTag: mock
 vi.mock("next/navigation", () => ({
   redirect: mocks.redirect,
   notFound: () => { throw new Error("NOT_FOUND"); },
+  useRouter: () => ({ push: vi.fn() }),
 }));
 vi.mock("@/components/wrt/sites/SiteForm", () => ({ SiteForm: () => null }));
 vi.mock("@/components/wrt/sites/location-card", () => ({ LocationCard: () => null }));
@@ -365,14 +366,12 @@ it("offers deactivation only in the authenticated edit page", async () => {
   await expect(EditSitePage({ params, searchParams })).rejects.toThrow("REDIRECT");
 });
 
-it("deactivates the captured site and refreshes shared reads before redirecting", async () => {
-  await expect((await deactivationAction())()).rejects.toThrow("REDIRECT");
+it("deactivates the captured site and returns its destination after refreshing shared reads", async () => {
+  await expect((await deactivationAction())()).resolves.toEqual({ href: `/sites/${values.slug}` });
   expect(mocks.deactivate).toHaveBeenCalledWith(values.slug);
   expect(mocks.tag).toHaveBeenCalledWith("supabase");
   expect(mocks.revalidate).toHaveBeenCalledWith("/", "layout");
-  expect(mocks.redirect).toHaveBeenCalledWith(`/sites/${values.slug}`);
-  expect(mocks.tag.mock.invocationCallOrder[0]).toBeLessThan(mocks.revalidate.mock.invocationCallOrder[0]!);
-  expect(mocks.revalidate.mock.invocationCallOrder[0]).toBeLessThan(mocks.redirect.mock.invocationCallOrder[0]!);
+  expect(mocks.redirect).not.toHaveBeenCalled();
 });
 
 it("checks access again when a stale deactivation control is submitted", async () => {
